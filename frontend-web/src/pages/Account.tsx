@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
+import { isUserAdmin } from '../utils/admin';
 
 export default function Account() {
   const { currentUser, signOutUser } = useAuth();
@@ -219,56 +220,58 @@ export default function Account() {
           {/* Right Aside: Admin & Quick Links */}
           <aside className="lg:col-span-4 flex flex-col gap-6">
             
-            {/* Admin Console Shortcut */}
-            <div className="bg-surface rounded-3xl p-6 border border-border shadow-soft flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                  <span className="material-symbols-outlined">admin_panel_settings</span>
+            {/* Admin Console Shortcut - Only visible to authorized admins */}
+            {isUserAdmin(currentUser?.email) && (
+              <div className="bg-surface rounded-3xl p-6 border border-border shadow-soft flex flex-col gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                    <span className="material-symbols-outlined">admin_panel_settings</span>
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-text-primary">Admin Control Center</h3>
+                    <p className="text-xs text-text-muted">Platform management</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-text-primary">Admin Control Center</h3>
-                  <p className="text-xs text-text-muted">Platform management</p>
+
+                <div className="space-y-1.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/admin/dashboard')}
+                    className="w-full flex items-center justify-between rounded-xl p-3 hover:bg-surface-container text-left transition-colors text-xs font-semibold text-text-primary"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="material-symbols-outlined text-sm text-primary">dashboard</span>
+                      Admin Dashboard
+                    </span>
+                    <span className="material-symbols-outlined text-sm text-text-muted">chevron_right</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate('/admin/content')}
+                    className="w-full flex items-center justify-between rounded-xl p-3 hover:bg-surface-container text-left transition-colors text-xs font-semibold text-text-primary"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="material-symbols-outlined text-sm text-primary">edit_note</span>
+                      Content &amp; Syllabus Manager
+                    </span>
+                    <span className="material-symbols-outlined text-sm text-text-muted">chevron_right</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate('/admin/drive-sync')}
+                    className="w-full flex items-center justify-between rounded-xl p-3 hover:bg-surface-container text-left transition-colors text-xs font-semibold text-text-primary"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="material-symbols-outlined text-sm text-primary">cloud_sync</span>
+                      Google Drive Sync
+                    </span>
+                    <span className="material-symbols-outlined text-sm text-text-muted">chevron_right</span>
+                  </button>
                 </div>
               </div>
-
-              <div className="space-y-1.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/admin/dashboard')}
-                  className="w-full flex items-center justify-between rounded-xl p-3 hover:bg-surface-container text-left transition-colors text-xs font-semibold text-text-primary"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-sm text-primary">dashboard</span>
-                    Admin Dashboard
-                  </span>
-                  <span className="material-symbols-outlined text-sm text-text-muted">chevron_right</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate('/admin/content')}
-                  className="w-full flex items-center justify-between rounded-xl p-3 hover:bg-surface-container text-left transition-colors text-xs font-semibold text-text-primary"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-sm text-primary">edit_note</span>
-                    Content &amp; Syllabus Manager
-                  </span>
-                  <span className="material-symbols-outlined text-sm text-text-muted">chevron_right</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate('/admin/drive-sync')}
-                  className="w-full flex items-center justify-between rounded-xl p-3 hover:bg-surface-container text-left transition-colors text-xs font-semibold text-text-primary"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-sm text-primary">cloud_sync</span>
-                    Google Drive Sync
-                  </span>
-                  <span className="material-symbols-outlined text-sm text-text-muted">chevron_right</span>
-                </button>
-              </div>
-            </div>
+            )}
 
             {/* Version & Build Badge */}
             <div className="rounded-3xl p-5 bg-surface-container-low border border-border/60 text-xs text-text-muted flex items-start gap-3">
