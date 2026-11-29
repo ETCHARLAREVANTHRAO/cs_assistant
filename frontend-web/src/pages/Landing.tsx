@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, setJustLoggedOut } from '../context/AuthContext';
 
 /* ─── Smooth-scroll anchor helper ─── */
 function scrollTo(id: string) {
@@ -14,8 +14,13 @@ function useInView(threshold = 0.12) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Respect prefers-reduced-motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisible(true);
+      return;
+    }
     const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      ([entry]) => { setVisible(entry.isIntersecting); },
       { threshold },
     );
     obs.observe(el);
@@ -256,7 +261,7 @@ function HeroSection() {
   const { currentUser } = useAuth();
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
+    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden w-full">
       {/* Deep cosmic background */}
       <div
         className="absolute inset-0"
@@ -296,16 +301,16 @@ function HeroSection() {
         style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)', filter: 'blur(60px)' }}
       />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 pb-16">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 pb-16 w-full min-w-0">
         {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/10 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-6 backdrop-blur-sm">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span>Powered by Gemini 2.5 Flash &bull; pgvector RAG</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/10 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-6 backdrop-blur-sm max-w-full">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
+          <span className="truncate">Powered by Gemini 2.5 Flash &bull; pgvector RAG</span>
         </div>
 
         {/* Main heading */}
-        <h1 className="text-4xl sm:text-5xl lg:text-7xl font-black tracking-tight text-white leading-[1.05] mb-6">
-          Your Smarter Companion<br />
+        <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black tracking-tight text-white leading-[1.1] mb-6">
+          Your Smarter Companion<span className="hidden sm:inline"><br /></span>{" "}
           <span
             className="inline-block"
             style={{
@@ -324,11 +329,11 @@ function HeroSection() {
         </p>
 
         {/* CTA Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-12 sm:mb-16 w-full">
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="px-7 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-glow-indigo hover:shadow-glow-purple hover:scale-105 active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-glow-indigo hover:shadow-glow-purple hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
           >
             <span className="material-symbols-outlined text-lg">rocket_launch</span>
             Get Started Free
@@ -337,7 +342,7 @@ function HeroSection() {
             <button
               type="button"
               onClick={() => navigate('/chat')}
-              className="px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 cursor-pointer flex items-center gap-2"
+              className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 cursor-pointer flex items-center justify-center gap-2"
             >
               <span className="material-symbols-outlined text-lg">dashboard</span>
               Open Dashboard
@@ -345,7 +350,7 @@ function HeroSection() {
           ) : (
             <Link
               to="/login"
-              className="px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 flex items-center gap-2"
+              className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 flex items-center justify-center gap-2"
             >
               <span className="material-symbols-outlined text-lg">login</span>
               Sign In
@@ -354,7 +359,7 @@ function HeroSection() {
         </div>
 
         {/* Social proof stats */}
-        <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 mb-16">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-10 mb-12 sm:mb-16 w-full max-w-sm sm:max-w-none mx-auto">
           {[
             { value: '1,280+', label: 'Official GATE Questions' },
             { value: '10', label: 'Core CS Subjects' },
@@ -369,7 +374,7 @@ function HeroSection() {
         </div>
 
         {/* Floating Dashboard Preview Card */}
-        <div className="relative mx-auto max-w-4xl animate-float">
+        <div className="relative mx-auto max-w-4xl animate-float hidden sm:block">
           {/* Outer glow halo */}
           <div
             className="absolute -inset-1 rounded-3xl pointer-events-none"
@@ -480,7 +485,7 @@ function HeroSection() {
         </div>
 
         {/* Scroll indicator */}
-        <div className="mt-12 flex flex-col items-center gap-2 opacity-50 animate-bounce">
+        <div className="mt-8 sm:mt-12 flex flex-col items-center gap-2 opacity-50 animate-bounce">
           <span className="text-slate-400 text-xs font-medium">Scroll to explore</span>
           <span className="material-symbols-outlined text-slate-400">keyboard_arrow_down</span>
         </div>
@@ -499,7 +504,7 @@ function AboutSection() {
         ref={ref}
         className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
           {/* Left: text */}
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-5">
@@ -507,7 +512,7 @@ function AboutSection() {
               About the Platform
             </div>
             <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight leading-tight mb-5">
-              Built for GATE CS.<br />
+              Built for GATE CS.<span className="hidden sm:inline"><br /></span>{" "}
               <span
                 style={{
                   background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
@@ -731,7 +736,7 @@ function WhySection() {
             Competitive Advantage
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-5">
-            Why Aspirants Choose<br />
+            Why Aspirants Choose<span className="hidden sm:inline"><br /></span>{" "}
             <span
               style={{
                 background: 'linear-gradient(135deg, #818cf8 0%, #c084fc 100%)',
@@ -788,7 +793,7 @@ function CTASection() {
         className={`max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
       >
         <div
-          className="relative rounded-3xl p-12 sm:p-16 overflow-hidden"
+          className="relative rounded-3xl p-6 sm:p-12 lg:p-16 overflow-hidden"
           style={{ background: 'linear-gradient(135deg, #1e1b4b 0%, #0f1123 60%, #0a0f1e 100%)' }}
         >
           {/* Glow effects */}
@@ -809,7 +814,7 @@ function CTASection() {
             </div>
 
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-5">
-              Ready for GATE CS?<br />
+              Ready for GATE CS?<span className="hidden sm:inline"><br /></span>{" "}
               <span
                 style={{
                   background: 'linear-gradient(135deg, #818cf8 0%, #c084fc 40%, #38bdf8 100%)',
@@ -825,11 +830,11 @@ function CTASection() {
               Join thousands of GATE CS aspirants who use My Assistant to study smarter, practice efficiently, and walk into the examination hall with confidence.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full">
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-glow-indigo hover:shadow-glow-purple hover:scale-105 active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-glow-indigo hover:shadow-glow-purple hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-lg">rocket_launch</span>
                 Get Started Free
@@ -838,7 +843,7 @@ function CTASection() {
                 <button
                   type="button"
                   onClick={() => navigate('/chat')}
-                  className="px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 cursor-pointer flex items-center gap-2"
+                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 cursor-pointer flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-lg">dashboard</span>
                   Open Dashboard
@@ -846,7 +851,7 @@ function CTASection() {
               ) : (
                 <Link
                   to="/login"
-                  className="px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 flex items-center gap-2"
+                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-lg">login</span>
                   Sign In
@@ -924,9 +929,8 @@ function Footer() {
           <p className="text-xs text-gray-500">
             © {new Date().getFullYear()} My Assistant – GATE CS Aspirant. All rights reserved.
           </p>
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Powered by Gemini 2.5 Flash &bull; pgvector RAG &bull; Firebase Auth</span>
+          <div className="flex items-center gap-2 text-xs text-gray-400">
+            <span>Done by Etcherala Revanth Rao and Vandana</span>
           </div>
         </div>
       </div>
@@ -938,6 +942,10 @@ function Footer() {
 export default function Landing() {
   const { loading } = useAuth();
 
+  useEffect(() => {
+    setJustLoggedOut(false);
+  }, []);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
@@ -947,7 +955,7 @@ export default function Landing() {
   }
 
   return (
-    <div className="min-h-screen font-sans antialiased">
+    <div className="min-h-screen font-sans antialiased overflow-x-hidden">
       <Navbar />
       <HeroSection />
       <AboutSection />

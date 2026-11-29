@@ -23,7 +23,6 @@ export default function Account() {
 
   const handleLogout = async () => {
     await signOutUser();
-    navigate('/login');
   };
 
   return (

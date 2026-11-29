@@ -16,6 +16,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth } from '../config/firebase';
+import { useNavigate } from 'react-router-dom';
 import { activityPing } from '../services/api';
 
 interface AuthContextValue {
@@ -29,42 +30,13 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function friendlyError(code: string, fallback?: string): string {
-  switch (code) {
-    case 'auth/invalid-email':
-      return 'Invalid email address.';
-    case 'auth/user-not-found':
-      return 'No account found with this email.';
-    case 'auth/wrong-password':
-      return 'Incorrect password.';
-    case 'auth/email-already-in-use':
-      return 'An account with this email already exists.';
-    case 'auth/weak-password':
-      return 'Password must be at least 6 characters.';
-    case 'auth/invalid-credential':
-      return 'Incorrect email or password.';
-    case 'auth/too-many-requests':
-      return 'Too many attempts. Try again later.';
-    case 'auth/popup-blocked':
-      return 'The Google sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
-    case 'auth/popup-closed-by-user':
-      return 'Google sign-in was closed before it finished. Please try again.';
-    case 'auth/operation-not-supported-in-this-environment':
-      return 'This sign-in method is not supported here. Please use email and password.';
-    case 'auth/cancelled-popup-request':
-      return 'Another sign-in popup is already open. Please close it and try again.';
-    case 'auth/unauthorized-domain':
-      return 'This domain is not authorized for Google sign-in. Please contact the app administrator.';
-    default:
-      return fallback
-        ? `Sign-in failed: ${fallback} (${code})`
-        : `Something went wrong (${code}). Please try again.`;
-  }
-}
+import { isJustLoggedOut, setJustLoggedOut, friendlyError } from '../utils/auth';
+export { isJustLoggedOut, setJustLoggedOut, friendlyError };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!auth) {
@@ -107,8 +79,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOutUser = async () => {
-    if (!auth) return;
-    await signOut(auth);
+    setJustLoggedOut(true);
+    try {
+      if (auth) {
+        await signOut(auth);
+      }
+    } catch (err) {
+      console.error('[Sign out error]', err);
+    } finally {
+      setCurrentUser(null);
+      navigate('/', { replace: true });
+      if (window.location.protocol !== 'file:' && window.location.pathname !== '/' && window.location.pathname !== '/landing') {
+        window.location.replace('/');
+      }
+      setTimeout(() => {
+        setJustLoggedOut(false);
+      }, 500);
+    }
   };
 
   const value: AuthContextValue = {

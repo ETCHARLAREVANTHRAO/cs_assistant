@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, isJustLoggedOut } from '../context/AuthContext';
 import { isUserAdmin } from '../utils/admin';
 
 export default function AdminRoute({ children }: { children: ReactNode }) {
@@ -17,6 +17,12 @@ export default function AdminRoute({ children }: { children: ReactNode }) {
     );
   }
 
+  // During or right after logout, always return to the public landing page ('/')
+  if (isJustLoggedOut()) {
+    return <Navigate to="/" replace />;
+  }
+
+  // Unauthenticated access redirects to '/login'
   if (!currentUser) {
     return <Navigate to="/login" replace />;
   }
@@ -28,4 +34,3 @@ export default function AdminRoute({ children }: { children: ReactNode }) {
 
   return <>{children}</>;
 }
-

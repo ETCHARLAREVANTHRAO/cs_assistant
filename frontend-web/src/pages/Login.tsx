@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth, friendlyError } from '../context/AuthContext';
 
 type Mode = 'signin' | 'signup';
@@ -60,6 +60,16 @@ export default function Login() {
 
       {/* Main Container */}
       <div className="w-full max-w-md relative z-10 space-y-6">
+        {/* Back to Home Navigation */}
+        <div className="flex items-center justify-start">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-indigo-300 hover:text-white transition-colors cursor-pointer py-1 px-2.5 rounded-lg hover:bg-white/10 backdrop-blur-sm"
+          >
+            <span>← Back to Home</span>
+          </Link>
+        </div>
+
         {/* Brand Card */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-indigo-200 text-xs font-semibold shadow-lg">
