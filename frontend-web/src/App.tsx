@@ -32,10 +32,23 @@ const Settings = lazy(() => import('./pages/Settings'));
 const Account = lazy(() => import('./pages/Account'));
 const Billing = lazy(() => import('./pages/Billing'));
 const Research = lazy(() => import('./pages/Research'));
+const ResumeBuilder = lazy(() => import('./pages/ResumeBuilder'));
 const UsageDashboard = lazy(() => import('./pages/UsageDashboard'));
 const AdminDriveSync = lazy(() => import('./pages/AdminDriveSync'));
 const AdminContent = lazy(() => import('./pages/AdminContent'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const MockInterview = lazy(() => import('./pages/MockInterview'));
+const AlgorithmVisualizer = lazy(() => import('./pages/AlgorithmVisualizer'));
+const Flashcards = lazy(() => import('./pages/Flashcards'));
+const SpeedBattle = lazy(() => import('./pages/SpeedBattle'));
+const RankPredictor = lazy(() => import('./pages/RankPredictor'));
+const OfflineAI = lazy(() => import('./pages/OfflineAI'));
+const CalculatorTrainer = lazy(() => import('./pages/CalculatorTrainer'));
+const AutomataStudio = lazy(() => import('./pages/AutomataStudio'));
+const KnowledgeGraph = lazy(() => import('./pages/KnowledgeGraph'));
+const CodeSandbox = lazy(() => import('./pages/CodeSandbox'));
+const AudioStudy = lazy(() => import('./pages/AudioStudy'));
+const NotesScanner = lazy(() => import('./pages/NotesScanner'));
 
 // "/" always shows the public landing page — no redirect needed here
 
@@ -74,15 +87,35 @@ function AppRoutes() {
         <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
         <Route path="/billing" element={<ProtectedRoute><Billing /></ProtectedRoute>} />
         <Route path="/research" element={<ProtectedRoute><Research /></ProtectedRoute>} />
+        <Route path="/resume" element={<ProtectedRoute><ResumeBuilder /></ProtectedRoute>} />
+        <Route path="/resume-builder" element={<ProtectedRoute><ResumeBuilder /></ProtectedRoute>} />
+        <Route path="/interview" element={<ProtectedRoute><MockInterview /></ProtectedRoute>} />
+        <Route path="/algorithms" element={<ProtectedRoute><AlgorithmVisualizer /></ProtectedRoute>} />
+        <Route path="/flashcards" element={<ProtectedRoute><Flashcards /></ProtectedRoute>} />
+        <Route path="/battle" element={<ProtectedRoute><SpeedBattle /></ProtectedRoute>} />
+        <Route path="/predictor" element={<ProtectedRoute><RankPredictor /></ProtectedRoute>} />
+        <Route path="/offline-ai" element={<ProtectedRoute><OfflineAI /></ProtectedRoute>} />
+        <Route path="/calculator" element={<ProtectedRoute><CalculatorTrainer /></ProtectedRoute>} />
+        <Route path="/automata" element={<ProtectedRoute><AutomataStudio /></ProtectedRoute>} />
+        <Route path="/knowledge-graph" element={<ProtectedRoute><KnowledgeGraph /></ProtectedRoute>} />
+        <Route path="/sandbox" element={<ProtectedRoute><CodeSandbox /></ProtectedRoute>} />
+        <Route path="/audio-study" element={<ProtectedRoute><AudioStudy /></ProtectedRoute>} />
+        <Route path="/notes-scanner" element={<ProtectedRoute><NotesScanner /></ProtectedRoute>} />
         <Route path="/usage" element={<ProtectedRoute><UsageDashboard /></ProtectedRoute>} />
+<<<<<<< HEAD
+        <Route path="/admin/drive-sync" element={<AdminRoute><AdminDriveSync /></AdminRoute>} />
+        <Route path="/admin/content" element={<AdminRoute><AdminContent /></AdminRoute>} />
+        <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+=======
+>>>>>>> develop
+
+        {/* Admin only routes */}
         <Route path="/admin/drive-sync" element={<AdminRoute><AdminDriveSync /></AdminRoute>} />
         <Route path="/admin/content" element={<AdminRoute><AdminContent /></AdminRoute>} />
         <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
 
-        {/* Root: always shows public landing page */}
+        {/* Root: shows public landing page */}
         <Route path="/" element={<Landing />} />
-        {/* /landing alias kept for any internal links */}
-        <Route path="/landing" element={<Landing />} />
         {/* Unknown routes fall back to landing */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

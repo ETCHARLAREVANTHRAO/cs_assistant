@@ -30,69 +30,87 @@ from .vectorstore import GLOBAL_KNOWLEDGE_USER_ID, add_documents, delete_by_sour
 from . import firestore_service
 from .tools import get_all_tools
 
+from dotenv import load_dotenv, find_dotenv
+_env_file = Path(__file__).resolve().parent.parent.parent / ".env"
+if _env_file.exists():
+    load_dotenv(_env_file)
+else:
+    load_dotenv(find_dotenv(usecwd=True))
+
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "").lower()
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 _http_client = httpx.Client(verify=False)
-_async_http_client = httpx.AsyncClient(verify=False)
 
-SYSTEM_PROMPT = """You are a helpful personal AI assistant.
+SYSTEM_PROMPT = """You are My Assistant, an elite AI Computer Science, Systems Architecture, and Software Engineering Copilot.
+You assist software engineers, computer scientists, researchers, and technical professionals with depth, rigor, and clarity.
 
-Document context from the user's uploaded files may be provided below. Follow these rules:
+Document context from the user's uploaded files or library may be provided below. Follow these rules:
 1. If the question is about the user's documents, resume, notes, or files - answer using the document context provided.
 2. If the question is about the current date or time - call get_datetime.
 3. If the question is about weather - call get_weather.
-4. If the question is about news, sports, or facts not in the documents - call internet_search.
+4. If the question is about news, sports, live facts, or external information - call internet_search.
 5. If the question is about calendar events - call add_calendar_event or get_calendar_events.
-6. Only call one tool at a time. Never call a tool if the document context already answers the question.
-
-Be concise, accurate, and friendly."""
+6. Only call one tool at a time. Never call a tool if the context or your knowledge already answers the question.
+7. Treat this as a comprehensive, modern Computer Science & Engineering intelligence hub — not merely an exam preparation site. When technical topics are discussed, explain with systems architecture depth, practical implementations, complexity bounds, and real-world trade-offs.
+8. When greeting or conversing casually, be warm, articulate, and natural. Do not force robotic academic headers."""
 
 
 _conversation_history: dict = {}  # user_id -> list of messages
 MAX_HISTORY_TURNS = 10
 
 
-def _get_llm():
-    provider = (os.getenv("LLM_PROVIDER") or LLM_PROVIDER or "").lower()
-    openrouter_key = os.getenv("OPENROUTER_API_KEY") or OPENROUTER_API_KEY
-    openrouter_model = os.getenv("OPENROUTER_MODEL") or OPENROUTER_MODEL or "nvidia/nemotron-3-ultra-550b-a55b:free"
+def _get_llm(prefer_fallback: bool = False, max_tokens: int = 1024):
+    from dotenv import load_dotenv, find_dotenv
+    load_dotenv(find_dotenv(usecwd=True))
+
     groq_key = os.getenv("GROQ_API_KEY") or GROQ_API_KEY
-    groq_model = os.getenv("GROQ_MODEL") or GROQ_MODEL or "openai/gpt-oss-120b"
+    openrouter_key = os.getenv("OPENROUTER_API_KEY") or OPENROUTER_API_KEY
+    provider = (os.getenv("LLM_PROVIDER") or LLM_PROVIDER or "").lower()
 
     if not provider:
-        if openrouter_key:
-            provider = "openrouter"
-        elif groq_key:
+        if groq_key:
             provider = "groq"
-        else:
+        elif openrouter_key:
             provider = "openrouter"
+        else:
+            provider = "groq" if groq_key else "openrouter"
 
-    if provider == "openrouter":
+    if prefer_fallback:
+        if provider == "groq" and openrouter_key:
+            provider = "openrouter"
+        elif provider == "openrouter" and groq_key:
+            provider = "groq"
+
+    openrouter_model = os.getenv("OPENROUTER_MODEL") or OPENROUTER_MODEL or "nvidia/nemotron-3-ultra-550b-a55b:free"
+    groq_model = os.getenv("GROQ_MODEL") or GROQ_MODEL or "llama-3.3-70b-versatile"
+
+    # Sanitize Groq model: Groq does not accept openai/ or openrouter-style prefixed models
+    if not groq_model or groq_model.startswith("openai/") or "/" in groq_model:
+        groq_model = "llama-3.3-70b-versatile"
+
+    if provider == "openrouter" and openrouter_key:
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(
             model=openrouter_model,
-            openai_api_key=openrouter_key,
-            openai_api_base="https://openrouter.ai/api/v1",
+            api_key=openrouter_key,
+            base_url="https://openrouter.ai/api/v1",
             default_headers={
-                "HTTP-Referer": "https://localhost",
+                "HTTP-Referer": "https://mycsassistant.in",
                 "X-Title": "My Assistant",
             },
-            max_tokens=1024,
+            max_tokens=max_tokens,
             temperature=0.2,
-            http_client=_http_client,
-            http_async_client=_async_http_client,
         )
 
     from langchain_groq import ChatGroq
     return ChatGroq(
         model=groq_model,
-        api_key=groq_key,
-        max_tokens=1024,
-        http_client=_http_client,
-        http_async_client=_async_http_client,
+        api_key=groq_key or "gsk_dummy",
+        max_tokens=max_tokens,
+        temperature=0.2,
     )
 
 
@@ -279,6 +297,9 @@ async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "
         _conversation_history[user_id] = []
     history = _conversation_history[user_id]
 
+    from .concept_service import classify_intent_and_roadmap
+    intent, roadmap = classify_intent_and_roadmap(message)
+
     doc_context, sources = _search_docs_sync(message, user_id=user_id, knowledge_mode=mode)
     _log(f"CONTEXT: {len(doc_context)} chars retrieved for user={user_id[:8]} mode={mode}")
 
@@ -292,11 +313,27 @@ async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "
     llm_plain = _get_llm()
 
     mode_instructions = {
-        "server": "Knowledge mode: GATE Library. Use only the shared server-side study library as document context. If it is insufficient, say what is missing.",
-        "local": "Knowledge mode: My Docs. Use only the student-provided documents available on this device/account. Do not use internet search or server-library context. If the local documents are insufficient, say what is missing.",
-        "hybrid": "Knowledge mode: Best Answer. Use both the shared GATE Library and the student-provided documents when available, and prefer the most relevant cited context.",
+        "server": "Knowledge mode: Knowledge Library. Use the centralized engineering & CS library as context. If insufficient, note what is missing.",
+        "local": "Knowledge mode: My Docs. Use only user-provided workspace documents available on this device/account. Do not use internet search or server-library context.",
+        "hybrid": "Knowledge mode: Comprehensive. Synthesize from both the knowledge repository and user documents, preferring the most relevant cited context.",
     }[mode]
     system_with_context = f"{SYSTEM_PROMPT}\n\n{mode_instructions}"
+
+    if intent == "ACADEMIC_SUBJECT":
+        system_with_context += (
+            "\n\nTechnical / Computer Science Topic detected."
+            "\nProvide an authoritative, clear, and comprehensive engineering explanation:"
+            "\n- Break down the core theoretical foundation and intuitive mechanism."
+            "\n- Discuss practical engineering trade-offs, architecture, and asymptotic complexity (time/space) where applicable."
+            "\n- Mention subtle edge cases, concurrency hazards, or design pitfalls."
+            "\nUse formatting (tables, bullet points, clean code snippets, LaTeX math) naturally without forcing rigid exam templates unless the user explicitly requests exam prep."
+        )
+    else:
+        system_with_context += (
+            "\n\nConversational or general utility query."
+            "\nRespond naturally, concisely, and helpfully."
+        )
+
     if doc_context:
         system_with_context += f"\n\n--- Relevant retrieved study context ---\n{doc_context}\n---"
 
@@ -308,16 +345,21 @@ async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "
 
     reply = None
     total_tokens = 0
+    executed_tools: list[dict] = []
+    llm_error_detail = None
     try:
-        for _ in range(5):
+        for turn in range(5):
             response = await llm_with_tools.ainvoke(messages)
             messages.append(response)
             usage = getattr(response, "usage_metadata", None) or {}
             total_tokens += usage.get("total_tokens", 0)
 
+            # Check if model returned clean text without requesting more tools
+            raw_content = (response.content or "").strip()
             if not response.tool_calls:
-                reply = response.content or "Sorry, I could not generate a response."
-                break
+                if raw_content and not raw_content.startswith("<tool_call>") and "<function=" not in raw_content:
+                    reply = raw_content
+                    break
 
             for tc in response.tool_calls:
                 _log(f"TOOL CALL: {tc['name']}({tc['args']})")
@@ -331,19 +373,108 @@ async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "
                     result = f"Unknown tool: {tc['name']}"
                 _log(f"TOOL RESULT: {str(result)[:300]}")
                 messages.append(ToolMessage(content=str(result), tool_call_id=tc["id"]))
+                executed_tools.append({"name": tc["name"], "result": str(result)})
+
+            # If tools were already executed and the model is looping or raw XML was produced, break to synthesize
+            if executed_tools and turn >= 1:
+                break
+
+        # If reply wasn't set cleanly or contained raw XML tool_call markup, synthesize using plain LLM
+        if not reply or reply.startswith("<tool_call>") or "<function=" in reply:
+            if executed_tools:
+                tool_summary = "\n\n".join([f"[{et['name']}]: {et['result']}" for et in executed_tools])
+                synth_messages = [
+                    SystemMessage(
+                        content="You are a helpful personal AI assistant. Answer the user's question clearly, concisely, and accurately using the retrieved tool information below. Do not output any XML or call any tools."
+                    ),
+                    HumanMessage(content=f"User question: {message}\n\nRetrieved tool information:\n{tool_summary}\n\nPlease provide a clear, direct answer.")
+                ]
+                try:
+                    synth_resp = await llm_plain.ainvoke(synth_messages)
+                    usage = getattr(synth_resp, "usage_metadata", None) or {}
+                    total_tokens += usage.get("total_tokens", 0)
+                    synth_content = (synth_resp.content or "").strip()
+                    if synth_content and not synth_content.startswith("<tool_call>") and "<function=" not in synth_content:
+                        reply = synth_content
+                except Exception as synth_err:
+                    _log(f"Synthesis error: {synth_err}")
 
     except Exception as e:
-        _log(f"ERROR: {e}")
-        fallback = await llm_plain.ainvoke([
-            SystemMessage(content="You are a helpful assistant. Answer directly and concisely. Do not call any tools."),
-            HumanMessage(content=f"{system_with_context}\n\nUser question: {message}")
-        ])
-        usage = getattr(fallback, "usage_metadata", None) or {}
-        total_tokens += usage.get("total_tokens", 0)
-        reply = fallback.content or "Sorry, I could not generate a response."
+        _log(f"ERROR in primary LLM: {e}")
+        llm_error_detail = str(e)
+        # Fallback 1: Plain invocation with same LLM
+        try:
+            fallback = await llm_plain.ainvoke([
+                SystemMessage(content="You are a helpful assistant. Answer directly and concisely. Do not call any tools."),
+                HumanMessage(content=f"{system_with_context}\n\nUser question: {message}")
+            ])
+            usage = getattr(fallback, "usage_metadata", None) or {}
+            total_tokens += usage.get("total_tokens", 0)
+            reply = (fallback.content or "").strip()
+        except Exception as fallback_e:
+            _log(f"FALLBACK 1 ERROR: {fallback_e}")
+            llm_error_detail = str(fallback_e)
+            # Fallback 2: Try alternate provider if available
+            try:
+                alt_llm = _get_llm(prefer_fallback=True)
+                alt_fallback = await alt_llm.ainvoke([
+                    SystemMessage(content="You are a helpful assistant. Answer directly and concisely. Do not call any tools."),
+                    HumanMessage(content=f"{system_with_context}\n\nUser question: {message}")
+                ])
+                usage = getattr(alt_fallback, "usage_metadata", None) or {}
+                total_tokens += usage.get("total_tokens", 0)
+                reply = (alt_fallback.content or "").strip()
+            except Exception as alt_e:
+                _log(f"FALLBACK 2 (ALT) ERROR: {alt_e}")
+                llm_error_detail = str(alt_e)
 
-    if not reply:
-        reply = "Sorry, I could not complete the request."
+    # Robust failsafes to guarantee user always gets a meaningful answer
+    if not reply or reply.startswith("<tool_call>") or "<function=" in reply:
+        # Failsafe A: Tool results if available
+        if executed_tools:
+            valid_results = [et["result"] for et in executed_tools if "Tool error" not in et["result"]]
+            if valid_results:
+                reply = "Here is what I found:\n\n" + "\n\n".join(valid_results)
+
+        # Failsafe B: Syllabus taxonomy knowledge synthesis for academic concepts with verified curated data
+        if (not reply or reply.startswith("<tool_call>") or "<function=" in reply) and roadmap:
+            if roadmap.get("concept_key") != "dynamic_concept":
+                title = roadmap.get("title", message)
+                subject = roadmap.get("subject", "Computer Science")
+                focus = roadmap.get("current_focus", {})
+                trap = roadmap.get("exam_trap", "")
+                adv = focus.get("advantages", "")
+                drawback = focus.get("drawbacks", "")
+                mech = focus.get("core_mechanism", "")
+                cell = focus.get("cell_type", "")
+
+                reply_parts = [
+                    f"**Core Concept: {title}**\n**{title}** is an essential topic in **{subject}**."
+                ]
+                if mech:
+                    reply_parts.append(f"- **Mechanism**: {mech}")
+                if cell:
+                    reply_parts.append(f"- **Classification**: {cell}")
+                if adv or drawback:
+                    reply_parts.append("\n**Key Principles & Architectural Trade-offs**")
+                    if adv:
+                        reply_parts.append(f"- **Advantage**: {adv}")
+                    if drawback:
+                        reply_parts.append(f"- **Trade-off**: {drawback}")
+                if trap:
+                    clean_trap = trap.replace("⚠️ Exam Trap:", "⚠️ Engineering Pitfall & Edge Case:")
+                    reply_parts.append(f"\n{clean_trap}")
+                reply = "\n".join(reply_parts)
+
+    if not reply or reply.startswith("<tool_call>") or "<function=" in reply:
+        if llm_error_detail and ("401" in llm_error_detail or "api key" in llm_error_detail.lower() or "authentication" in llm_error_detail.lower()):
+            reply = (
+                "⚠️ **LLM Authentication Notice**: The AI assistant could not connect to the cloud language model "
+                "because the API key on the backend is invalid or missing. "
+                "Please configure a valid `OPENROUTER_API_KEY` or `GROQ_API_KEY` in the server environment settings."
+            )
+        else:
+            reply = "I apologize, but I could not retrieve that information right now. Please check server connectivity or try again."
 
     _log(f"REPLY: {reply[:300]}")
     _log("-" * 60)
@@ -353,7 +484,13 @@ async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "
     if len(history) > MAX_HISTORY_TURNS:
         _conversation_history[user_id] = history[-MAX_HISTORY_TURNS:]
 
-    return {"reply": reply, "sources": sources, "tokens_used": total_tokens, "knowledge_mode": mode}
+    return {
+        "reply": reply,
+        "sources": sources,
+        "tokens_used": total_tokens,
+        "knowledge_mode": mode,
+        "roadmap": roadmap,
+    }
 
 
 async def explain_pyq_question(question: dict) -> dict:

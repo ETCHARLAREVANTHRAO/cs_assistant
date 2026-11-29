@@ -219,7 +219,11 @@ export default function Account() {
           {/* Right Aside: Admin & Quick Links */}
           <aside className="lg:col-span-4 flex flex-col gap-6">
             
+<<<<<<< HEAD
             {/* Admin Console Shortcut - Only visible to authorized admins */}
+=======
+            {/* Admin Console Shortcut (only visible to authorized administrators) */}
+>>>>>>> develop
             {isUserAdmin(currentUser?.email) && (
               <div className="bg-surface rounded-3xl p-6 border border-border shadow-soft flex flex-col gap-4">
                 <div className="flex items-center gap-3">

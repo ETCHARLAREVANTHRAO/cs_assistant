@@ -10,7 +10,7 @@ if "SSLKEYLOGFILE" in os.environ:
         os.environ.pop("SSLKEYLOGFILE", None)
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv, find_dotenv
@@ -33,6 +33,16 @@ from app.routes import (
     local_chat,
     notifications,
     research,
+    resume,
+    interview,
+    flashcards,
+    predictor,
+    battle,
+    automata,
+    knowledge_graph,
+    code_sandbox,
+    audio_study,
+    notes_scanner,
 )
 
 
@@ -80,6 +90,9 @@ app.add_middleware(
         "http://localhost:3000",
         "http://localhost:8000",
         "http://localhost:5173",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:8000",
     ],
     allow_origin_regex=r"^https://([a-zA-Z0-9-]+\.)*(mycsassistant\.in|pages\.dev|vercel\.app)(:\d+)?$",
     allow_credentials=True,
@@ -105,6 +118,16 @@ _api_routers = [
     local_chat.router,
     notifications.router,
     research.router,
+    resume.router,
+    interview.router,
+    flashcards.router,
+    predictor.router,
+    battle.router,
+    automata.router,
+    knowledge_graph.router,
+    code_sandbox.router,
+    audio_study.router,
+    notes_scanner.router,
 ]
 
 for router in _api_routers:

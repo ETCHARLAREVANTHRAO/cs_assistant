@@ -56,6 +56,7 @@ frontend-mobile/web/
 
 # Logs and databases
 *.log
+logs.txt
 *.sqlite
 *.sqlite3
 *.db
@@ -68,3 +69,7 @@ Thumbs.db
 
 # CI caches
 .cache/
+
+# Local research / scratchpad (strictly untracked & never pushed)
+/test/
+
