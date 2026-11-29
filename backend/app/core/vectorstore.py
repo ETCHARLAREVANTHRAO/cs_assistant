@@ -1,5 +1,8 @@
+import json
 import os
 from datetime import datetime
+from heapq import nlargest
+from math import hypot
 from pathlib import Path
 
 import httpx
@@ -90,11 +93,47 @@ def add_documents(docs, user_id: str = ""):
     _log(f"Supabase: added {len(rows)} chunks for user={user_id[:8]}")
 
 
-def search_document_matches(query: str, user_id: str = "", k: int = 4, knowledge_mode: str = "hybrid") -> list[dict]:
+def _selected_document_matches(client: Client, embedding: list[float], user_id: str, names: set[str], k: int) -> list[dict]:
+    query_norm = hypot(*embedding)
+
+    def scored_chunks():
+        for filename in names:
+            last_id = 0
+            while True:
+                rows = (
+                    client.table(TABLE).select("id,source,content,embedding")
+                    .eq("user_id", user_id).eq("source", filename)
+                    .gt("id", last_id).order("id").limit(200).execute().data
+                )
+                if not rows:
+                    break
+                for row in rows:
+                    vector = row.pop("embedding")
+                    if isinstance(vector, str):
+                        vector = json.loads(vector)
+                    norm = query_norm * hypot(*vector)
+                    row["similarity"] = sum(a * b for a, b in zip(vector, embedding)) / norm if norm else 0.0
+                    row["source_kind"] = "local"
+                    yield row
+                last_id = rows[-1]["id"]
+
+    return nlargest(k, scored_chunks(), key=lambda row: row["similarity"])
+
+
+def search_document_matches(query: str, user_id: str = "", k: int = 4, knowledge_mode: str = "hybrid",
+                            active_doc_names: set[str] | None = None) -> list[dict]:
     try:
+        if active_doc_names is not None and not active_doc_names:
+            return []
         client = get_vectorstore()
         query_embedding = get_embeddings().embed_query(query)
         mode = knowledge_mode if knowledge_mode in {"server", "local", "hybrid"} else "hybrid"
+        selected = []
+        if active_doc_names is not None and mode != "server":
+            selected = _selected_document_matches(client, query_embedding, user_id, active_doc_names, k)
+            if mode == "local":
+                return selected
+            mode = "server"
         resp = client.rpc(
             "match_document_chunks",
             {
@@ -105,6 +144,8 @@ def search_document_matches(query: str, user_id: str = "", k: int = 4, knowledge
             },
         ).execute()
         matches = resp.data or []
+        if selected:
+            matches = nlargest(k, selected + matches, key=lambda row: row["similarity"])
 
         if not matches:
             _log(f"RAG: 0 matches for user={user_id[:8]}")

@@ -37,8 +37,20 @@ def add_document(user_id: str, filename: str, size_bytes: int, chunks: int, text
 
 
 def list_documents(user_id: str) -> list[str]:
-    docs = get_db().collection("users").document(user_id).collection("documents").stream()
+    docs = get_db().collection("users").document(user_id).collection("documents").select([]).stream()
     return sorted(d.id for d in docs)
+
+
+def list_document_details(user_id: str) -> list[dict]:
+    docs = (
+        get_db().collection("users").document(user_id).collection("documents")
+        .select(["size_bytes", "chunks"]).stream()
+    )
+    return sorted(
+        ({"filename": doc.id, **(doc.to_dict() or {})} for doc in docs),
+        key=lambda doc: doc["filename"],
+    )
+
 
 def get_document(user_id: str, filename: str) -> Optional[dict]:
     doc = get_db().collection("users").document(user_id).collection("documents").document(filename).get()

@@ -55,11 +55,13 @@ export async function sendChatMessage(
   message: string,
   sessionId?: string,
   knowledgeMode: KnowledgeMode = 'hybrid',
+  activeDocNames?: string[],
 ): Promise<ChatResponse> {
   const { data } = await api.post<ChatResponse>('/chat', {
     message,
     session_id: sessionId,
     knowledge_mode: knowledgeMode,
+    active_doc_names: activeDocNames,
   });
   return data;
 }
@@ -98,14 +100,23 @@ export async function solveDoubt(input: {
   return data;
 }
 
+export interface DocumentDetails {
+  filename: string;
+  size_bytes: number | null;
+  chunks: number | null;
+}
+
 export interface DocumentsResponse {
   documents: string[];
+  document_details?: DocumentDetails[];
   used_bytes: number;
   limit_bytes: number;
 }
 
-export async function getDocuments(): Promise<DocumentsResponse> {
-  const { data } = await api.get<DocumentsResponse>('/documents');
+export async function getDocuments(requireAuth = false): Promise<DocumentsResponse> {
+  const { data } = await api.get<DocumentsResponse>('/documents', {
+    params: requireAuth ? { require_auth: true } : undefined,
+  });
   return data;
 }
 

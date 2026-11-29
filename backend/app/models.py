@@ -6,6 +6,7 @@ class ChatRequest(BaseModel):
     message: str
     session_id: Optional[str] = "default"
     knowledge_mode: Literal["server", "local", "hybrid"] = "hybrid"
+    active_doc_names: Optional[list[str]] = None
 
 
 class ChatResponse(BaseModel):
@@ -33,8 +34,15 @@ class DocumentUploadResponse(BaseModel):
     message: str
 
 
+class DocumentMetadata(BaseModel):
+    filename: str
+    size_bytes: int | None = None
+    chunks: int | None = None
+
+
 class DocumentListResponse(BaseModel):
     documents: list[str]
+    document_details: list[DocumentMetadata] = Field(default_factory=list)
     used_bytes: int = 0
     limit_bytes: int = 0
 

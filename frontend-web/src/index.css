@@ -13,6 +13,51 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.workspace-drawer {
+  inset: 0 auto 0 0;
+  width: min(100%, 24rem);
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-100%);
+  transition: transform 250ms ease, display 250ms allow-discrete, overlay 250ms allow-discrete;
+}
+
+.workspace-drawer[open] {
+  transform: translateX(0);
+}
+
+.workspace-drawer::backdrop {
+  background: rgb(2 6 23 / 0);
+  backdrop-filter: blur(0);
+  transition: background 250ms ease, backdrop-filter 250ms ease, display 250ms allow-discrete, overlay 250ms allow-discrete;
+}
+
+.workspace-drawer[open]::backdrop {
+  background: rgb(2 6 23 / 0.48);
+  backdrop-filter: blur(4px);
+}
+
+@starting-style {
+  .workspace-drawer[open] {
+    transform: translateX(-100%);
+  }
+
+  .workspace-drawer[open]::backdrop {
+    background: rgb(2 6 23 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-drawer,
+  .workspace-drawer::backdrop {
+    transition: none;
+  }
+}
+
 .font-code,
 code,
 pre {

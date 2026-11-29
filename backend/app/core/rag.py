@@ -58,7 +58,7 @@ Document context from the user's uploaded files or library may be provided below
 8. When greeting or conversing casually, be warm, articulate, and natural. Do not force robotic academic headers."""
 
 
-_conversation_history: dict = {}  # user_id -> list of messages
+_conversation_history: dict = {}  # user_id -> (retrieval scope, messages)
 MAX_HISTORY_TURNS = 10
 
 
@@ -128,9 +128,9 @@ def _extract_text(content_bytes: bytes, filename: str) -> str:
             return text
 
         # No embedded text layer (scanned/image-only pages) - OCR each rendered page.
+        import pypdfium2 as pdfium
+        import pytesseract
         try:
-            import pypdfium2 as pdfium
-            import pytesseract
             pdf = pdfium.PdfDocument(content_bytes)
             try:
                 pages_text = []
@@ -141,8 +141,8 @@ def _extract_text(content_bytes: bytes, filename: str) -> str:
                 return "\n\n".join(pages_text)
             finally:
                 pdf.close()
-        except Exception as e:
-            return f"[PDF OCR failed: {e}]"
+        except pytesseract.TesseractNotFoundError as exc:
+            raise ValueError("Scanned PDF OCR requires Tesseract on the backend.") from exc
 
     if ext == "docx":
         from docx import Document as DocxDocument
@@ -150,13 +150,13 @@ def _extract_text(content_bytes: bytes, filename: str) -> str:
         return "\n\n".join(p.text for p in doc.paragraphs if p.text.strip())
 
     if ext in ("jpg", "jpeg", "png", "bmp", "tiff", "webp"):
+        import pytesseract
+        from PIL import Image
         try:
-            import pytesseract
-            from PIL import Image
-            image = Image.open(io.BytesIO(content_bytes))
-            return pytesseract.image_to_string(image)
-        except Exception as e:
-            return f"[Image OCR failed: {e}]"
+            with Image.open(io.BytesIO(content_bytes)) as image:
+                return pytesseract.image_to_string(image)
+        except pytesseract.TesseractNotFoundError as exc:
+            raise ValueError("Image OCR requires Tesseract on the backend.") from exc
 
     # Default: plain text / markdown
     return content_bytes.decode("utf-8", errors="ignore")
@@ -229,12 +229,16 @@ def _filename_matches_query(filename: str, query: str) -> bool:
     return bool(stem_words) and all(word in normalized_query for word in stem_words)
 
 
-def _named_document_matches(query: str, user_id: str, source_kind: str) -> list[dict]:
+def _named_document_matches(query: str, user_id: str, source_kind: str,
+                            active_doc_names: set[str] | None = None) -> list[dict]:
     try:
         filenames = firestore_service.list_documents(user_id)
     except Exception as exc:
         _log(f"Firestore document list failed for user={user_id[:8]}: {exc}")
         return []
+
+    if active_doc_names is not None:
+        filenames = [name for name in filenames if name in active_doc_names]
 
     if len(filenames) == 1 and any(word in query.lower() for word in ("document", "file", "notes", "uploaded")):
         matched_filenames = filenames
@@ -267,14 +271,18 @@ def _merge_matches(primary: list[dict], secondary: list[dict]) -> list[dict]:
     return merged
 
 
-def _search_docs_sync(query: str, user_id: str = "", knowledge_mode: str = "hybrid") -> tuple[str, list[str]]:
+def _search_docs_sync(query: str, user_id: str = "", knowledge_mode: str = "hybrid",
+                      active_doc_names: list[str] | None = None) -> tuple[str, list[str]]:
+    if active_doc_names == []:
+        return "", []
     mode = knowledge_mode if knowledge_mode in {"server", "local", "hybrid"} else "hybrid"
+    selection = None if active_doc_names is None else set(active_doc_names)
     named_matches: list[dict] = []
 
     if mode in {"local", "hybrid"}:
         named_matches = _merge_matches(
             named_matches,
-            _named_document_matches(query, user_id, "local"),
+            _named_document_matches(query, user_id, "local", selection),
         )
     if mode in {"server", "hybrid"}:
         named_matches = _merge_matches(
@@ -282,41 +290,56 @@ def _search_docs_sync(query: str, user_id: str = "", knowledge_mode: str = "hybr
             _named_document_matches(query, GLOBAL_KNOWLEDGE_USER_ID, "server"),
         )
 
-    semantic_matches = search_document_matches(query, user_id=user_id, knowledge_mode=mode)
+    semantic_matches = search_document_matches(query, user_id=user_id, knowledge_mode=mode,
+                                              active_doc_names=selection)
     matches = _merge_matches(named_matches, semantic_matches)
     return _format_doc_context(matches), _source_names(matches)
 
 
-async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "hybrid") -> dict:
+async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "hybrid",
+               active_doc_names: list[str] | None = None) -> dict:
     """RAG + tool-calling chat with per-user conversation history."""
-    global _conversation_history
     mode = knowledge_mode if knowledge_mode in {"server", "local", "hybrid"} else "hybrid"
     _log(f"USER [{user_id[:8]}] mode={mode}: {message}")
 
-    if user_id not in _conversation_history:
-        _conversation_history[user_id] = []
-    history = _conversation_history[user_id]
+    general_only = active_doc_names == []
+    # Previous answers can contain text from files that have since been deselected.
+    if general_only:
+        scope = ("general", frozenset())
+    elif mode == "server":
+        scope = ("server", None)
+    else:
+        scope = None if active_doc_names is None else (mode, frozenset(active_doc_names))
+    previous_scope, history = _conversation_history.get(user_id, (scope, []))
+    if previous_scope != scope:
+        history = []
+    _conversation_history[user_id] = (scope, history)
 
     from .concept_service import classify_intent_and_roadmap
     intent, roadmap = classify_intent_and_roadmap(message)
 
-    doc_context, sources = _search_docs_sync(message, user_id=user_id, knowledge_mode=mode)
+    doc_context, sources = _search_docs_sync(message, user_id=user_id, knowledge_mode=mode,
+                                             active_doc_names=active_doc_names)
     _log(f"CONTEXT: {len(doc_context)} chars retrieved for user={user_id[:8]} mode={mode}")
 
     from .tools import get_weather, get_datetime, add_calendar_event, get_calendar_events, internet_search
-    if mode == "local":
+    if general_only:
+        action_tools = []
+    elif mode == "local":
         action_tools = [get_datetime]
     else:
         action_tools = [get_weather, get_datetime, add_calendar_event, get_calendar_events, internet_search]
     tools_by_name = {t.name: t for t in action_tools}
-    llm_with_tools = _get_llm().bind_tools(action_tools)
     llm_plain = _get_llm()
+    llm_with_tools = llm_plain.bind_tools(action_tools) if action_tools else llm_plain
 
     mode_instructions = {
         "server": "Knowledge mode: Knowledge Library. Use the centralized engineering & CS library as context. If insufficient, note what is missing.",
         "local": "Knowledge mode: My Docs. Use only user-provided workspace documents available on this device/account. Do not use internet search or server-library context.",
         "hybrid": "Knowledge mode: Comprehensive. Synthesize from both the knowledge repository and user documents, preferring the most relevant cited context.",
     }[mode]
+    if general_only:
+        mode_instructions = "Answer from your general knowledge. No documents or external tools are available."
     system_with_context = f"{SYSTEM_PROMPT}\n\n{mode_instructions}"
 
     if intent == "ACADEMIC_SUBJECT":
@@ -356,12 +379,12 @@ async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "
 
             # Check if model returned clean text without requesting more tools
             raw_content = (response.content or "").strip()
-            if not response.tool_calls:
+            if not getattr(response, "tool_calls", []):
                 if raw_content and not raw_content.startswith("<tool_call>") and "<function=" not in raw_content:
                     reply = raw_content
                     break
 
-            for tc in response.tool_calls:
+            for tc in getattr(response, "tool_calls", []):
                 _log(f"TOOL CALL: {tc['name']}({tc['args']})")
                 tool = tools_by_name.get(tc["name"])
                 if tool:
@@ -481,8 +504,7 @@ async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "
 
     history.append(HumanMessage(content=message))
     history.append(AIMessage(content=reply))
-    if len(history) > MAX_HISTORY_TURNS:
-        _conversation_history[user_id] = history[-MAX_HISTORY_TURNS:]
+    del history[:-MAX_HISTORY_TURNS]
 
     return {
         "reply": reply,
@@ -530,8 +552,7 @@ Keep it focused and exam-oriented - no generic preamble."""
 
 
 def clear_history():
-    global _conversation_history
-    _conversation_history = []
+    _conversation_history.clear()
 
 
 async def solve_doubt(message: str, extracted_text: str = "", subject: str = "", topic: str = "") -> dict:

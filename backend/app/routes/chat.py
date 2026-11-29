@@ -14,7 +14,7 @@ async def chat_endpoint(body: ChatRequest, user_id: str = Depends(verify_token))
     usage_service.check_monthly_limit(user_id)        # 100K tok/mo  (Firestore)
 
     try:
-        result = await chat(body.message, user_id, body.knowledge_mode)
+        result = await chat(body.message, user_id, body.knowledge_mode, body.active_doc_names)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

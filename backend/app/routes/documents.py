@@ -59,18 +59,20 @@ async def upload_document(
 
 
 @router.get("", response_model=DocumentListResponse)
-async def list_docs(user_id: str | None = Depends(optional_verify_token)):
+async def list_docs(require_auth: bool = False, user_id: str | None = Depends(optional_verify_token)):
     if not user_id:
+        if require_auth:
+            raise HTTPException(status_code=401, detail="Your sign-in could not be verified by the backend.")
         return DocumentListResponse(
             documents=[],
             used_bytes=0,
             limit_bytes=firestore_service.LIMIT_BYTES,
         )
-    docs = firestore_service.list_documents(user_id)
-    used = firestore_service.get_user_size(user_id)
+    docs = firestore_service.list_document_details(user_id)
     return DocumentListResponse(
-        documents=docs,
-        used_bytes=used,
+        documents=[doc["filename"] for doc in docs],
+        document_details=docs,
+        used_bytes=sum(doc.get("size_bytes") or 0 for doc in docs),
         limit_bytes=firestore_service.LIMIT_BYTES,
     )
 
