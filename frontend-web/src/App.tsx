@@ -102,13 +102,6 @@ function AppRoutes() {
         <Route path="/audio-study" element={<ProtectedRoute><AudioStudy /></ProtectedRoute>} />
         <Route path="/notes-scanner" element={<ProtectedRoute><NotesScanner /></ProtectedRoute>} />
         <Route path="/usage" element={<ProtectedRoute><UsageDashboard /></ProtectedRoute>} />
-<<<<<<< HEAD
-        <Route path="/admin/drive-sync" element={<AdminRoute><AdminDriveSync /></AdminRoute>} />
-        <Route path="/admin/content" element={<AdminRoute><AdminContent /></AdminRoute>} />
-        <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-=======
->>>>>>> develop
-
         {/* Admin only routes */}
         <Route path="/admin/drive-sync" element={<AdminRoute><AdminDriveSync /></AdminRoute>} />
         <Route path="/admin/content" element={<AdminRoute><AdminContent /></AdminRoute>} />

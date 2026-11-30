@@ -53,50 +53,8 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-<<<<<<< HEAD
 import { isJustLoggedOut, setJustLoggedOut, friendlyError } from '../utils/auth';
 export { isJustLoggedOut, setJustLoggedOut, friendlyError };
-=======
-export function friendlyError(code: string, fallback?: string): string {
-  switch (code) {
-    case 'auth/invalid-email':
-      return 'Please enter a valid email address.';
-    case 'auth/user-not-found':
-      return 'No account found with this email. Please sign up.';
-    case 'auth/wrong-password':
-      return 'Incorrect password.';
-    case 'auth/email-already-in-use':
-      return 'An account with this email already exists. Please log in.';
-    case 'auth/weak-password':
-    case 'auth/password-too-weak':
-      return 'Password must be at least 8 characters and include letters and numbers.';
-    case 'auth/password-mismatch':
-      return 'Passwords do not match.';
-    case 'auth/disposable-email':
-      return 'Disposable or temporary emails are not permitted. Please use your real email address.';
-    case 'auth/unverified-email':
-      return 'Please verify your email address. We sent a verification link to your inbox.';
-    case 'auth/invalid-credential':
-      return 'Incorrect email or password.';
-    case 'auth/too-many-requests':
-      return 'Too many attempts. Please wait a few moments and try again.';
-    case 'auth/popup-blocked':
-      return 'The Google sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
-    case 'auth/popup-closed-by-user':
-      return 'Google sign-in was closed before it finished. Please try again.';
-    case 'auth/operation-not-supported-in-this-environment':
-      return 'This sign-in method is not supported here. Please use email and password.';
-    case 'auth/cancelled-popup-request':
-      return 'Another sign-in popup is already open. Please close it and try again.';
-    case 'auth/unauthorized-domain':
-      return 'This domain is not authorized for Google sign-in. Please contact the app administrator.';
-    default:
-      return fallback
-        ? `Authentication notice: ${fallback} (${code})`
-        : `Something went wrong (${code}). Please try again.`;
-  }
-}
->>>>>>> develop
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);

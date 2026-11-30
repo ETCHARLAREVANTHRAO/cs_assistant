@@ -2,9 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+.app-shell-height {
+  height: 100vh;
+  height: 100dvh;
+}
+
 html {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {

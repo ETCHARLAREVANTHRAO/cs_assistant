@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import {
   sendChatMessage,
@@ -28,7 +28,7 @@ const KNOWLEDGE_MODES: Array<{
 }> = [
   { key: 'hybrid', label: 'Best Answer', icon: 'auto_awesome', desc: 'Combines official GATE PYQ library + your personal notes' },
   { key: 'server', label: 'GATE Library', icon: 'verified', desc: '15+ years of verified GATE CSE questions and answer keys' },
-  { key: 'local', label: 'My Docs', icon: 'folder_shared', desc: 'Strictly searches your uploaded PDFs, DOCX, and lecture notes' },
+  { key: 'local', label: 'Personal Only', icon: 'folder_shared', desc: 'Strictly searches your uploaded PDFs, DOCX, and lecture notes' },
 ];
 
 const AI_ENGINES: Array<{
@@ -221,33 +221,39 @@ export default function Chat() {
 
   return (
     <Layout activePage="chat" title="AI Tutor & Research Assistant">
-      <div className="flex flex-col h-full relative bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100">
+      <div className="flex h-full min-h-0 flex-col bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100">
         {/* Top Control Bar: Knowledge Mode & AI Engine Selector */}
         <div className="px-4 md:px-8 py-2.5 bg-white/70 dark:bg-[#0c0d18]/70 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 shrink-0 z-10">
           {/* Knowledge Source Mode Pills */}
-          <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
-            {KNOWLEDGE_MODES.map((mode) => {
-              const active = knowledgeMode === mode.key;
-              return (
-                <button
-                  key={mode.key}
-                  onClick={() => setKnowledgeMode(mode.key)}
-                  title={mode.desc}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-200 ${
-                    active
-                      ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm shadow-indigo-500/10'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[15px]">{mode.icon}</span>
-                  <span>{mode.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <nav aria-label="Assistant destinations" className="flex max-w-full items-center gap-1 overflow-x-auto bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
+            <NavLink to="/chat" end className={({ isActive }) => `flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${isActive ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'}`}>
+              <span className="material-symbols-outlined text-[15px]">auto_awesome</span>
+              <span>Best Answer</span>
+            </NavLink>
+            <NavLink to="/pyq" className={({ isActive }) => `flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${isActive ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'}`}>
+              <span className="material-symbols-outlined text-[15px]">verified</span>
+              <span>GATE Library</span>
+            </NavLink>
+            <NavLink to="/documents" className={({ isActive }) => `flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${isActive ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'}`}>
+              <span className="material-symbols-outlined text-[15px]">folder_shared</span>
+              <span>My Docs</span>
+            </NavLink>
+          </nav>
 
           {/* Right Utilities: Engine Selector & Clear History */}
           <div className="flex items-center gap-2 ml-auto">
+            <label className="sr-only" htmlFor="assistant-answer-source">AI answer source</label>
+            <select
+              id="assistant-answer-source"
+              value={knowledgeMode}
+              onChange={(e) => setKnowledgeMode(e.target.value as KnowledgeMode)}
+              title={KNOWLEDGE_MODES.find((mode) => mode.key === knowledgeMode)?.desc}
+              className="max-w-[11rem] text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            >
+              <option value="hybrid">Answer source: Best Answer</option>
+              <option value="server">Answer source: GATE Library</option>
+              <option value="local">Answer source: My Docs</option>
+            </select>
             {availableEngines.length > 1 && (
               <select
                 value={aiEngine}
@@ -276,7 +282,7 @@ export default function Chat() {
         </div>
 
         {/* Scrollable Conversation Canvas */}
-        <div className="flex-1 overflow-y-auto px-4 md:px-8 pb-48 pt-4">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 md:px-8 pb-4 pt-4">
           <div className="max-w-4xl mx-auto space-y-6">
             {/* FIRST SCREEN: Resq.io Inspired Welcome Experience */}
             {messages.length === 0 && !loading && (
@@ -526,7 +532,7 @@ export default function Chat() {
         </div>
 
         {/* Floating Input Dock (Resq Glass Style) */}
-        <div className="absolute bottom-0 inset-x-0 p-4 md:p-6 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/90 to-transparent dark:from-[#07080e] dark:via-[#07080e]/95 dark:to-transparent pointer-events-none">
+        <div className="shrink-0 px-3 pb-3 pt-2 sm:px-4 sm:pb-4 md:px-6 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent dark:from-[#07080e] dark:via-[#07080e]/95 dark:to-transparent">
           <div className="max-w-3xl mx-auto pointer-events-auto">
             <div className="relative rounded-2xl bg-white/95 dark:bg-[#111322]/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-xl shadow-indigo-950/10 p-2 space-y-2">
               {/* Text Input Area */}
@@ -538,7 +544,8 @@ export default function Chat() {
                   onKeyDown={handleKeyDown}
                   rows={2}
                   placeholder="Ask any GATE CS doubt, theorem, recurrence, or search your notes... (Press Enter to send)"
-                  className="w-full resize-none bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none max-h-32 leading-relaxed"
+                  aria-label="Ask the GATE CS assistant"
+                  className="w-full min-w-0 resize-none bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none max-h-32 leading-relaxed"
                 />
                 <button
                   onClick={() => handleSend()}

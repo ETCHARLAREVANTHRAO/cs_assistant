@@ -52,10 +52,10 @@ def _topic_notes(title: str, concepts: list[str], pyq_concepts: list[str]) -> st
 
 def _topic_notes_hi(title: str, concepts: list[str], pyq_concepts: list[str]) -> str:
     return (
-        f"{title} ko teen steps me padho: pehle definition clear karo, phir chhote examples solve karo, "
-        f"aur phir PYQ pattern par practice karo. Main concepts: {', '.join(concepts[:5])}. "
-        f"Exam me focus rakho: {', '.join(pyq_concepts[:4])}. Har question me pehle given data likho, "
-        "kaunsa rule/model lagega ye identify karo, boundary cases check karo, aur final answer verify karo."
+        f"{title} को तीन चरणों में पढ़ें: पहले परिभाषा समझें, फिर छोटे उदाहरण हल करें, "
+        f"और उसके बाद PYQ के प्रश्नों का अभ्यास करें। मुख्य अवधारणाएँ: {', '.join(concepts[:5])}। "
+        f"परीक्षा के लिए इन विषयों पर ध्यान दें: {', '.join(pyq_concepts[:4])}। हर प्रश्न में पहले दी गई जानकारी लिखें, "
+        "उपयुक्त नियम या मॉडल पहचानें, सीमांत स्थितियों की जाँच करें और अंत में उत्तर का सत्यापन करें।"
     )
 
 
@@ -70,8 +70,8 @@ def _revision_summary(title: str, concepts: list[str], pyq_concepts: list[str]) 
 
 def _revision_summary_hi(title: str, concepts: list[str], pyq_concepts: list[str]) -> str:
     return (
-        f"{title} revision ke liye: definitions yaad se likho, {', '.join(concepts[:4])} ka concept map banao, "
-        f"{', '.join(pyq_concepts[:3])} par 3 timed questions solve karo, aur apni sabse badi mistake error notebook me likho."
+        f"{title} के दोहराव के लिए परिभाषाएँ बिना नोट्स देखे लिखें और {', '.join(concepts[:4])} का संकल्पना-मानचित्र बनाएँ। "
+        f"{', '.join(pyq_concepts[:3])} पर समय-सीमा में तीन प्रश्न हल करें और अपनी सबसे बड़ी गलती त्रुटि-पुस्तिका में लिखें।"
     )
 
 

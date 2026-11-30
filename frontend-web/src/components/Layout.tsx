@@ -200,7 +200,7 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
   }
 
   return (
-    <div className="flex h-screen w-full bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden">
+    <div className="app-shell-height flex w-full bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden">
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
@@ -451,7 +451,7 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
 
               {/* Notification Popover Dropdown */}
               {panelOpen && (
-                <div className="absolute right-0 mt-2 w-84 sm:w-96 rounded-2xl bg-white dark:bg-[#111322] border border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-950/20 z-50 overflow-hidden">
+                <div className="absolute right-0 mt-2 w-[min(21rem,calc(100vw-1.5rem))] sm:w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white dark:bg-[#111322] border border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-950/20 z-50 overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800/70 bg-slate-50/70 dark:bg-[#0c0e1a]/70">
                     <div className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-indigo-500 text-[18px]">notifications_active</span>

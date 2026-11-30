@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-import { useState, type FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-=======
 import { useState, useEffect, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
->>>>>>> develop
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth, friendlyError } from '../context/AuthContext';
 
 type Mode = 'signin' | 'signup';

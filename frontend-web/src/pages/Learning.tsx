@@ -617,10 +617,10 @@ function TopicPanel({
       `Difficulty: ${topic.difficulty}`,
       `Estimated study time: ${topic.estimated_study_minutes} minutes`,
       '',
-      '## Written Notes',
+      language === 'hi' ? '## लिखित नोट्स' : '## Written Notes',
       writtenNotes,
       '',
-      '## Revision Summary',
+      language === 'hi' ? '## पुनरावृत्ति सारांश' : '## Revision Summary',
       revisionNotes,
       '',
       '## Formula Sheet',
@@ -749,7 +749,7 @@ function TopicPanel({
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <DiagramBlock topic={topic} />
-            <TextBlock icon="notes" title="Written Notes" text={writtenNotes} />
+            <TextBlock icon="notes" title={language === 'hi' ? 'लिखित नोट्स' : 'Written Notes'} text={writtenNotes} />
             <ResourceBlock icon="functions" title="Formula Sheet" items={topic.formula_sheet.length ? topic.formula_sheet : topic.concepts.slice(0, 4)} />
             <ResourceBlock icon="account_tree" title="Mind Map" items={topic.mind_map} />
             <ResourceBlock icon="menu_book" title="Reading Pointers" items={topic.reading_pointers} />
@@ -778,7 +778,7 @@ function TopicPanel({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <FocusTimer topic={topic} />
             <ConfidenceMeter topic={topic} />
-            <TextBlock icon="summarize" title="Revision Notes" text={revisionNotes} />
+            <TextBlock icon="summarize" title={language === 'hi' ? 'पुनरावृत्ति नोट्स' : 'Revision Notes'} text={revisionNotes} />
             <ResourceBlock icon="warning" title="Common Mistakes" items={topic.common_mistakes} />
           </div>
           <FlashcardDeck topic={topic} />

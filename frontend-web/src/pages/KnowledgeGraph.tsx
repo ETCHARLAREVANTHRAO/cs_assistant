@@ -158,7 +158,7 @@ export default function KnowledgeGraph() {
                   </div>
 
                   {showExplanations && (
-                    <div className="bg-slate-100 dark:bg-slate-900 p-3 rounded-xl border border-slate-300 dark:border-slate-700 text-[11px] text-slate-300 leading-relaxed">
+                    <div className="bg-slate-100 dark:bg-slate-900 p-3 rounded-xl border border-slate-300 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
                       <span className="font-bold text-indigo-400">Explanation: </span>
                       {q.explanation}
                     </div>

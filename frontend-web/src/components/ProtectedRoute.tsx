@@ -1,10 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-<<<<<<< HEAD
-import { useAuth, isJustLoggedOut } from '../context/AuthContext';
-=======
-import { useAuth, isAccountVerified } from '../context/AuthContext';
->>>>>>> develop
+import { useAuth, isJustLoggedOut, isAccountVerified } from '../context/AuthContext';
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
   const { currentUser, loading, sendVerificationEmail, reloadUser, signOutUser } = useAuth();

@@ -132,6 +132,14 @@ export default function ResumeBuilder() {
   const [template, setTemplate] = useState<TemplateType>('modern');
   const [activeMobileView, setActiveMobileView] = useState<ActiveView>('preview');
   const [desktopRightView, setDesktopRightView] = useState<'preview' | 'editor'>('preview');
+  const [isWideScreen, setIsWideScreen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const updateLayout = () => setIsWideScreen(media.matches);
+    media.addEventListener('change', updateLayout);
+    return () => media.removeEventListener('change', updateLayout);
+  }, []);
 
   const [zoom, setZoom] = useState<number>(100);
   const [atsScore, setAtsScore] = useState<number>(88);
@@ -603,7 +611,7 @@ export default function ResumeBuilder() {
 
   return (
     <Layout activePage="resume" title="AI Resume Studio">
-      <div id="resume-root-container" className="flex flex-col h-[calc(100vh-64px)] overflow-hidden bg-slate-50 dark:bg-[#07080e]">
+      <div id="resume-root-container" className="flex h-full min-h-0 flex-col overflow-hidden bg-slate-50 dark:bg-[#07080e]">
         {/* TOP CONTROLS & UTILITIES BAR */}
         <div className="no-print bg-white/95 dark:bg-[#0d0f1b]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow-xs z-20">
           {/* Left: Role Badge, Cloud Resume Title & ATS Score */}
@@ -1060,7 +1068,7 @@ export default function ResumeBuilder() {
             }`}
           >
             {/* Sub-view: FORM EDITOR */}
-            {(desktopRightView === 'editor' || activeMobileView === 'editor') && (
+            {(isWideScreen ? desktopRightView === 'editor' : activeMobileView === 'editor') && (
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-4xl mx-auto w-full space-y-6 sidebar-scroll">
                 {/* Form Navigation Tabs */}
                 <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -1800,7 +1808,7 @@ export default function ResumeBuilder() {
             )}
 
             {/* Sub-view: LIVE RENDERED RESUME SHEET (WITH WYSIWYG CLICK-TO-EDIT) */}
-            {(desktopRightView === 'preview' || activeMobileView === 'preview') && (
+            {(isWideScreen ? desktopRightView === 'preview' : activeMobileView === 'preview') && (
               <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center items-start sidebar-scroll">
                 <div
                   ref={resumePrintRef}

@@ -345,7 +345,7 @@ export default function SpeedBattle() {
                     search
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-white">Searching Matchmaking Pool...</h3>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Searching Matchmaking Pool...</h3>
                 <p className="text-xs text-slate-400">Pairing with candidate in Top 5% GATE Rating Bracket</p>
               </div>
             )}
@@ -473,7 +473,7 @@ export default function SpeedBattle() {
 
                   <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
                     <div className="text-xs text-slate-400 font-bold">Opponent Score</div>
-                    <div className="text-2xl font-black text-slate-300 font-mono mt-1">
+                    <div className="text-2xl font-black text-slate-700 dark:text-slate-300 font-mono mt-1">
                       {battleResult.opponent_score}
                     </div>
                     <div className="text-[10px] text-slate-400 mt-0.5">

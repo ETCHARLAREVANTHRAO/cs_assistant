@@ -238,7 +238,7 @@ export default function CalculatorTrainer() {
                   className={`w-7 h-7 rounded-lg text-xs font-bold font-mono transition ${
                     activeDrillIndex === idx
                       ? 'bg-indigo-600 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {idx + 1}
