@@ -1,0 +1,232 @@
+{
+  "id": "generative-ai",
+  "domain": "Generative AI and LLM Engineering",
+  "title": "Build a Grounded Library Assistant",
+  "description": "Trace token generation, retrieve evidence, bound tool use and evaluate a question-answering service.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "generative-ai:generation",
+          "title": "From tokens to a generated answer",
+          "description": "Budget a context window and trace two decoding steps.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "deep-learning:capstone"
+          ],
+          "outcomes": [
+            "Budget a context window and trace two decoding steps."
+          ],
+          "practice": {
+            "task": "A shared limit is 512 tokens. Instructions and question use 120 including formatting. Reserve 80 for output. Can you fit three passages of 110 tokens each, including separators?",
+            "hint": "Subtract both fixed allocations before counting whole passages.",
+            "solution": "312 tokens remain. Two passages need 220 tokens. Three need 330, so shorten the evidence by at least 18 tokens or select two."
+          },
+          "checkpoint": {
+            "question": "What does greedy decoding maximize at each step?",
+            "choices": [
+              "Probability of the next token",
+              "Probability of the entire answer"
+            ],
+            "correct_index": 0,
+            "explanation": "Each choice uses the current conditional distribution without searching future branches."
+          },
+          "references": [
+            {
+              "title": "Build a search engine for your notes",
+              "url": "/projects/personal-search"
+            }
+          ],
+          "aliases": [
+            "LLM",
+            "large language model"
+          ]
+        },
+        {
+          "id": "generative-ai:retrieval",
+          "title": "Rank passages with embeddings",
+          "description": "Calculate cosine similarity and select evidence for retrieval-augmented generation.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "generative-ai:generation"
+          ],
+          "outcomes": [
+            "Calculate cosine similarity and select evidence for retrieval-augmented generation."
+          ],
+          "practice": {
+            "task": "For the same query, rank C = (6, 8) and D = (30, 0) by cosine. Which would raw dot product favor?",
+            "hint": "Compute both vector lengths before comparing.",
+            "solution": "C has length 10 and dot product 50, giving cosine 1. D has length 30 and dot product 90, giving cosine 0.6. Raw dot product favors D because its magnitude is larger."
+          },
+          "checkpoint": {
+            "question": "How should an all-zero embedding be handled?",
+            "choices": [
+              "Treat it as a perfect match",
+              "Skip or re-encode it"
+            ],
+            "correct_index": 1,
+            "explanation": "The cosine denominator would be zero."
+          },
+          "references": [
+            {
+              "title": "Build a search engine for your notes",
+              "url": "/projects/personal-search"
+            }
+          ],
+          "aliases": [
+            "retrieval augmented generation",
+            "RAG"
+          ]
+        },
+        {
+          "id": "generative-ai:adaptation",
+          "title": "Choose prompting, retrieval or fine-tuning",
+          "description": "Design a controlled comparison for adapting a model to library questions.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "generative-ai:retrieval"
+          ],
+          "outcomes": [
+            "Design a controlled comparison for adapting a model to library questions."
+          ],
+          "practice": {
+            "task": "A service gets dates right but regularly ignores its requested language. Propose a baseline and a next experiment.",
+            "hint": "Hold evidence constant and vary the behavior instruction.",
+            "solution": "Add a language instruction and representative examples. Measure language compliance and date accuracy. If errors persist, compare a supervised candidate using separate training examples and identical evaluation inputs."
+          },
+          "checkpoint": {
+            "question": "What should be updated first after a policy revision?",
+            "choices": [
+              "The indexed policy and its metadata",
+              "The model weights"
+            ],
+            "correct_index": 0,
+            "explanation": "A fresh passage can supply the revised facts immediately."
+          },
+          "references": [
+            {
+              "title": "Build a search engine for your notes",
+              "url": "/projects/personal-search"
+            }
+          ]
+        },
+        {
+          "id": "generative-ai:tools",
+          "title": "Validate structured outputs and constrain agents",
+          "description": "Check a tool request against a schema, permissions and a step budget.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "generative-ai:adaptation"
+          ],
+          "outcomes": [
+            "Check a tool request against a schema, permissions and a step budget."
+          ],
+          "practice": {
+            "task": "Decide whether to accept a request containing branch East and a second field called member, then a request containing only branch West when West is restricted.",
+            "hint": "Apply the schema first and permission check second.",
+            "solution": "Reject the extra field under the exact schema. The second request passes structural checks but fails authorization. Neither reaches the lookup."
+          },
+          "checkpoint": {
+            "question": "What can a schema guarantee about a source ID?",
+            "choices": [
+              "That the source supports an answer",
+              "Its allowed shape or membership in an explicit list"
+            ],
+            "correct_index": 1,
+            "explanation": "Verifying support requires checking the passage itself."
+          },
+          "references": [
+            {
+              "title": "Build a search engine for your notes",
+              "url": "/projects/personal-search"
+            }
+          ]
+        },
+        {
+          "id": "generative-ai:serving",
+          "title": "Estimate inference and serving costs",
+          "description": "Separate time to first token from decoding time and estimate an output budget.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "generative-ai:tools"
+          ],
+          "outcomes": [
+            "Separate time to first token from decoding time and estimate an output budget."
+          ],
+          "practice": {
+            "task": "With first token at 1.2 seconds and 10 more tokens per second, what is the largest answer meeting a 3.2-second limit?",
+            "hint": "Count only tokens after the first in the remaining two seconds.",
+            "solution": "Two seconds allow 20 further tokens. Including the first gives 21. A practical limit needs margin for variable latency."
+          },
+          "checkpoint": {
+            "question": "Which cost can rise as cached sequences grow?",
+            "choices": [
+              "Memory use",
+              "The vocabulary size"
+            ],
+            "correct_index": 0,
+            "explanation": "Cached attention state grows with the stored sequence."
+          },
+          "references": [
+            {
+              "title": "Build a search engine for your notes",
+              "url": "/projects/personal-search"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "generative-ai:capstone",
+          "title": "Audit a source-grounded assistant",
+          "description": "Build an evidence table, score retrieval and abstention, and identify a release blocker.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "generative-ai:serving"
+          ],
+          "outcomes": [
+            "Build an evidence table, score retrieval and abstention, and identify a release blocker."
+          ],
+          "practice": {
+            "task": "Build a test table with A and B above. East gets A and 9, West gets B and 11, and holiday hours gets A and 9. Calculate top-one hits, correct supported answers among answerable cases and correct abstentions. Recommend a release decision.",
+            "hint": "Score the passage, the extracted time and the missing-evidence case independently.",
+            "solution": "Rows are East A correct, West B incorrect, holiday A unsupported. Hits are 2/2, supported correct answers 1/2 and abstentions 0/1. Block release. Check values against the cited text and require matching date scope before answering. Retest on unseen cases."
+          },
+          "checkpoint": {
+            "question": "If the correct passage is retrieved but the answer contradicts it, which stage needs investigation first?",
+            "choices": [
+              "Passage indexing alone",
+              "Answer generation and verification"
+            ],
+            "correct_index": 1,
+            "explanation": "The required information already reached the answer stage."
+          },
+          "references": [
+            {
+              "title": "Build a search engine for your notes",
+              "url": "/projects/personal-search"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

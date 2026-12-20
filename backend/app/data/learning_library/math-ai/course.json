@@ -1,0 +1,229 @@
+{
+  "id": "math-ai",
+  "domain": "Mathematics for CS and AI",
+  "title": "Mathematics for model fitting",
+  "description": "Follow a prediction from matrix multiplication through uncertainty estimates to a stable parameter update.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "math-ai:vectors",
+          "title": "Turn a table into predictions",
+          "description": "Compute a matrix-vector product and check its shape.",
+          "level": "Foundations",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [],
+          "outcomes": [
+            "Compute a matrix-vector product and check its shape."
+          ],
+          "practice": {
+            "task": "Score rows [3, 1] and [0, 2] using weights [4, 2] plus 3 minutes of setup each.",
+            "hint": "Add setup once per row.",
+            "solution": "The first score is 12 + 2 + 3 = 17. The second is 0 + 4 + 3 = 7. Setup applies even when one count is zero."
+          },
+          "checkpoint": {
+            "question": "What must match the number of weights?",
+            "choices": [
+              "Feature count",
+              "Observation count"
+            ],
+            "correct_index": 0,
+            "explanation": "Each feature needs its own multiplier."
+          },
+          "references": [
+            {
+              "title": "Evaluate a classifier",
+              "url": "/learning/lessons/ai-foundations/classification-metrics"
+            }
+          ],
+          "aliases": [
+            "linear algebra"
+          ]
+        },
+        {
+          "id": "math-ai:probability",
+          "title": "Update a probability after observing evidence",
+          "description": "Calculate a conditional probability from joint counts.",
+          "level": "Foundations",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "math-ai:vectors"
+          ],
+          "outcomes": [
+            "Calculate a conditional probability from joint counts."
+          ],
+          "practice": {
+            "task": "A filter flags 8 of 10 broken files and 12 of 90 intact files. Find the broken fraction among flagged files.",
+            "hint": "Include every flagged file in the denominator.",
+            "solution": "There are 8 + 12 = 20 flagged files. Of these 8 are broken, giving 40%. The 80% figure describes how many broken files were flagged."
+          },
+          "checkpoint": {
+            "question": "Can equally many true alerts and false alerts give 50% precision?",
+            "choices": [
+              "No, the total population is needed",
+              "Yes, if at least one alert exists"
+            ],
+            "correct_index": 1,
+            "explanation": "Precision conditions on alerts alone."
+          },
+          "references": [
+            {
+              "title": "Evaluate a classifier",
+              "url": "/learning/lessons/ai-foundations/classification-metrics"
+            }
+          ]
+        },
+        {
+          "id": "math-ai:statistics",
+          "title": "Separate typical error from spread",
+          "description": "Calculate mean, median and variance for a finite batch.",
+          "level": "Foundations",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "math-ai:probability"
+          ],
+          "outcomes": [
+            "Calculate mean, median and variance for a finite batch."
+          ],
+          "practice": {
+            "task": "Compare batches [2, 2, 2] and [0, 2, 4] by mean and population variance.",
+            "hint": "Center each batch at its own mean.",
+            "solution": "Both means equal 2. The first has variance zero. The second has variance (4 + 0 + 4)/3 = 8/3. Equal average error can hide variable service."
+          },
+          "checkpoint": {
+            "question": "Which summary changes less if 7 becomes 70 in the example?",
+            "choices": [
+              "Median",
+              "Mean"
+            ],
+            "correct_index": 0,
+            "explanation": "The middle ordered value remains 1."
+          },
+          "references": [
+            {
+              "title": "Evaluate a classifier",
+              "url": "/learning/lessons/ai-foundations/classification-metrics"
+            }
+          ]
+        },
+        {
+          "id": "math-ai:derivatives",
+          "title": "Differentiate a prediction loss",
+          "description": "Apply the chain rule to a squared residual.",
+          "level": "Foundations",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "math-ai:statistics"
+          ],
+          "outcomes": [
+            "Apply the chain rule to a squared residual."
+          ],
+          "practice": {
+            "task": "Find the weight and bias gradients for prediction wx + b at x = −2, y = 4, w = 1 and b = 3 under the same loss.",
+            "hint": "The residual changes by x per unit weight and 1 per unit bias.",
+            "solution": "Prediction is 1 and residual is −3. The weight gradient is (−3)(−2) = 6. The bias gradient is −3."
+          },
+          "checkpoint": {
+            "question": "Which direction locally reduces loss for a positive weight gradient?",
+            "choices": [
+              "Increase the weight",
+              "Decrease the weight"
+            ],
+            "correct_index": 1,
+            "explanation": "A small negative change gives a negative first-order loss change."
+          },
+          "references": [
+            {
+              "title": "Evaluate a classifier",
+              "url": "/learning/lessons/ai-foundations/classification-metrics"
+            }
+          ],
+          "aliases": [
+            "calculus",
+            "differentiation"
+          ]
+        },
+        {
+          "id": "math-ai:stability",
+          "title": "Compute probabilities without overflow",
+          "description": "Evaluate a stable softmax and explain the shift.",
+          "level": "Foundations",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "math-ai:derivatives"
+          ],
+          "outcomes": [
+            "Evaluate a stable softmax and explain the shift."
+          ],
+          "practice": {
+            "task": "Compute stable probabilities for [900, 900, 900].",
+            "hint": "Shift the largest value to zero.",
+            "solution": "The shifted scores all equal zero, so each exponential is one. Each probability is 1/3."
+          },
+          "checkpoint": {
+            "question": "Would doubling every score generally preserve probabilities?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Scaling changes pairwise score differences."
+          },
+          "references": [
+            {
+              "title": "Evaluate a classifier",
+              "url": "/learning/lessons/ai-foundations/classification-metrics"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "math-ai:capstone",
+          "title": "Audit a gradient descent update",
+          "description": "Report the initial loss, gradient, two candidate updates and a justified step size.",
+          "level": "Foundations",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "math-ai:stability"
+          ],
+          "outcomes": [
+            "Report the initial loss, gradient, two candidate updates and a justified step size."
+          ],
+          "practice": {
+            "task": "Repeat the audit starting at w = 1 for rates 0.4 and 0.8. Compare the new losses with the starting value.",
+            "hint": "At w = 1 the residuals are −1 and −2.",
+            "solution": "Initial loss is 1.25 and gradient is (−1 − 4)/2 = −2.5. Rate 0.4 gives w = 2 and zero loss. Rate 0.8 reaches w = 3 and loss 1.25. Choose 0.4 because it fits both observations exactly."
+          },
+          "checkpoint": {
+            "question": "Does crossing the minimum guarantee improvement?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "A step can land equally far away or farther on the other side."
+          },
+          "references": [
+            {
+              "title": "Evaluate a classifier",
+              "url": "/learning/lessons/ai-foundations/classification-metrics"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

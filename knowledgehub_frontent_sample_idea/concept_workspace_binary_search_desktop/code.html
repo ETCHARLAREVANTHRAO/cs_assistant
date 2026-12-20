@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Binary Search — MyCSassistant</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#4d8eff",
+            "surface-container-lowest": "#070e1d",
+            "tertiary": "#adc6ff",
+            "surface-variant": "#2e3545",
+            "on-primary": "#1000a9",
+            "on-tertiary-container": "#00285d",
+            "on-background": "#dce2f7",
+            "surface-container": "#191f2f",
+            "tertiary-fixed-dim": "#adc6ff",
+            "tertiary-fixed": "#d8e2ff",
+            "secondary-fixed": "#e9ddff",
+            "on-secondary-fixed": "#23005c",
+            "on-tertiary": "#002e6a",
+            "on-secondary": "#3c0091",
+            "on-surface": "#dce2f7",
+            "on-error": "#690005",
+            "on-surface-variant": "#c7c4d7",
+            "surface-tint": "#c0c1ff",
+            "surface-bright": "#323949",
+            "on-tertiary-fixed": "#001a42",
+            "secondary-fixed-dim": "#d0bcff",
+            "inverse-surface": "#dce2f7",
+            "on-secondary-fixed-variant": "#5516be",
+            "secondary-container": "#571bc1",
+            "primary": "#c0c1ff",
+            "error": "#ffb4ab",
+            "primary-fixed": "#e1e0ff",
+            "inverse-on-surface": "#293040",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-primary-container": "#0d0096",
+            "secondary": "#d0bcff",
+            "error-container": "#93000a",
+            "surface-container-highest": "#2e3545",
+            "outline-variant": "#464554",
+            "surface-container-high": "#232a3a",
+            "surface": "#0c1322",
+            "on-secondary-container": "#c4abff",
+            "primary-fixed-dim": "#c0c1ff",
+            "on-tertiary-fixed-variant": "#004395",
+            "surface-dim": "#0c1322",
+            "background": "#0c1322",
+            "surface-container-low": "#141b2b",
+            "on-primary-fixed": "#07006c",
+            "inverse-primary": "#494bd6",
+            "primary-container": "#8083ff",
+            "outline": "#908fa0",
+            "on-error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-mono": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    /* Custom subtle scrollbars for IDE-like density */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e3545;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #464554;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container overflow-hidden h-screen flex flex-col">
+<!-- Top Global Header -->
+<header class="bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant flex justify-between items-center w-full px-6 h-14 shrink-0 z-30">
+<!-- Left: Brand + Search + Breadcrumb -->
+<div class="flex items-center gap-4 min-w-0">
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-7 h-7 rounded-lg bg-primary-container/20 border border-primary/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+</div>
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-on-surface tracking-tight">MyCSassistant</span>
+</div>
+<!-- Search Bar on Left -->
+<div class="relative hidden lg:flex items-center w-56 ml-2">
+<span class="material-symbols-outlined absolute left-2.5 text-on-surface-variant text-[16px]" data-icon="search">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg pl-8 pr-3 py-1 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors duration-150" placeholder="Search concepts (⌘K)" type="text"/>
+</div>
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant truncate ml-2 pl-4 border-l border-outline-variant/60">
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Computer Science</a>
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="chevron_right">chevron_right</span>
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Data Structures &amp; Algorithms</a>
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="chevron_right">chevron_right</span>
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Searching</a>
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="chevron_right">chevron_right</span>
+<span class="text-primary font-semibold truncate">Binary Search</span>
+</nav>
+</div>
+<!-- Right: Actions & Profile -->
+<div class="flex items-center gap-2.5 shrink-0">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors duration-150" id="bookmark-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="bookmark">bookmark</span>
+<span>Bookmark</span>
+</button>
+<button class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary font-label-md text-label-md font-semibold transition-colors duration-150" id="complete-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span>
+<span>Mark as Complete</span>
+</button>
+<div class="h-5 w-px bg-outline-variant/60 mx-1"></div>
+<button aria-label="Toggle theme" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Minimalist developer avatar portrait in a dark-mode studio environment with subtle indigo and slate rim lighting, clean geometric framing, modern tech aesthetic matching a deep navy and slate workspace." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7nsOd1AoWO54cM0R9J-P79fbu5DnrleHjJgsMdOvhfvVmWCd8ZycWrjayFam35QShAUIXnu1wz6yMvSRh6xxQoot8zoST6bxJpJ74h8TDrWuW6BH6AONl_C1XeZTWIleXBucVnof0ZHMuk_-u1_QGurupVUSl6fVnFichxSxdbmbG0giiesp7AZfHD5-K1l88cZzgwYWekZz4JxjL5k-RkT_OH0E_aLgq5WYIudQ"/>
+</div>
+</header>
+<!-- Three-Panel Workspace -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- LEFT PANEL: Collapsible Curriculum Navigation -->
+<aside class="w-64 shrink-0 bg-surface-container-low border-r border-outline-variant flex flex-col transition-all duration-200 overflow-hidden" id="left-panel">
+<!-- Panel Header -->
+<div class="px-4 py-3 border-b border-outline-variant/60 flex items-center justify-between shrink-0">
+<div class="min-w-0">
+<p class="font-label-mono text-label-mono text-primary uppercase">Curriculum</p>
+<h2 class="font-label-md text-label-md font-semibold text-on-surface truncate">Data Structures &amp; Algorithms</h2>
+</div>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" id="collapse-left-btn" title="Collapse Curriculum" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="left_panel_close">left_panel_close</span>
+</button>
+</div>
+<!-- Module Tree -->
+<div class="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+<!-- Module 1: Arrays & Hashing (Collapsed) -->
+<div>
+<button class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors duration-150" type="button">
+<span class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span>
+<span class="truncate">Arrays &amp; Hashing</span>
+</span>
+<span class="font-label-mono text-label-mono text-outline">4/4</span>
+</button>
+</div>
+<!-- Module 2: Two Pointers (Collapsed) -->
+<div>
+<button class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors duration-150" type="button">
+<span class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span>
+<span class="truncate">Two Pointers</span>
+</span>
+<span class="font-label-mono text-label-mono text-outline">3/3</span>
+</button>
+</div>
+<!-- Module 3: Searching (Expanded) -->
+<div class="pt-1">
+<button class="w-full flex items-center justify-between px-2 py-2 rounded-lg bg-surface-container/60 text-on-surface font-label-md text-label-md font-semibold transition-colors duration-150" type="button">
+<span class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="expand_more">expand_more</span>
+<span class="truncate">Searching</span>
+</span>
+<span class="font-label-mono text-label-mono text-primary">1/4</span>
+</button>
+<div class="mt-1 ml-2 pl-2 border-l border-outline-variant/60 space-y-0.5">
+<a class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors duration-150" href="#">
+<span class="truncate">Linear Search</span>
+<span class="material-symbols-outlined text-[15px] text-tertiary" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</a>
+<a class="flex items-center justify-between py-1.5 pr-2.5 rounded-r-lg text-primary dark:text-primary font-semibold border-l-2 border-primary dark:border-primary pl-3 bg-primary/10 font-body-sm text-body-sm transition-colors duration-150" href="#">
+<span class="truncate">Binary Search</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors duration-150" href="#">
+<span class="truncate">Lower &amp; Upper Bound</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors duration-150" href="#">
+<span class="truncate">Search in Rotated Array</span>
+</a>
+</div>
+</div>
+<!-- Module 4: Sorting (Collapsed) -->
+<div class="pt-1">
+<button class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors duration-150" type="button">
+<span class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span>
+<span class="truncate">Sorting Algorithms</span>
+</span>
+<span class="font-label-mono text-label-mono text-outline">0/5</span>
+</button>
+</div>
+<!-- Module 5: Trees & Graphs (Collapsed) -->
+<div>
+<button class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors duration-150" type="button">
+<span class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span>
+<span class="truncate">Trees &amp; Graphs</span>
+</span>
+<span class="font-label-mono text-label-mono text-outline">0/8</span>
+</button>
+</div>
+</div>
+<!-- Previous / Next Concept Links -->
+<div class="p-3 border-t border-outline-variant/60 bg-surface-container-lowest/60 grid grid-cols-2 gap-2 shrink-0">
+<a class="flex flex-col p-2 rounded-lg bg-surface-container border border-outline-variant/50 hover:border-outline transition-colors duration-150 group" href="#">
+<span class="font-label-mono text-label-mono text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="arrow_back">arrow_back</span>
+            Previous
+          </span>
+<span class="font-label-md text-label-md text-on-surface truncate mt-0.5 group-hover:text-primary">Linear Search</span>
+</a>
+<a class="flex flex-col items-end p-2 rounded-lg bg-surface-container border border-outline-variant/50 hover:border-outline transition-colors duration-150 group text-right" href="#">
+<span class="font-label-mono text-label-mono text-on-surface-variant flex items-center gap-1">
+            Next
+            <span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward">arrow_forward</span>
+</span>
+<span class="font-label-md text-label-md text-on-surface truncate mt-0.5 group-hover:text-primary">Lower Bound</span>
+</a>
+</div>
+</aside>
+<!-- CENTER PANEL: Concept Workspace -->
+<main class="flex-1 min-w-0 flex flex-col bg-background overflow-hidden relative">
+<!-- Floating Expand Buttons when panels are collapsed -->
+<button class="hidden absolute left-3 top-3 z-20 p-1.5 rounded-lg bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-150" id="expand-left-btn" title="Expand Curriculum" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="left_panel_open">left_panel_open</span>
+</button>
+<button class="hidden absolute right-3 top-3 z-20 p-1.5 rounded-lg bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-150" id="expand-right-btn" title="Expand AI Tutor" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="right_panel_open">right_panel_open</span>
+</button>
+<!-- Concept Header & Tabs -->
+<div class="px-6 pt-5 pb-0 border-b border-outline-variant/70 bg-surface-container-low/40 shrink-0">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<div class="flex items-center gap-3">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Binary Search</h1>
+<span class="px-2.5 py-1 rounded-lg bg-tertiary-container/15 border border-tertiary/30 text-tertiary font-label-mono text-label-mono">
+              Foundation • 20m
+            </span>
+</div>
+<div class="flex items-center gap-2 font-label-mono text-label-mono text-on-surface-variant">
+<span class="px-2 py-0.5 rounded bg-surface-container border border-outline-variant/60">Divide &amp; Conquer</span>
+<span class="px-2 py-0.5 rounded bg-surface-container border border-outline-variant/60">Sorted Arrays</span>
+</div>
+</div>
+<!-- Learning Tabs -->
+<div class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px" id="learning-tabs">
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md font-semibold text-primary border-b-2 border-primary whitespace-nowrap transition-colors duration-150" data-tab="overview" type="button">Overview</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="visualize" type="button">Visualize</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="lab" type="button">Interactive Lab</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="videos" type="button">Videos</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="notes" type="button">Notes</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="docs" type="button">Blogs &amp; Docs</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="code" type="button">Code</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="practice" type="button">Practice</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="applications" type="button">Applications</button>
+<button class="tab-btn px-3.5 py-2.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent whitespace-nowrap transition-colors duration-150" data-tab="research" type="button">Research</button>
+</div>
+</div>
+<!-- Scrollable Bento Grid Content -->
+<div class="flex-1 overflow-y-auto p-6">
+<div class="grid grid-cols-12 gap-4 max-w-6xl mx-auto">
+<!-- BENTO CARD 1: What Problem It Solves (8 cols) -->
+<section class="col-span-12 lg:col-span-8 bg-surface-container border border-outline-variant/60 rounded-xl p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="lightbulb">lightbulb</span>
+                  What Problem It Solves
+                </h2>
+<span class="font-label-mono text-label-mono text-on-surface-variant">Target: 23</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">
+                Scanning an unsorted list sequentially takes <span class="font-code-md text-code-md text-on-surface">O(n)</span> time. When data is <strong class="text-on-surface font-semibold">sorted</strong>, Binary Search eliminates half of the remaining elements at every step, finding the target in logarithmic time.
+              </p>
+</div>
+<!-- Visual Array Comparison -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 space-y-4">
+<!-- Linear Search Row -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-mono text-label-mono text-on-surface-variant">Linear Search — 7 comparisons</span>
+<span class="font-code-sm text-code-sm text-error">O(n)</span>
+</div>
+<div class="grid grid-cols-9 gap-1.5 font-code-sm text-code-sm text-center">
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">2</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">5</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">8</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">12</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">16</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">19</div>
+<div class="py-1.5 rounded bg-error-container/40 text-error border border-error/50 font-semibold">23</div>
+<div class="py-1.5 rounded bg-surface-container-low text-outline border border-outline-variant/20">38</div>
+<div class="py-1.5 rounded bg-surface-container-low text-outline border border-outline-variant/20">56</div>
+</div>
+</div>
+<!-- Binary Search Row -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-mono text-label-mono text-primary">Binary Search — 2 comparisons</span>
+<span class="font-code-sm text-code-sm text-tertiary">O(log n)</span>
+</div>
+<div class="grid grid-cols-9 gap-1.5 font-code-sm text-code-sm text-center">
+<div class="py-1.5 rounded bg-surface-container-low text-outline/50 border border-outline-variant/20">2</div>
+<div class="py-1.5 rounded bg-surface-container-low text-outline/50 border border-outline-variant/20">5</div>
+<div class="py-1.5 rounded bg-surface-container-low text-outline/50 border border-outline-variant/20">8</div>
+<div class="py-1.5 rounded bg-surface-container-low text-outline/50 border border-outline-variant/20">12</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/60 relative">
+                    16
+                    <span class="block text-[9px] text-on-surface-variant">mid₁</span>
+</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">19</div>
+<div class="py-1.5 rounded bg-primary-container/25 text-primary border border-primary font-semibold relative">
+                    23
+                    <span class="block text-[9px] text-primary">mid₂ ✓</span>
+</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">38</div>
+<div class="py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">56</div>
+</div>
+</div>
+</div>
+</section>
+<!-- BENTO CARD 2: Complexity (4 cols) -->
+<section class="col-span-12 lg:col-span-4 bg-surface-container border border-outline-variant/60 rounded-xl p-5 flex flex-col justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-secondary" data-icon="speed">speed</span>
+                Complexity
+              </h2>
+<div class="space-y-3">
+<div class="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/60">
+<span class="font-label-mono text-label-mono text-on-surface-variant block mb-1">TIME COMPLEXITY</span>
+<span class="font-code-md text-headline-md font-semibold text-primary">O(log n)</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Search space halves each iteration.</p>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/60">
+<span class="font-label-mono text-label-mono text-on-surface-variant block mb-1">SPACE COMPLEXITY</span>
+<span class="font-code-md text-headline-md font-semibold text-tertiary">O(1)</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Iterative approach uses constant pointers.</p>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-outline-variant/50 flex items-center justify-between font-code-sm text-code-sm text-on-surface-variant">
+<span>Best: <strong class="text-on-surface">O(1)</strong></span>
+<span>Worst: <strong class="text-on-surface">O(log n)</strong></span>
+</div>
+</section>
+<!-- BENTO CARD 3: How It Works — 3-Step Cards (12 cols) -->
+<section class="col-span-12 bg-surface-container border border-outline-variant/60 rounded-xl p-5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-tertiary" data-icon="account_tree">account_tree</span>
+              How It Works
+            </h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Step 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="w-6 h-6 rounded-full bg-primary/15 text-primary font-label-mono text-label-mono flex items-center justify-center border border-primary/30">1</span>
+<h3 class="font-label-md text-label-md font-semibold text-on-surface">Initialize Pointers</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">
+                    Set <code class="font-code-sm text-code-sm text-primary">low</code> to the first index and <code class="font-code-sm text-code-sm text-primary">high</code> to the last index.
+                  </p>
+</div>
+<pre class="bg-surface-container-low border border-outline-variant/50 rounded-lg p-2.5 font-code-sm text-code-sm text-on-surface overflow-x-auto"><code>low, high = 0, len(arr) - 1</code></pre>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="w-6 h-6 rounded-full bg-primary/15 text-primary font-label-mono text-label-mono flex items-center justify-center border border-primary/30">2</span>
+<h3 class="font-label-md text-label-md font-semibold text-on-surface">Find &amp; Compare Mid</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">
+                    Compute the middle index safely and check if <code class="font-code-sm text-code-sm text-primary">arr[mid]</code> matches the target.
+                  </p>
+</div>
+<pre class="bg-surface-container-low border border-outline-variant/50 rounded-lg p-2.5 font-code-sm text-code-sm text-on-surface overflow-x-auto"><code>mid = low + (high - low) // 2
+if arr[mid] == target: return mid</code></pre>
+</div>
+<!-- Step 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="w-6 h-6 rounded-full bg-primary/15 text-primary font-label-mono text-label-mono flex items-center justify-center border border-primary/30">3</span>
+<h3 class="font-label-md text-label-md font-semibold text-on-surface">Halve Search Space</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">
+                    Discard the half that cannot contain the target by shifting <code class="font-code-sm text-code-sm text-primary">low</code> or <code class="font-code-sm text-code-sm text-primary">high</code>.
+                  </p>
+</div>
+<pre class="bg-surface-container-low border border-outline-variant/50 rounded-lg p-2.5 font-code-sm text-code-sm text-on-surface overflow-x-auto"><code>if arr[mid] &lt; target: low = mid + 1
+else: high = mid - 1</code></pre>
+</div>
+</div>
+</section>
+<!-- BENTO CARD 4: Common Misconceptions (6 cols) -->
+<section class="col-span-12 md:col-span-6 bg-surface-container border border-outline-variant/60 rounded-xl p-5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-error" data-icon="warning">warning</span>
+              Common Misconceptions
+            </h2>
+<ul class="space-y-3">
+<li class="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50">
+<span class="material-symbols-outlined text-error text-[18px] mt-0.5" data-icon="close">close</span>
+<div>
+<p class="font-label-md text-label-md font-semibold text-on-surface">Works on unsorted arrays</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Binary Search requires a monotonic (sorted) order; otherwise, discarding half the array is invalid.</p>
+</div>
+</li>
+<li class="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50">
+<span class="material-symbols-outlined text-error text-[18px] mt-0.5" data-icon="close">close</span>
+<div>
+<p class="font-label-md text-label-md font-semibold text-on-surface">Using <code class="font-code-sm text-code-sm">(low + high) / 2</code> in C++/Java</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Can cause integer overflow for large indices. Always use <code class="font-code-sm text-code-sm text-tertiary">low + (high - low) / 2</code>.</p>
+</div>
+</li>
+</ul>
+</section>
+<!-- BENTO CARD 5: Key Takeaways (6 cols) -->
+<section class="col-span-12 md:col-span-6 bg-surface-container border border-outline-variant/60 rounded-xl p-5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-tertiary" data-icon="verified">verified</span>
+              Key Takeaways
+            </h2>
+<ul class="space-y-2.5 font-body-sm text-body-sm text-on-surface-variant">
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[18px] mt-0.5" data-icon="check_circle">check_circle</span>
+<span>Reduces search time from linear <code class="font-code-sm text-code-sm text-on-surface">O(n)</code> to logarithmic <code class="font-code-sm text-code-sm text-on-surface">O(log n)</code>.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[18px] mt-0.5" data-icon="check_circle">check_circle</span>
+<span>Loop condition <code class="font-code-sm text-code-sm text-on-surface">low &lt;= high</code> ensures single-element intervals are checked.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[18px] mt-0.5" data-icon="check_circle">check_circle</span>
+<span>Applicable beyond arrays: works on any monotonic predicate (e.g., Binary Search on Answer).</span>
+</li>
+</ul>
+</section>
+</div>
+</div>
+</main>
+<!-- RIGHT PANEL: Collapsible Context-Aware AI Tutor -->
+<aside class="w-80 shrink-0 bg-surface-container-low border-l border-outline-variant flex flex-col transition-all duration-200 overflow-hidden" id="right-panel">
+<!-- Panel Header -->
+<div class="px-4 py-3 border-b border-outline-variant/60 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-6 h-6 rounded-lg bg-secondary-container/40 border border-secondary/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]" data-icon="psychology">psychology</span>
+</div>
+<div class="min-w-0">
+<h2 class="font-label-md text-label-md font-semibold text-on-surface truncate">AI Tutor</h2>
+<p class="font-label-mono text-label-mono text-secondary truncate">Context: Binary Search</p>
+</div>
+</div>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" id="collapse-right-btn" title="Collapse AI Tutor" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="right_panel_close">right_panel_close</span>
+</button>
+</div>
+<!-- Quick Action Chips -->
+<div class="px-4 py-3 border-b border-outline-variant/40 flex flex-wrap gap-1.5 shrink-0">
+<button class="ai-chip px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant/70 hover:border-primary/60 hover:text-primary font-label-md text-label-md text-on-surface-variant transition-colors duration-150" type="button">Explain simply</button>
+<button class="ai-chip px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant/70 hover:border-primary/60 hover:text-primary font-label-md text-label-md text-on-surface-variant transition-colors duration-150" type="button">Analogy</button>
+<button class="ai-chip px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant/70 hover:border-primary/60 hover:text-primary font-label-md text-label-md text-on-surface-variant transition-colors duration-150" type="button">Math</button>
+<button class="ai-chip px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant/70 hover:border-primary/60 hover:text-primary font-label-md text-label-md text-on-surface-variant transition-colors duration-150" type="button">Debug code</button>
+</div>
+<!-- Chat Messages -->
+<div class="flex-1 overflow-y-auto p-4 space-y-3" id="chat-messages">
+<div class="bg-surface-container border border-outline-variant/60 rounded-xl p-3">
+<p class="font-label-mono text-label-mono text-secondary mb-1">MYCSASSISTANT TUTOR</p>
+<p class="font-body-sm text-body-sm text-on-surface">
+            I'm tracking your progress on <strong class="text-primary">Binary Search</strong>. Ask me anything about pointer updates, edge cases, or how to adapt it for rotated arrays.
+          </p>
+</div>
+</div>
+<!-- Chat Input -->
+<form class="p-3 border-t border-outline-variant/60 bg-surface-container-lowest/60 shrink-0" id="chat-form">
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-3 pr-10 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors duration-150" id="chat-input" placeholder="Ask about Binary Search..." type="text"/>
+<button aria-label="Send message" class="absolute right-1.5 p-1.5 rounded-lg text-primary hover:bg-primary/15 transition-colors duration-150" type="submit">
+<span class="material-symbols-outlined text-[18px]" data-icon="send">send</span>
+</button>
+</div>
+</form>
+</aside>
+</div>
+<script>
+    // Left & Right Panel Collapse/Expand
+    const leftPanel = document.getElementById('left-panel');
+    const rightPanel = document.getElementById('right-panel');
+    const collapseLeftBtn = document.getElementById('collapse-left-btn');
+    const expandLeftBtn = document.getElementById('expand-left-btn');
+    const collapseRightBtn = document.getElementById('collapse-right-btn');
+    const expandRightBtn = document.getElementById('expand-right-btn');
+
+    collapseLeftBtn.addEventListener('click', () => {
+      leftPanel.classList.add('hidden');
+      expandLeftBtn.classList.remove('hidden');
+    });
+    expandLeftBtn.addEventListener('click', () => {
+      leftPanel.classList.remove('hidden');
+      expandLeftBtn.classList.add('hidden');
+    });
+
+    collapseRightBtn.addEventListener('click', () => {
+      rightPanel.classList.add('hidden');
+      expandRightBtn.classList.remove('hidden');
+    });
+    expandRightBtn.addEventListener('click', () => {
+      rightPanel.classList.remove('hidden');
+      expandRightBtn.classList.add('hidden');
+    });
+
+    // Bookmark & Mark as Complete toggles
+    const bookmarkBtn = document.getElementById('bookmark-btn');
+    bookmarkBtn.addEventListener('click', () => {
+      const isBookmarked = bookmarkBtn.classList.toggle('text-primary');
+      bookmarkBtn.classList.toggle('border-primary/60');
+      const icon = bookmarkBtn.querySelector('.material-symbols-outlined');
+      icon.style.fontVariationSettings = isBookmarked ? "'FILL' 1" : "'FILL' 0";
+    });
+
+    const completeBtn = document.getElementById('complete-btn');
+    completeBtn.addEventListener('click', () => {
+      const span = completeBtn.querySelector('span:last-child');
+      if (span.textContent === 'Mark as Complete') {
+        span.textContent = 'Completed';
+        completeBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+        completeBtn.classList.add('bg-tertiary-container/20', 'text-tertiary', 'border', 'border-tertiary/40');
+      } else {
+        span.textContent = 'Mark as Complete';
+        completeBtn.classList.add('bg-primary-container', 'text-on-primary-container');
+        completeBtn.classList.remove('bg-tertiary-container/20', 'text-tertiary', 'border', 'border-tertiary/40');
+      }
+    });
+
+    // Learning Tabs active state
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => {
+          b.classList.remove('text-primary', 'font-semibold', 'border-primary');
+          b.classList.add('text-on-surface-variant', 'border-transparent');
+        });
+        btn.classList.add('text-primary', 'font-semibold', 'border-primary');
+        btn.classList.remove('text-on-surface-variant', 'border-transparent');
+      });
+    });
+
+    // AI Tutor Quick Chips & Chat
+    const chatMessages = document.getElementById('chat-messages');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    function appendMessage(sender, text, isUser = false) {
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'bg-primary-container/15 border border-primary/30 rounded-xl p-3 ml-4'
+        : 'bg-surface-container border border-outline-variant/60 rounded-xl p-3';
+      div.innerHTML = `<p class="font-label-mono text-label-mono ${isUser ? 'text-primary' : 'text-secondary'} mb-1">${sender}</p><p class="font-body-sm text-body-sm text-on-surface">${text}</p>`;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    document.querySelectorAll('.ai-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const prompt = chip.textContent;
+        appendMessage('YOU', prompt, true);
+        setTimeout(() => {
+          const replies = {
+            'Explain simply': 'Imagine looking up a word in a dictionary: you open to the middle, see if your word is before or after, and ignore the entire other half.',
+            'Analogy': 'Think of guessing a number between 1 and 100. Guessing 50 first cuts the possibilities in half immediately!',
+            'Math': 'At each step, n becomes n/2. After k steps, n / 2^k = 1, which solves to k = log₂(n).',
+            'Debug code': 'Paste your Binary Search snippet here and I will check your loop condition (low <= high) and mid calculation.'
+          };
+          appendMessage('MYCSASSISTANT TUTOR', replies[prompt] || 'Let me break that down for you.');
+        }, 250);
+      });
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      appendMessage('YOU', val, true);
+      chatInput.value = '';
+      setTimeout(() => {
+        appendMessage('MYCSASSISTANT TUTOR', 'Great question! In Binary Search, maintaining the invariant that the target lies within [low, high] guarantees correctness.');
+      }, 300);
+    });
+  </script>
+</body></html>

@@ -42,7 +42,10 @@ export type PageKey =
   | 'knowledge-graph'
   | 'sandbox'
   | 'audio-study'
-  | 'notes-scanner';
+  | 'notes-scanner'
+  | 'github-analyzer'
+  | 'projects'
+  | 'technology-workbench';
 
 interface NavItem {
   label: string;
@@ -97,6 +100,9 @@ const NAV_SECTIONS: NavSection[] = [
     title: 'Labs & Research',
     icon: 'science',
     items: [
+      { label: 'GitHub Analyzer', icon: 'account_tree', to: '/github-analyzer' },
+      { label: 'Project Studio', icon: 'construction', to: '/projects' },
+      { label: 'Technology Workbench', icon: 'terminal', to: '/technology-workbench' },
       { label: 'Systems Visualizer', icon: 'hub', to: '/algorithms' },
       { label: 'Automata & State Machines', icon: 'schema', to: '/automata' },
       { label: 'C Memory & Pointers', icon: 'memory', to: '/sandbox' },

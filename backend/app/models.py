@@ -330,6 +330,7 @@ class LearningRevisionScheduleItem(BaseModel):
 
 class LearningTopic(BaseModel):
     slug: str
+    published_lesson_id: str | None = None
     title: str
     priority: int
     difficulty: str = "Medium"

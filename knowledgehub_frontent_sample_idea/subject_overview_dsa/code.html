@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Data Structures &amp; Algorithms — MyCSassistant</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-secondary-fixed-variant": "#5516be",
+          "on-secondary-container": "#c4abff",
+          "outline-variant": "#464554",
+          "surface-container-highest": "#2e3545",
+          "on-background": "#dce2f7",
+          "on-secondary": "#3c0091",
+          "primary-fixed-dim": "#c0c1ff",
+          "inverse-primary": "#494bd6",
+          "surface-dim": "#0c1322",
+          "background": "#0c1322",
+          "surface-tint": "#c0c1ff",
+          "on-tertiary-container": "#00285d",
+          "surface-bright": "#323949",
+          "tertiary-fixed-dim": "#adc6ff",
+          "on-surface-variant": "#c7c4d7",
+          "surface-container-low": "#141b2b",
+          "primary": "#c0c1ff",
+          "primary-fixed": "#e1e0ff",
+          "secondary": "#d0bcff",
+          "error-container": "#93000a",
+          "on-primary-fixed-variant": "#2f2ebe",
+          "on-tertiary-fixed": "#001a42",
+          "on-primary-container": "#0d0096",
+          "primary-container": "#8083ff",
+          "on-surface": "#dce2f7",
+          "surface-container": "#191f2f",
+          "on-primary": "#1000a9",
+          "on-error-container": "#ffdad6",
+          "surface-container-high": "#232a3a",
+          "tertiary": "#adc6ff",
+          "on-error": "#690005",
+          "inverse-surface": "#dce2f7",
+          "secondary-fixed": "#e9ddff",
+          "outline": "#908fa0",
+          "error": "#ffb4ab",
+          "surface-variant": "#2e3545",
+          "tertiary-fixed": "#d8e2ff",
+          "inverse-on-surface": "#293040",
+          "secondary-container": "#571bc1",
+          "secondary-fixed-dim": "#d0bcff",
+          "surface-container-lowest": "#070e1d",
+          "on-tertiary": "#002e6a",
+          "tertiary-container": "#4d8eff",
+          "on-secondary-fixed": "#23005c",
+          "on-tertiary-fixed-variant": "#004395",
+          "on-primary-fixed": "#07006c",
+          "surface": "#0c1322"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "margin": "1.5rem",
+          "space-xl": "2rem",
+          "space-xs": "0.25rem",
+          "space-lg": "1.5rem",
+          "gutter": "1rem",
+          "space-md": "1rem",
+          "space-sm": "0.5rem"
+        },
+        "fontFamily": {
+          "headline-lg": [
+            "Inter"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "code-md": [
+            "JetBrains Mono"
+          ],
+          "body-lg": [
+            "Inter"
+          ],
+          "headline-sm": [
+            "Inter"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-md": [
+            "Inter"
+          ],
+          "headline-lg-mobile": [
+            "Inter"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "label-mono": [
+            "JetBrains Mono"
+          ],
+          "code-sm": [
+            "JetBrains Mono"
+          ]
+        },
+        "fontSize": {
+          "headline-lg": [
+            "36px",
+            {
+              "lineHeight": "44px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "22px",
+              "fontWeight": "400"
+            }
+          ],
+          "code-md": [
+            "13px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "body-lg": [
+            "16px",
+            {
+              "lineHeight": "26px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-sm": [
+            "18px",
+            {
+              "lineHeight": "26px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-sm": [
+            "13px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.015em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-lg-mobile": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "letterSpacing": "0.01em",
+              "fontWeight": "500"
+            }
+          ],
+          "label-mono": [
+            "11px",
+            {
+              "lineHeight": "16px",
+              "letterSpacing": "0.04em",
+              "fontWeight": "500"
+            }
+          ],
+          "code-sm": [
+            "12px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ]
+        }
+      },
+    },
+  }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col pb-20 md:pb-12">
+<!-- TopAppBar -->
+<header class="sticky top-0 docked full-width bg-surface-container dark:bg-surface-container flex justify-between items-center w-full px-4 md:px-6 py-3 z-40">
+<div class="flex items-center gap-3">
+<button aria-label="Terminal" class="p-1.5 rounded-lg text-primary dark:text-primary hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+</button>
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface dark:text-on-surface">MyCSassistant</span>
+</div>
+<!-- Desktop Navigation Cluster -->
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1">
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">Home</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-primary dark:text-primary font-semibold bg-surface-container-high dark:bg-surface-container-high transition-all duration-150" href="#">Explore</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">Graph</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">Studio</a>
+</nav>
+<div class="flex items-center gap-2">
+<button aria-label="Search" class="p-1.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-6xl mx-auto px-4 md:px-6 pt-6 md:pt-8 space-y-6">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+<a class="hover:text-on-surface transition-colors" href="#">Knowledge Hub</a>
+<span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span>
+<span class="text-on-surface">Data Structures &amp; Algorithms</span>
+</div>
+<!-- Subject Header Bento Card -->
+<section class="bg-surface-container border border-outline-variant/40 rounded-xl p-5 md:p-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Title & Metadata -->
+<div class="lg:col-span-8 space-y-4">
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-lg bg-tertiary-container/15 border border-tertiary/30 text-tertiary font-label-mono text-label-mono">CS CORE</span>
+<span class="px-2.5 py-0.5 rounded-lg bg-surface-container-high border border-outline-variant/40 text-on-surface-variant font-label-mono text-label-mono flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]" data-icon="schedule">schedule</span>
+              45h estimated
+            </span>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">
+            Data Structures &amp; Algorithms
+          </h1>
+<div class="flex flex-wrap items-center gap-2 pt-1">
+<span class="font-label-md text-label-md text-on-surface-variant">Prerequisites:</span>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant/40 font-label-md text-label-md text-on-surface">
+              Programming Foundations, Discrete Math
+            </span>
+</div>
+</div>
+<!-- Progress Panel -->
+<div class="lg:col-span-4 bg-surface-container-low border border-outline-variant/40 rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">Overall Progress</span>
+<span class="font-label-mono text-label-mono text-primary">68% • 57/84 concepts</span>
+</div>
+<div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-300" style="width: 68%;"></div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Active Module: Searching</span>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold hover:opacity-90 transition-opacity active:scale-95" type="button">
+              Resume
+            </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Segmented View Toggle -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div aria-label="Subject View" class="inline-flex p-1 rounded-xl bg-surface-container-low border border-outline-variant/40 w-full sm:w-auto" role="tablist">
+<button aria-selected="true" class="view-tab flex-1 sm:flex-none px-4 py-2 rounded-lg font-label-md text-label-md bg-surface-container-high text-on-surface border border-outline-variant/40 transition-all" data-view-tab="curriculum" role="tab" type="button">
+          Curriculum View
+        </button>
+<button aria-selected="false" class="view-tab flex-1 sm:flex-none px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-view-tab="roadmap" role="tab" type="button">
+          Roadmap View
+        </button>
+<button aria-selected="false" class="view-tab flex-1 sm:flex-none px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-view-tab="graph" role="tab" type="button">
+          Knowledge Graph
+        </button>
+</div>
+<div class="flex items-center gap-3 font-label-mono text-label-mono text-on-surface-variant">
+<span>7 MODULES</span>
+<span>•</span>
+<span>84 CONCEPTS</span>
+</div>
+</div>
+<!-- Expandable Hierarchical Curriculum Modules -->
+<section aria-label="Curriculum Modules" class="space-y-3">
+<!-- Module 1: Foundations (Completed, 6/6) -->
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl overflow-hidden">
+<button aria-expanded="false" class="module-toggle w-full flex items-center justify-between p-4 hover:bg-surface-container-high/50 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Foundations</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Asymptotic notation, time &amp; space complexity</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-0.5 rounded-lg bg-tertiary-container/15 border border-tertiary/30 text-tertiary font-label-mono text-label-mono">Completed • 6/6</span>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+</div>
+<!-- Module 2: Arrays & Strings (Completed, 10/10) -->
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl overflow-hidden">
+<button aria-expanded="false" class="module-toggle w-full flex items-center justify-between p-4 hover:bg-surface-container-high/50 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Arrays &amp; Strings</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Two pointers, sliding window, prefix sums</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-0.5 rounded-lg bg-tertiary-container/15 border border-tertiary/30 text-tertiary font-label-mono text-label-mono">Completed • 10/10</span>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+</div>
+<!-- Module 3: Searching (Expanded, 3/5) -->
+<div class="bg-surface-container border border-primary/40 rounded-xl overflow-hidden">
+<button aria-expanded="true" class="module-toggle w-full flex items-center justify-between p-4 bg-surface-container-high/40 hover:bg-surface-container-high/70 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="pending">pending</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Searching</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Linear scans, divide-and-conquer, bounded search</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-0.5 rounded-lg bg-primary-container/20 border border-primary/40 text-primary font-label-mono text-label-mono">In Progress • 3/5</span>
+<span class="material-symbols-outlined text-on-surface-variant rotate-180 transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+<!-- Concept Rows -->
+<div class="module-content divide-y divide-outline-variant/30 border-t border-outline-variant/30">
+<!-- Row 1: Linear Search -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 hover:bg-surface-container-high/30 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary text-[20px]" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-body-md text-body-md font-medium text-on-surface">Linear Search</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/40 font-label-mono text-label-mono text-on-surface-variant">Foundation</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] hover:text-on-surface cursor-pointer" data-icon="play_circle" title="Video">play_circle</span>
+<span class="material-symbols-outlined text-[18px] hover:text-on-surface cursor-pointer" data-icon="code" title="Code">code</span>
+<span class="material-symbols-outlined text-[18px] hover:text-on-surface cursor-pointer" data-icon="science" title="Lab">science</span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant w-10 text-right">10m</span>
+</div>
+</div>
+<!-- Row 2: Binary Search -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-surface-container-low/60 border-l-2 border-primary-container hover:bg-surface-container-high/30 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="timelapse">timelapse</span>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-body-md text-body-md font-medium text-on-surface">Binary Search</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/40 font-label-mono text-label-mono text-on-surface-variant">Foundation</span>
+<span class="px-2 py-0.5 rounded bg-primary-container/20 border border-primary/40 font-label-mono text-label-mono text-primary">In Progress</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] hover:text-primary cursor-pointer" data-icon="visibility" title="Visualize">visibility</span>
+<span class="material-symbols-outlined text-[18px] hover:text-primary cursor-pointer" data-icon="code" title="Code">code</span>
+<span class="material-symbols-outlined text-[18px] hover:text-primary cursor-pointer" data-icon="terminal" title="Practice">terminal</span>
+<button aria-label="Bookmark Binary Search" class="bookmark-btn text-primary hover:opacity-80 transition-opacity" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="bookmark" data-weight="fill" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+</button>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant w-10 text-right">20m</span>
+</div>
+</div>
+<!-- Row 3: Interpolation Search -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 hover:bg-surface-container-high/30 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-[20px]" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-body-md text-body-md font-medium text-on-surface">Interpolation Search</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 border border-secondary/30 font-label-mono text-label-mono text-secondary">Intermediate</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/40 font-label-mono text-label-mono text-on-surface-variant">Pending</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0">
+<span class="font-label-mono text-label-mono text-on-surface-variant w-10 text-right">15m</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Collapsed Modules Below -->
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl overflow-hidden">
+<button aria-expanded="false" class="module-toggle w-full flex items-center justify-between p-4 hover:bg-surface-container-high/50 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Sorting</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Quicksort, mergesort, heapsort, radix sort</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl overflow-hidden">
+<button aria-expanded="false" class="module-toggle w-full flex items-center justify-between p-4 hover:bg-surface-container-high/50 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Trees</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">BSTs, AVL, Red-Black trees, tries, segment trees</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl overflow-hidden">
+<button aria-expanded="false" class="module-toggle w-full flex items-center justify-between p-4 hover:bg-surface-container-high/50 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Graphs</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">BFS, DFS, Dijkstra, Bellman-Ford, topological sort</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl overflow-hidden">
+<button aria-expanded="false" class="module-toggle w-full flex items-center justify-between p-4 hover:bg-surface-container-high/50 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Dynamic Programming</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Memoization, tabulation, knapsack, state compression</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-md text-label-md">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-3 py-1.5 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-label-md text-label-md">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+<span class="font-label-md text-label-md">Graph</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="code">code</span>
+<span class="font-label-md text-label-md">Studio</span>
+</a>
+</nav>
+<script>
+    // Segmented view toggle interaction
+    document.querySelectorAll('.view-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.view-tab').forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('bg-surface-container-high', 'text-on-surface', 'border', 'border-outline-variant/40');
+          t.classList.add('text-on-surface-variant');
+        });
+        tab.setAttribute('aria-selected', 'true');
+        tab.classList.add('bg-surface-container-high', 'text-on-surface', 'border', 'border-outline-variant/40');
+        tab.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Bookmark toggle interaction
+    document.querySelectorAll('.bookmark-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isFilled = icon.style.fontVariationSettings.includes('1');
+        icon.style.fontVariationSettings = isFilled ? "'FILL' 0" : "'FILL' 1";
+      });
+    });
+  </script>
+</body></html>

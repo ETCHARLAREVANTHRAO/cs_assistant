@@ -1,0 +1,156 @@
+{
+  "id": "web-mobile",
+  "domain": "Web, Mobile, and Interfaces",
+  "title": "Build a Reading List Across Devices",
+  "description": "Trace an accessible form from browser rendering to resilient mobile syncing.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "web-mobile:render",
+          "title": "From HTML to a usable form",
+          "description": "Connect a visible label to a field and predict responsive layout.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "python-foundations:capstone"
+          ],
+          "outcomes": [
+            "Connect a visible label to a field and predict responsive layout."
+          ],
+          "practice": {
+            "task": "Predict the input width for a 500 px parent and 20 px root font size. Explain what clicking the label should do.",
+            "hint": "Compute the cap before comparing it with the parent.",
+            "solution": "The cap is 560 px, so the input takes 500 px. Clicking its associated label focuses the text field, making the target easier to reach."
+          },
+          "checkpoint": {
+            "question": "Which attribute supplies the field key in native form submission?",
+            "choices": [
+              "name",
+              "id"
+            ],
+            "correct_index": 0,
+            "explanation": "The name identifies submitted data. The id identifies the control in the document."
+          },
+          "references": [
+            {
+              "title": "Plan a collaborative interface",
+              "url": "/projects/whiteboard"
+            }
+          ]
+        },
+        {
+          "id": "web-mobile:state",
+          "title": "Model loading, errors and results",
+          "description": "Prevent an older search response from replacing newer results.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "web-mobile:render"
+          ],
+          "outcomes": [
+            "Prevent an older search response from replacing newer results."
+          ],
+          "practice": {
+            "task": "Request 9 for “sea” returns after request 10 for “sea”, which failed. What should a latest-request-only screen display?",
+            "hint": "Identical query text can describe two different attempts.",
+            "solution": "Show the error from attempt 10 and offer retry. Matching text alone would wrongly accept attempt 9. Cached results can be offered separately with a stale label."
+          },
+          "checkpoint": {
+            "question": "Does ignoring a result stop the backend from working on it?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The client controls rendering. Cancellation requires separate coordination."
+          },
+          "references": [
+            {
+              "title": "Plan a collaborative interface",
+              "url": "/projects/whiteboard"
+            }
+          ]
+        },
+        {
+          "id": "web-mobile:session",
+          "title": "Connect a signed-in client to an API",
+          "description": "Trace authentication and explain why the server selects the account.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "web-mobile:state"
+          ],
+          "outcomes": [
+            "Trace authentication and explain why the server selects the account."
+          ],
+          "practice": {
+            "task": "Design two screen messages for a valid empty list and an expired session. Explain how each action differs.",
+            "hint": "Distinguish successful retrieval from an authentication error.",
+            "solution": "For 200 and no results, show “Add your first book” and a form. For 401, show “Sign in to continue” and reauthenticate before loading private data."
+          },
+          "checkpoint": {
+            "question": "Where should the account filter be enforced?",
+            "choices": [
+              "On the backend",
+              "Only in the interface"
+            ],
+            "correct_index": 0,
+            "explanation": "The backend controls access to the actual records."
+          },
+          "references": [
+            {
+              "title": "Plan a collaborative interface",
+              "url": "/projects/whiteboard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "web-mobile:capstone",
+          "title": "Reconcile an offline edit",
+          "description": "Design a mobile sync trace and test retry, conflict and recovery.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "web-mobile:session"
+          ],
+          "outcomes": [
+            "Design a mobile sync trace and test retry, conflict and recovery."
+          ],
+          "practice": {
+            "task": "Start at revision 7. A phone queues P and restarts. A laptop saves L against version 7 first. Trace P and describe a usability test for recovery.",
+            "hint": "A different device advanced the version. Preserve both edits.",
+            "solution": "After restart the phone still shows P as pending. L creates version 8. P conflicts because its base is 7. Offer a comparison, then submit the chosen merge as a new operation against 8. Ask a tester to recover both changes and confirm a visible synced status at version 9, assuming no intervening writes."
+          },
+          "checkpoint": {
+            "question": "What distinguishes a retry from a new edit?",
+            "choices": [
+              "The same timestamp",
+              "Reuse of the original operation ID"
+            ],
+            "correct_index": 1,
+            "explanation": "The service recognizes saved results by operation ID within its retry window."
+          },
+          "references": [
+            {
+              "title": "Plan a collaborative interface",
+              "url": "/projects/whiteboard"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MyCSassistant — Knowledge Graph</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#4d8eff",
+            "surface-container-lowest": "#070e1d",
+            "tertiary": "#adc6ff",
+            "surface-variant": "#2e3545",
+            "on-primary": "#1000a9",
+            "on-tertiary-container": "#00285d",
+            "on-background": "#dce2f7",
+            "surface-container": "#191f2f",
+            "tertiary-fixed-dim": "#adc6ff",
+            "tertiary-fixed": "#d8e2ff",
+            "secondary-fixed": "#e9ddff",
+            "on-secondary-fixed": "#23005c",
+            "on-tertiary": "#002e6a",
+            "on-secondary": "#3c0091",
+            "on-surface": "#dce2f7",
+            "on-error": "#690005",
+            "on-surface-variant": "#c7c4d7",
+            "surface-tint": "#c0c1ff",
+            "surface-bright": "#323949",
+            "on-tertiary-fixed": "#001a42",
+            "secondary-fixed-dim": "#d0bcff",
+            "inverse-surface": "#dce2f7",
+            "on-secondary-fixed-variant": "#5516be",
+            "secondary-container": "#571bc1",
+            "primary": "#c0c1ff",
+            "error": "#ffb4ab",
+            "primary-fixed": "#e1e0ff",
+            "inverse-on-surface": "#293040",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-primary-container": "#0d0096",
+            "secondary": "#d0bcff",
+            "error-container": "#93000a",
+            "surface-container-highest": "#2e3545",
+            "outline-variant": "#464554",
+            "surface-container-high": "#232a3a",
+            "surface": "#0c1322",
+            "on-secondary-container": "#c4abff",
+            "primary-fixed-dim": "#c0c1ff",
+            "on-tertiary-fixed-variant": "#004395",
+            "surface-dim": "#0c1322",
+            "background": "#0c1322",
+            "surface-container-low": "#141b2b",
+            "on-primary-fixed": "#07006c",
+            "inverse-primary": "#494bd6",
+            "primary-container": "#8083ff",
+            "outline": "#908fa0",
+            "on-error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-mono": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .dot-grid-canvas {
+      background-color: #0c1322;
+      background-image: radial-gradient(rgba(192, 193, 255, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased overflow-hidden h-screen w-screen flex">
+<!-- Left SideNavBar -->
+<aside class="bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant flex flex-col w-64 h-screen px-3 py-4 shrink-0 select-none">
+<!-- Header -->
+<div class="flex items-center gap-3 px-2 pb-4 mb-3 border-b border-outline-variant/50">
+<div class="w-8 h-8 rounded-lg bg-primary-container/20 border border-primary/40 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="hub">hub</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-on-surface truncate">MyCSassistant</span>
+<span class="text-label-mono font-label-mono text-on-surface-variant truncate">Knowledge Hub</span>
+</div>
+</div>
+<!-- Navigation Items -->
+<nav class="flex-1 overflow-y-auto no-scrollbar space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="computer">computer</span>
+<span>Computer Science</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="psychology">psychology</span>
+<span>Artificial Intelligence</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="route">route</span>
+<span>Learning Roadmaps</span>
+</a>
+<!-- Active Tab: Knowledge Graph -->
+<a class="flex items-center gap-3 py-2 rounded-r-lg text-label-md font-label-md text-primary dark:text-primary font-semibold border-l-2 border-primary dark:border-primary pl-3 bg-primary/10 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="hub" data-weight="fill" style="font-variation-settings: 'FILL' 1;">hub</span>
+<span>Knowledge Graph</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="science">science</span>
+<span>Interactive Playgrounds</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="code">code</span>
+<span>Coding Studio</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="quiz">quiz</span>
+<span>Practice &amp; Assessments</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="folder_special">folder_special</span>
+<span>Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="biotech">biotech</span>
+<span>Research Hub</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="school">school</span>
+<span>My Learning</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="bookmarks">bookmarks</span>
+<span>Bookmarks</span>
+</a>
+</nav>
+</aside>
+<!-- Main Workspace Column -->
+<div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant flex justify-between items-center w-full px-6 h-14 shrink-0">
+<!-- Left: Global Search Bar -->
+<div class="flex items-center gap-4 flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg pl-9 pr-12 py-1.5 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors" placeholder="Search concepts, roadmaps, or papers (⌘K)" type="text"/>
+<span class="font-label-mono text-label-mono text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant/50 absolute right-2 top-1/2 -translate-y-1/2">⌘K</span>
+</div>
+</div>
+<!-- Right: Trailing Icon Actions & Profile -->
+<div class="flex items-center gap-3">
+<button aria-label="Toggle dark mode" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="h-5 w-px bg-outline-variant/50"></div>
+<button class="flex items-center gap-2 rounded-full p-0.5 hover:ring-2 hover:ring-primary/40 transition-all" type="button">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Minimalist studio portrait of a software engineer in dark mode aesthetic, illuminated by soft cool indigo and slate rim lighting against a deep navy background, clean modern developer avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwTDxaKTHWjqu-Zi6STclp2PL1HiO_daFoDsDUBFF2R9x1xeYZB2bVeQpEn_MXtOLt73dV0r5gJXFFkDipBooEA3cVNmD7ko_e-o2ZZ6AX9Lla25gI4t_q6K8TskUqj3p0e6ZgDoxEDRocaUVXSrnSCl3yzYqCLfTCXdzOCu2INI9DFUySk0wK-niaB_x8XeQL_oqp7B_KJfpftYlfDVkFBA9ibOU0jdYzGylvUak"/>
+</button>
+</div>
+</header>
+<!-- Sub-header Control Bar (Toggle, Concept Filter, Subject Chips) -->
+<div class="bg-surface-container-low/80 backdrop-blur-md border-b border-outline-variant/70 px-6 py-2.5 flex flex-wrap items-center justify-between gap-4 shrink-0 z-10">
+<!-- Mode Toggle: Knowledge Graph / Learning Roadmaps -->
+<div class="inline-flex items-center bg-surface-container-lowest p-1 rounded-lg border border-outline-variant/60">
+<button class="px-3 py-1 rounded text-label-md font-label-md bg-primary-container/20 text-primary border border-primary/40 transition-colors" id="btn-mode-graph" type="button">
+          Knowledge Graph
+        </button>
+<button class="px-3 py-1 rounded text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors" id="btn-mode-roadmap" type="button">
+          Learning Roadmaps
+        </button>
+</div>
+<!-- Concept Filter Search & Subject Chips -->
+<div class="flex items-center gap-3 flex-wrap">
+<div class="relative w-56">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="filter_list">filter_list</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg pl-8 pr-3 py-1 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary transition-colors" id="concept-filter-input" placeholder="Filter concepts..." type="text"/>
+</div>
+<div class="flex items-center gap-1.5" id="subject-chips">
+<button class="chip-btn px-2.5 py-1 rounded-full text-label-mono font-label-mono bg-primary/15 text-primary border border-primary/40 transition-colors" data-filter="all" type="button">All</button>
+<button class="chip-btn px-2.5 py-1 rounded-full text-label-mono font-label-mono bg-surface-container text-on-surface-variant border border-outline-variant/60 hover:text-tertiary hover:border-tertiary/40 transition-colors" data-filter="cs" type="button">CS</button>
+<button class="chip-btn px-2.5 py-1 rounded-full text-label-mono font-label-mono bg-surface-container text-on-surface-variant border border-outline-variant/60 hover:text-secondary hover:border-secondary/40 transition-colors" data-filter="ai" type="button">AI</button>
+<button class="chip-btn px-2.5 py-1 rounded-full text-label-mono font-label-mono bg-surface-container text-on-surface-variant border border-outline-variant/60 hover:text-on-surface hover:border-outline transition-colors" data-filter="completed" type="button">Completed</button>
+</div>
+</div>
+</div>
+<!-- Main Full-Height Interactive Dot-Grid Graph Canvas -->
+<main class="relative flex-1 dot-grid-canvas overflow-hidden select-none">
+<!-- Cluster Legend (Top-Left) -->
+<div class="absolute top-4 left-6 z-10 flex items-center gap-4 bg-surface-container/90 backdrop-blur-md border border-outline-variant/60 rounded-xl px-3.5 py-2">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">CS Foundations</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">AI &amp; ML Core</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">Generative &amp; Agentic</span>
+</div>
+</div>
+<!-- Interactive Graph Viewport -->
+<div class="w-full h-full flex items-center justify-center transition-transform duration-150 origin-center" id="graph-viewport" style="transform: scale(1);">
+<div class="relative w-[1080px] h-[520px]">
+<!-- SVG Prerequisite Arrows -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewbox="0 0 1080 520">
+<defs>
+<marker id="arrow-muted" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#908fa0"></path>
+</marker>
+<marker id="arrow-active" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#c0c1ff"></path>
+</marker>
+</defs>
+<!-- Python -> Math for AI -->
+<path d="M 150 260 C 190 260, 200 180, 240 180" marker-end="url(#arrow-muted)" stroke="#908fa0" stroke-opacity="0.6" stroke-width="1.5"></path>
+<!-- Math for AI -> Machine Learning -->
+<path d="M 380 180 C 420 180, 420 260, 460 260" marker-end="url(#arrow-muted)" stroke="#908fa0" stroke-opacity="0.6" stroke-width="1.5"></path>
+<!-- Machine Learning -> Deep Learning -->
+<path d="M 600 260 L 650 260" marker-end="url(#arrow-muted)" stroke="#908fa0" stroke-opacity="0.6" stroke-width="1.5"></path>
+<!-- Deep Learning -> Transformers (Highlighted) -->
+<path d="M 790 260 C 820 260, 820 165, 855 165" marker-end="url(#arrow-active)" stroke="#c0c1ff" stroke-width="2"></path>
+<!-- Transformers -> LLMs -->
+<path d="M 925 200 L 925 245" marker-end="url(#arrow-active)" stroke="#c0c1ff" stroke-width="2"></path>
+<!-- LLMs -> RAG -->
+<path d="M 925 305 L 925 350" marker-end="url(#arrow-muted)" stroke="#908fa0" stroke-opacity="0.6" stroke-width="1.5"></path>
+<!-- RAG -> Agentic AI -->
+<path d="M 855 385 C 810 385, 790 420, 745 420" marker-end="url(#arrow-muted)" stroke="#908fa0" stroke-opacity="0.6" stroke-width="1.5"></path>
+</svg>
+<!-- Node 1: Python (CS, Completed) -->
+<button class="graph-node absolute left-[20px] top-[230px] w-[130px] bg-surface-container border border-tertiary/50 hover:border-tertiary rounded-xl p-3 text-left transition-all" data-category="cs completed" data-node="Python" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-tertiary">CS</span>
+<span class="material-symbols-outlined text-tertiary text-[16px]" data-icon="check_circle">check_circle</span>
+</div>
+<div class="font-headline-sm text-body-md font-semibold text-on-surface">Python</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant mt-0.5">100% Mastery</div>
+</button>
+<!-- Node 2: Math for AI (CS/AI, Completed) -->
+<button class="graph-node absolute left-[240px] top-[150px] w-[140px] bg-surface-container border border-tertiary/50 hover:border-tertiary rounded-xl p-3 text-left transition-all" data-category="cs ai completed" data-node="Math for AI" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-tertiary">MATH</span>
+<span class="material-symbols-outlined text-tertiary text-[16px]" data-icon="check_circle">check_circle</span>
+</div>
+<div class="font-headline-sm text-body-md font-semibold text-on-surface">Math for AI</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant mt-0.5">100% Mastery</div>
+</button>
+<!-- Node 3: Machine Learning (AI, Completed) -->
+<button class="graph-node absolute left-[460px] top-[230px] w-[140px] bg-surface-container border border-secondary/50 hover:border-secondary rounded-xl p-3 text-left transition-all" data-category="ai completed" data-node="Machine Learning" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-secondary">AI CORE</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" data-icon="check_circle">check_circle</span>
+</div>
+<div class="font-headline-sm text-body-md font-semibold text-on-surface">Machine Learning</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant mt-0.5">92% Mastery</div>
+</button>
+<!-- Node 4: Deep Learning (AI) -->
+<button class="graph-node absolute left-[650px] top-[230px] w-[140px] bg-surface-container border border-secondary/50 hover:border-secondary rounded-xl p-3 text-left transition-all" data-category="ai" data-node="Deep Learning" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-secondary">AI CORE</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">78%</span>
+</div>
+<div class="font-headline-sm text-body-md font-semibold text-on-surface">Deep Learning</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-secondary w-[78%]"></div>
+</div>
+</button>
+<!-- Node 5: Transformers (AI, Selected/Active) -->
+<button class="graph-node active-node absolute left-[855px] top-[130px] w-[150px] bg-surface-container-high border-2 border-primary rounded-xl p-3 text-left shadow-lg shadow-primary/10 transition-all" data-category="ai" data-node="Transformers" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-primary">AI ARCH</span>
+<span class="font-label-mono text-label-mono text-primary">45%</span>
+</div>
+<div class="font-headline-sm text-body-md font-semibold text-on-surface">Transformers</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-primary w-[45%]"></div>
+</div>
+</button>
+<!-- Node 6: LLMs (AI) -->
+<button class="graph-node absolute left-[855px] top-[245px] w-[150px] bg-surface-container border border-outline-variant/70 hover:border-primary/60 rounded-xl p-3 text-left transition-all" data-category="ai" data-node="LLMs" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-primary">GEN AI</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">20%</span>
+</div>
+<div class="font-headline-sm text-body-md font-semibold text-on-surface">LLMs</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-primary w-[20%]"></div>
+</div>
+</button>
+<!-- Node 7: RAG (AI) -->
+<button class="graph-node absolute left-[855px] top-[350px] w-[150px] bg-surface-container border border-outline-variant/70 hover:border-primary/60 rounded-xl p-3 text-left transition-all" data-category="ai" data-node="RAG" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-primary">SYSTEMS</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">0%</span>
+</div>
+<div class="font-headline-sm text-body-md font-semibold text-on-surface">RAG</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant mt-0.5">Locked</div>
+</button>
+<!-- Node 8: Agentic AI (AI) -->
+<button class="graph-node absolute left-[595px] top-[385px] w-[150px] bg-surface-container border border-outline-variant/70 hover:border-primary/60 rounded-xl p-3 text-left transition-all" data-category="ai" data-node="Agentic AI" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-primary">AGENTS</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">0%</span>
+</div>
+<div class="font-headline-sm text-body-md font-semibold text-on-surface">Agentic AI</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant mt-0.5">Locked</div>
+</button>
+</div>
+</div>
+<!-- Zoom Controls (Bottom-Left) -->
+<div class="absolute bottom-6 left-6 z-10 flex items-center gap-1 bg-surface-container/95 backdrop-blur-md border border-outline-variant/70 rounded-xl p-1">
+<button aria-label="Zoom out" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" id="zoom-out" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="remove">remove</span>
+</button>
+<span class="font-label-mono text-label-mono text-on-surface px-2 min-w-[48px] text-center" id="zoom-level">100%</span>
+<button aria-label="Zoom in" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" id="zoom-in" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</button>
+<div class="h-4 w-px bg-outline-variant/60 mx-0.5"></div>
+<button aria-label="Reset zoom" class="px-2 py-1 rounded-lg font-label-mono text-label-mono text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" id="zoom-reset" type="button">
+          Reset
+        </button>
+</div>
+<!-- Right Floating Concept Preview Panel -->
+<aside class="absolute top-4 right-6 w-80 bg-surface-container/95 backdrop-blur-md border border-outline-variant/80 rounded-xl p-5 z-20 shadow-2xl" id="concept-panel">
+<div class="flex items-start justify-between gap-2 mb-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-mono text-label-mono bg-secondary/15 text-secondary border border-secondary/40" id="panel-badge">
+            AI Architecture
+          </span>
+<button aria-label="Bookmark concept" class="text-on-surface-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="bookmark_border">bookmark_border</span>
+</button>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-2" id="panel-title">Transformers</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-4" id="panel-desc">
+          Sequence transduction architecture relying entirely on self-attention mechanisms to compute representations of inputs and outputs without recurrence.
+        </p>
+<!-- Prerequisites -->
+<div class="mb-4">
+<div class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider mb-2">Prerequisites</div>
+<div class="flex flex-wrap gap-1.5" id="panel-prereqs">
+<span class="px-2.5 py-1 rounded-lg font-label-md text-label-md bg-surface-container-high text-on-surface border border-outline-variant/60">Deep Learning</span>
+<span class="px-2.5 py-1 rounded-lg font-label-md text-label-md bg-surface-container-high text-on-surface border border-outline-variant/60">Attention</span>
+</div>
+</div>
+<!-- Mastery Progress -->
+<div class="mb-5">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-md text-label-md text-on-surface-variant">Mastery</span>
+<span class="font-label-mono text-label-mono text-primary" id="panel-mastery-text">45%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-lowest rounded-full overflow-hidden border border-outline-variant/40">
+<div class="h-full bg-primary rounded-full transition-all duration-300" id="panel-mastery-bar" style="width: 45%;"></div>
+</div>
+</div>
+<!-- Action Button -->
+<button class="w-full py-2.5 px-4 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold hover:bg-primary transition-colors flex items-center justify-center gap-2" type="button">
+<span>Start Learning</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</aside>
+</main>
+</div>
+<script>
+    (function () {
+      let zoom = 100;
+      const viewport = document.getElementById('graph-viewport');
+      const zoomLabel = document.getElementById('zoom-level');
+
+      function updateZoom(next) {
+        zoom = Math.max(60, Math.min(140, next));
+        viewport.style.transform = `scale(${zoom / 100})`;
+        zoomLabel.textContent = `${zoom}%`;
+      }
+
+      document.getElementById('zoom-in').addEventListener('click', () => updateZoom(zoom + 10));
+      document.getElementById('zoom-out').addEventListener('click', () => updateZoom(zoom - 10));
+      document.getElementById('zoom-reset').addEventListener('click', () => updateZoom(100));
+
+      const nodeData = {
+        'Python': { badge: 'CS Foundations', desc: 'Core programming syntax, data structures, and algorithmic problem solving in Python.', prereqs: ['None'], mastery: 100 },
+        'Math for AI': { badge: 'Mathematics', desc: 'Linear algebra, multivariable calculus, and probability theory for machine learning.', prereqs: ['Python'], mastery: 100 },
+        'Machine Learning': { badge: 'AI Core', desc: 'Supervised and unsupervised learning, regularization, and model evaluation.', prereqs: ['Math for AI'], mastery: 92 },
+        'Deep Learning': { badge: 'AI Core', desc: 'Multi-layer neural networks, backpropagation, CNNs, and optimization.', prereqs: ['Machine Learning'], mastery: 78 },
+        'Transformers': { badge: 'AI Architecture', desc: 'Sequence transduction architecture relying entirely on self-attention mechanisms to compute representations of inputs and outputs without recurrence.', prereqs: ['Deep Learning', 'Attention'], mastery: 45 },
+        'LLMs': { badge: 'Generative AI', desc: 'Pre-training, instruction tuning, RLHF, and scaling laws for large language models.', prereqs: ['Transformers'], mastery: 20 },
+        'RAG': { badge: 'AI Systems', desc: 'Retrieval-Augmented Generation combining vector search with LLM synthesis.', prereqs: ['LLMs', 'Embeddings'], mastery: 0 },
+        'Agentic AI': { badge: 'Autonomous Systems', desc: 'Tool-using, planning, and multi-step reasoning agents powered by LLMs.', prereqs: ['RAG', 'LLMs'], mastery: 0 }
+      };
+
+      const nodes = document.querySelectorAll('.graph-node');
+      const panelBadge = document.getElementById('panel-badge');
+      const panelTitle = document.getElementById('panel-title');
+      const panelDesc = document.getElementById('panel-desc');
+      const panelPrereqs = document.getElementById('panel-prereqs');
+      const panelMasteryText = document.getElementById('panel-mastery-text');
+      const panelMasteryBar = document.getElementById('panel-mastery-bar');
+
+      nodes.forEach(node => {
+        node.addEventListener('click', () => {
+          nodes.forEach(n => n.classList.remove('border-2', 'border-primary', 'bg-surface-container-high', 'shadow-lg', 'shadow-primary/10'));
+          node.classList.add('border-2', 'border-primary', 'bg-surface-container-high', 'shadow-lg', 'shadow-primary/10');
+          const key = node.getAttribute('data-node');
+          const data = nodeData[key];
+          if (!data) return;
+          panelBadge.textContent = data.badge;
+          panelTitle.textContent = key;
+          panelDesc.textContent = data.desc;
+          panelMasteryText.textContent = `${data.mastery}%`;
+          panelMasteryBar.style.width = `${data.mastery}%`;
+          panelPrereqs.innerHTML = data.prereqs.map(p => `<span class="px-2.5 py-1 rounded-lg font-label-md text-label-md bg-surface-container-high text-on-surface border border-outline-variant/60">${p}</span>`).join('');
+        });
+      });
+
+      const chipBtns = document.querySelectorAll('.chip-btn');
+      const filterInput = document.getElementById('concept-filter-input');
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const q = filterInput.value.trim().toLowerCase();
+        nodes.forEach(node => {
+          const name = node.getAttribute('data-node').toLowerCase();
+          const cats = node.getAttribute('data-category');
+          const matchesFilter = activeFilter === 'all' || cats.includes(activeFilter);
+          const matchesQuery = !q || name.includes(q);
+          node.style.opacity = (matchesFilter && matchesQuery) ? '1' : '0.25';
+        });
+      }
+
+      chipBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          chipBtns.forEach(b => {
+            b.classList.remove('bg-primary/15', 'text-primary', 'border-primary/40');
+            b.classList.add('bg-surface-container', 'text-on-surface-variant', 'border-outline-variant/60');
+          });
+          btn.classList.remove('bg-surface-container', 'text-on-surface-variant', 'border-outline-variant/60');
+          btn.classList.add('bg-primary/15', 'text-primary', 'border-primary/40');
+          activeFilter = btn.getAttribute('data-filter');
+          applyFilters();
+        });
+      });
+
+      filterInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MyCSassistant — Coding Studio</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#4d8eff",
+            "surface-container-lowest": "#070e1d",
+            "tertiary": "#adc6ff",
+            "surface-variant": "#2e3545",
+            "on-primary": "#1000a9",
+            "on-tertiary-container": "#00285d",
+            "on-background": "#dce2f7",
+            "surface-container": "#191f2f",
+            "tertiary-fixed-dim": "#adc6ff",
+            "tertiary-fixed": "#d8e2ff",
+            "secondary-fixed": "#e9ddff",
+            "on-secondary-fixed": "#23005c",
+            "on-tertiary": "#002e6a",
+            "on-secondary": "#3c0091",
+            "on-surface": "#dce2f7",
+            "on-error": "#690005",
+            "on-surface-variant": "#c7c4d7",
+            "surface-tint": "#c0c1ff",
+            "surface-bright": "#323949",
+            "on-tertiary-fixed": "#001a42",
+            "secondary-fixed-dim": "#d0bcff",
+            "inverse-surface": "#dce2f7",
+            "on-secondary-fixed-variant": "#5516be",
+            "secondary-container": "#571bc1",
+            "primary": "#c0c1ff",
+            "error": "#ffb4ab",
+            "primary-fixed": "#e1e0ff",
+            "inverse-on-surface": "#293040",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-primary-container": "#0d0096",
+            "secondary": "#d0bcff",
+            "error-container": "#93000a",
+            "surface-container-highest": "#2e3545",
+            "outline-variant": "#464554",
+            "surface-container-high": "#232a3a",
+            "surface": "#0c1322",
+            "on-secondary-container": "#c4abff",
+            "primary-fixed-dim": "#c0c1ff",
+            "on-tertiary-fixed-variant": "#004395",
+            "surface-dim": "#0c1322",
+            "background": "#0c1322",
+            "surface-container-low": "#141b2b",
+            "on-primary-fixed": "#07006c",
+            "inverse-primary": "#494bd6",
+            "primary-container": "#8083ff",
+            "outline": "#908fa0",
+            "on-error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-mono": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e3545;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #464554;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased h-screen overflow-hidden flex">
+<!-- Left SideNavBar -->
+<aside class="flex flex-col w-64 h-screen px-3 py-4 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant shrink-0">
+<!-- Sidebar Header -->
+<div class="flex items-center gap-3 px-2 pb-4 mb-2 border-b border-outline-variant">
+<img alt="MyCSassistant workspace icon" class="w-8 h-8 rounded-lg object-cover border border-outline-variant shrink-0" data-alt="Minimalist geometric workspace icon for MyCSassistant featuring an abstract glowing indigo neural node inside a dark slate rounded square. The aesthetic is modern developer tooling with crisp 1px outlines, deep slate background, and subtle indigo and violet accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBX5MjQRxRvInXluV60tfndqDtKMZpUgqfDbhT4gM05KAogEatX33ZIcmZ2Ugngt0pI_4npz3yFk9Jdnir5slFkhsqRB2UVHfXCQJinT1wjCKkyTo7CYKKBsBykTqmgSRpjPSVsu3aaIIee8k0SGYk3L-w4eCu_qyJ_Lka0V24GnvLvhW662PdMN-AYYUELYc8cN4YRXDRIo0S2gYqJ6Ok2JSc-XkwD8QXoO_I0jCY"/>
+<div class="flex flex-col min-w-0">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-on-surface truncate">MyCSassistant</span>
+<span class="text-label-md font-label-md text-on-surface-variant truncate">Knowledge Hub</span>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex-1 overflow-y-auto space-y-0.5 pr-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+<span class="truncate">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">computer</span>
+<span class="truncate">Computer Science</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+<span class="truncate">Artificial Intelligence</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">route</span>
+<span class="truncate">Learning Roadmaps</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+<span class="truncate">Knowledge Graph</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">science</span>
+<span class="truncate">Interactive Playgrounds</span>
+</a>
+<!-- Active Tab: Coding Studio -->
+<a class="flex items-center gap-3 py-2 rounded-r-lg text-label-md font-label-md text-primary dark:text-primary font-semibold border-l-2 border-primary dark:border-primary pl-3 bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">code</span>
+<span class="truncate">Coding Studio</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">quiz</span>
+<span class="truncate">Practice &amp; Assessments</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">folder_special</span>
+<span class="truncate">Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">biotech</span>
+<span class="truncate">Research Hub</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">school</span>
+<span class="truncate">My Learning</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">bookmarks</span>
+<span class="truncate">Bookmarks</span>
+</a>
+</nav>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-6 h-14 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant shrink-0">
+<!-- Left: Global Search Bar -->
+<div class="flex items-center gap-4 flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-9 pr-12 py-1.5 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors" placeholder="Search algorithms, concepts, or files (⌘K)" type="text"/>
+<span class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-high text-label-mono font-label-mono text-on-surface-variant border border-outline-variant">⌘K</span>
+</div>
+</div>
+<!-- Center: Top Mode Switcher -->
+<div class="flex items-center bg-surface-container-lowest p-1 rounded-lg border border-outline-variant">
+<button class="px-3.5 py-1 rounded text-label-md font-label-md bg-primary-container text-on-primary-container font-semibold transition-colors duration-150" id="mode-coding" onclick="switchMode('coding')">
+          Coding Studio
+        </button>
+<button class="px-3.5 py-1 rounded text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="mode-learning" onclick="switchMode('learning')">
+          My Learning
+        </button>
+</div>
+<!-- Right: Actions & Profile -->
+<div class="flex items-center gap-3">
+<button aria-label="Toggle dark mode" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+<div class="h-5 w-px bg-outline-variant"></div>
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Portrait of a focused software engineer in a dimly lit modern workspace, illuminated by subtle cool indigo and blue monitor glow. High-contrast minimalist dark-mode aesthetic matching a technical developer platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2oISoj0zhzuy_W0ZgbODWiAKIeYGB53Ze1nhlusSR81tQYyMnR8oKVtzSy-4Pl8JksaAhgMLjb73Dim6VED_a1iJ14gc7UBJ29BcQpXZoYFgGHpxfzzamwbnBbs3KAakT7ZRgw-vjTYMVkHYSayAzzsxyQGr084FQGrbsbTprKqTm8fZq3I22aTx9MpTpuj2hq_Xcv4XOAZO4E-2PMYLDPRC7UkWIiUR4MPEyNxQ"/>
+</div>
+</header>
+<!-- Main IDE Workspace + Bottom Strip -->
+<main class="flex-1 flex flex-col min-h-0 overflow-hidden bg-surface">
+<!-- Split-Panel IDE Workspace -->
+<div class="flex-1 flex min-h-0 overflow-hidden">
+<!-- Left File Explorer -->
+<section class="w-56 bg-surface-container-low border-r border-outline-variant flex flex-col shrink-0">
+<div class="flex items-center justify-between px-3 py-2.5 border-b border-outline-variant">
+<span class="text-label-mono font-label-mono text-on-surface-variant tracking-wider">EXPLORER</span>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors" title="New File">
+<span class="material-symbols-outlined text-[16px]">note_add</span>
+</button>
+</div>
+<div class="p-2 space-y-1 flex-1 overflow-y-auto">
+<div class="flex items-center gap-1.5 px-2 py-1 text-label-md font-label-md text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">keyboard_arrow_down</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary">folder_open</span>
+<span>algorithms</span>
+</div>
+<div class="pl-4 space-y-0.5">
+<button class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-body-sm font-body-sm bg-surface-container-high text-primary font-medium border-l-2 border-primary transition-colors" id="file-btn-binary" onclick="selectFile('binary')">
+<span class="material-symbols-outlined text-[16px] text-tertiary">description</span>
+<span class="truncate">binary_search.py</span>
+</button>
+<button class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" id="file-btn-test" onclick="selectFile('test')">
+<span class="material-symbols-outlined text-[16px] text-secondary">science</span>
+<span class="truncate">test_cases.py</span>
+</button>
+</div>
+</div>
+<!-- Complexity Hint Card -->
+<div class="m-2 p-2.5 rounded-xl bg-surface-container border border-outline-variant space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="text-label-mono font-label-mono text-on-surface-variant">TARGET</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container/15 text-tertiary border border-tertiary/30 text-label-mono font-label-mono">O(log n)</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-snug">Implement iterative binary search returning target index or -1.</p>
+</div>
+</section>
+<!-- Center Monaco-Style Code Editor -->
+<section class="flex-1 flex flex-col min-w-0 bg-surface-container-lowest border-r border-outline-variant">
+<!-- Editor Top Bar -->
+<div class="flex items-center justify-between px-4 h-11 bg-surface-container-low border-b border-outline-variant shrink-0">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-2 px-3 py-1.5 bg-surface-container-lowest border-t-2 border-primary rounded-t text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-tertiary">code</span>
+<span class="font-code-sm text-code-sm" id="active-tab-name">binary_search.py</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<!-- Python 3.11 Selector -->
+<div class="relative">
+<select aria-label="Python version" class="appearance-none bg-surface-container border border-outline-variant rounded px-3 py-1 pr-7 text-label-mono font-label-mono text-on-surface focus:outline-none focus:border-primary">
+<option>Python 3.11</option>
+<option>Python 3.10</option>
+<option>PyPy 3.9</option>
+</select>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<!-- Run Code Button -->
+<button class="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary-container hover:bg-primary text-on-primary-container font-label-md text-label-md font-semibold transition-colors duration-150" id="run-code-btn" onclick="runTests()">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span>Run Code</span>
+</button>
+</div>
+</div>
+<!-- Code Area -->
+<div class="flex-1 overflow-auto p-4 font-code-md text-code-md leading-relaxed flex">
+<!-- Line Numbers -->
+<div class="select-none pr-4 text-right text-outline font-code-md text-code-md border-r border-outline-variant/40 mr-4" id="line-numbers">
+<div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div>
+</div>
+<!-- Syntax Highlighted Code -->
+<pre class="flex-1 text-on-surface overflow-x-auto" id="code-content"><code><span class="text-secondary">def</span> <span class="text-tertiary">binary_search</span>(nums: <span class="text-primary">list</span>[<span class="text-primary">int</span>], target: <span class="text-primary">int</span>) -&gt; <span class="text-primary">int</span>:
+    <span class="text-on-surface-variant">"""Find target index in sorted array using O(log n) time."""</span>
+    left, right = <span class="text-tertiary-fixed-dim">0</span>, <span class="text-primary">len</span>(nums) - <span class="text-tertiary-fixed-dim">1</span>
+
+    <span class="text-secondary">while</span> left &lt;= right:
+        mid = left + (right - left) // <span class="text-tertiary-fixed-dim">2</span>
+        <span class="text-secondary">if</span> nums[mid] == target:
+            <span class="text-secondary">return</span> mid
+        <span class="text-secondary">elif</span> nums[mid] &lt; target:
+            left = mid + <span class="text-tertiary-fixed-dim">1</span>
+        <span class="text-secondary">else</span>:
+            right = mid - <span class="text-tertiary-fixed-dim">1</span>
+
+    <span class="text-secondary">return</span> -<span class="text-tertiary-fixed-dim">1</span></code></pre>
+</div>
+</section>
+<!-- Right Terminal & Test Output Panel -->
+<section class="w-96 bg-surface-container-low flex flex-col shrink-0">
+<!-- Panel Header -->
+<div class="flex items-center justify-between px-4 h-11 border-b border-outline-variant shrink-0">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">terminal</span>
+<span class="text-label-mono font-label-mono text-on-surface">TERMINAL &amp; TEST OUTPUT</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-label-mono font-label-mono text-tertiary border border-outline-variant">pytest</span>
+</div>
+<!-- Test Summary Banner -->
+<div class="m-3 p-3 rounded-xl bg-surface-container border border-tertiary/40 flex items-center justify-between" id="test-summary">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-tertiary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div>
+<div class="text-body-sm font-body-sm font-semibold text-on-surface">3/3 Test Cases Passed (0.04ms)</div>
+<div class="text-label-mono font-label-mono text-on-surface-variant">Exit code 0 • Python 3.11.4</div>
+</div>
+</div>
+</div>
+<!-- Pytest Output -->
+<div class="flex-1 overflow-y-auto px-3 pb-3 space-y-2">
+<div class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant font-code-sm text-code-sm space-y-1.5">
+<div class="text-on-surface-variant">$ pytest test_cases.py -v</div>
+<div class="text-on-surface">================ test session starts ================</div>
+<div class="text-tertiary">test_cases.py::test_target_found PASSED [ 33%]</div>
+<div class="text-tertiary">test_cases.py::test_target_missing PASSED [ 66%]</div>
+<div class="text-tertiary">test_cases.py::test_empty_array PASSED [100%]</div>
+<div class="pt-1 text-on-surface font-semibold">================= 3 passed in 0.04ms ================</div>
+</div>
+<!-- Individual Test Case Cards -->
+<div class="space-y-1.5 pt-1">
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container border border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check</span>
+<span class="font-code-sm text-code-sm text-on-surface">test_target_found</span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant">0.01ms</span>
+</div>
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container border border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check</span>
+<span class="font-code-sm text-code-sm text-on-surface">test_target_missing</span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant">0.02ms</span>
+</div>
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container border border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check</span>
+<span class="font-code-sm text-code-sm text-on-surface">test_empty_array</span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant">0.01ms</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Compact Bottom My Learning Strip -->
+<footer class="h-14 bg-surface-container-low border-t border-outline-variant px-6 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-6">
+<!-- 14-Day Streak -->
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="text-body-sm font-body-sm font-semibold text-on-surface">14-Day Streak</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<!-- 42 Concepts Mastered -->
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<span class="text-body-sm font-body-sm font-semibold text-on-surface">42 Concepts Mastered</span>
+</div>
+</div>
+<!-- 25/30m Daily Goal Progress Bar -->
+<div class="flex items-center gap-3 w-72">
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="material-symbols-outlined text-[16px] text-tertiary">schedule</span>
+<span class="text-label-md font-label-md text-on-surface-variant">Daily Goal</span>
+</div>
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 83.3%;"></div>
+</div>
+<span class="text-label-mono font-label-mono text-on-surface shrink-0">25/30m</span>
+</div>
+</footer>
+</main>
+</div>
+<script>
+    const files = {
+      binary: {
+        name: 'binary_search.py',
+        lines: 15,
+        code: `<span class="text-secondary">def</span> <span class="text-tertiary">binary_search</span>(nums: <span class="text-primary">list</span>[<span class="text-primary">int</span>], target: <span class="text-primary">int</span>) -&gt; <span class="text-primary">int</span>:
+    <span class="text-on-surface-variant">"""Find target index in sorted array using O(log n) time."""</span>
+    left, right = <span class="text-tertiary-fixed-dim">0</span>, <span class="text-primary">len</span>(nums) - <span class="text-tertiary-fixed-dim">1</span>
+
+    <span class="text-secondary">while</span> left &lt;= right:
+        mid = left + (right - left) // <span class="text-tertiary-fixed-dim">2</span>
+        <span class="text-secondary">if</span> nums[mid] == target:
+            <span class="text-secondary">return</span> mid
+        <span class="text-secondary">elif</span> nums[mid] &lt; target:
+            left = mid + <span class="text-tertiary-fixed-dim">1</span>
+        <span class="text-secondary">else</span>:
+            right = mid - <span class="text-tertiary-fixed-dim">1</span>
+
+    <span class="text-secondary">return</span> -<span class="text-tertiary-fixed-dim">1</span>`
+      },
+      test: {
+        name: 'test_cases.py',
+        lines: 12,
+        code: `<span class="text-secondary">from</span> binary_search <span class="text-secondary">import</span> binary_search
+
+<span class="text-secondary">def</span> <span class="text-tertiary">test_target_found</span>():
+    <span class="text-secondary">assert</span> binary_search([<span class="text-tertiary-fixed-dim">1</span>, <span class="text-tertiary-fixed-dim">3</span>, <span class="text-tertiary-fixed-dim">5</span>, <span class="text-tertiary-fixed-dim">7</span>, <span class="text-tertiary-fixed-dim">9</span>], <span class="text-tertiary-fixed-dim">5</span>) == <span class="text-tertiary-fixed-dim">2</span>
+
+<span class="text-secondary">def</span> <span class="text-tertiary">test_target_missing</span>():
+    <span class="text-secondary">assert</span> binary_search([<span class="text-tertiary-fixed-dim">1</span>, <span class="text-tertiary-fixed-dim">3</span>, <span class="text-tertiary-fixed-dim">5</span>, <span class="text-tertiary-fixed-dim">7</span>, <span class="text-tertiary-fixed-dim">9</span>], <span class="text-tertiary-fixed-dim">4</span>) == -<span class="text-tertiary-fixed-dim">1</span>
+
+<span class="text-secondary">def</span> <span class="text-tertiary">test_empty_array</span>():
+    <span class="text-secondary">assert</span> binary_search([], <span class="text-tertiary-fixed-dim">10</span>) == -<span class="text-tertiary-fixed-dim">1</span>`
+      }
+    };
+
+    function selectFile(key) {
+      const file = files[key];
+      document.getElementById('active-tab-name').textContent = file.name;
+      document.getElementById('code-content').innerHTML = `<code>${file.code}</code>`;
+      const nums = Array.from({ length: file.lines }, (_, i) => `<div>${i + 1}</div>`).join('');
+      document.getElementById('line-numbers').innerHTML = nums;
+
+      const btnBinary = document.getElementById('file-btn-binary');
+      const btnTest = document.getElementById('file-btn-test');
+      if (key === 'binary') {
+        btnBinary.className = 'w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-body-sm font-body-sm bg-surface-container-high text-primary font-medium border-l-2 border-primary transition-colors';
+        btnTest.className = 'w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors';
+      } else {
+        btnTest.className = 'w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-body-sm font-body-sm bg-surface-container-high text-primary font-medium border-l-2 border-primary transition-colors';
+        btnBinary.className = 'w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors';
+      }
+    }
+
+    function switchMode(mode) {
+      const codingBtn = document.getElementById('mode-coding');
+      const learningBtn = document.getElementById('mode-learning');
+      if (mode === 'coding') {
+        codingBtn.className = 'px-3.5 py-1 rounded text-label-md font-label-md bg-primary-container text-on-primary-container font-semibold transition-colors duration-150';
+        learningBtn.className = 'px-3.5 py-1 rounded text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150';
+      } else {
+        learningBtn.className = 'px-3.5 py-1 rounded text-label-md font-label-md bg-primary-container text-on-primary-container font-semibold transition-colors duration-150';
+        codingBtn.className = 'px-3.5 py-1 rounded text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150';
+      }
+    }
+
+    function runTests() {
+      const btn = document.getElementById('run-code-btn');
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75');
+      }, 300);
+    }
+  </script>
+</body></html>

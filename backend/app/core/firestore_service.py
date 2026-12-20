@@ -577,6 +577,18 @@ def admin_activity_snapshot(firebase_users: list[dict]) -> dict:
     }
 
 
+def get_lesson_corrections() -> list:
+    # A remote annotation must never prevent local reading.
+    try:
+        doc = get_db().collection("admin").document("content").get(
+            field_paths=["lesson_corrections"], timeout=1, retry=None,
+        )
+        entries = (doc.to_dict() or {}).get("lesson_corrections")
+        return entries if isinstance(entries, list) else []
+    except Exception:
+        return []
+
+
 def get_admin_content() -> dict:
     try:
         doc = get_db().collection("admin").document("content").get()

@@ -1,0 +1,154 @@
+{
+  "id": "computing",
+  "domain": "Computing Foundations",
+  "title": "From Bits to Running Programs",
+  "description": "Decode a file, trace its journey through a process and explain its output.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "computing:binary",
+          "title": "Binary and hexadecimal",
+          "description": "Translate byte patterns between binary, hexadecimal and unsigned decimal.",
+          "level": "Foundations",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [],
+          "outcomes": [
+            "Translate byte patterns between binary, hexadecimal and unsigned decimal."
+          ],
+          "practice": {
+            "task": "Write decimal 45 as a two-digit hex byte and eight bits.",
+            "hint": "Divide by sixteen and retain the remainder.",
+            "solution": "45 = 2 × 16 + 13. Write 2D, then expand the nibbles to 0010 1101."
+          },
+          "checkpoint": {
+            "question": "Which value fits in an unsigned byte?",
+            "choices": [
+              "255",
+              "256"
+            ],
+            "correct_index": 0,
+            "explanation": "Eight bits give 256 values starting at zero."
+          },
+          "references": [
+            {
+              "title": "Practice file navigation",
+              "url": "/learning/lessons/terminal-and-git/terminal-paths"
+            }
+          ]
+        },
+        {
+          "id": "computing:representation",
+          "title": "Signed numbers and text",
+          "description": "Interpret a byte sequence under complementary numeric and text conventions.",
+          "level": "Foundations",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "computing:binary"
+          ],
+          "outcomes": [
+            "Interpret a byte sequence under complementary numeric and text conventions."
+          ],
+          "practice": {
+            "task": "Decode 41 00 as unsigned 16-bit integers in both byte orders.",
+            "hint": "The high byte contributes 256 times its unsigned value.",
+            "solution": "Little-endian gives 65 + 0 × 256 = 65. Big-endian gives 65 × 256 + 0 = 16640."
+          },
+          "checkpoint": {
+            "question": "How many bytes does UTF-8 use for the single code point U+00E9?",
+            "choices": [
+              "One",
+              "Two"
+            ],
+            "correct_index": 1,
+            "explanation": "Its value exceeds the single-byte ASCII range and fits the two-byte form."
+          },
+          "references": [
+            {
+              "title": "Practice file navigation",
+              "url": "/learning/lessons/terminal-and-git/terminal-paths"
+            }
+          ]
+        },
+        {
+          "id": "computing:runtime",
+          "title": "Files, processes and execution",
+          "description": "Distinguish executable files, process state and open file offsets.",
+          "level": "Foundations",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "computing:representation"
+          ],
+          "outcomes": [
+            "Distinguish executable files, process state and open file offsets."
+          ],
+          "practice": {
+            "task": "Predict the next byte for the second reader after the first exits.",
+            "hint": "Trace only the second reader’s offset.",
+            "solution": "It reads B at offset 1. Closing the first reader leaves the independent second offset unchanged."
+          },
+          "checkpoint": {
+            "question": "Can two processes run the same executable concurrently?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 0,
+            "explanation": "Each can have its own execution state while sharing read-only code."
+          },
+          "references": [
+            {
+              "title": "Practice file navigation",
+              "url": "/learning/lessons/terminal-and-git/terminal-paths"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "computing:capstone",
+          "title": "Capstone · Diagnose a truncated record",
+          "description": "Trace a length-prefixed record, identify a broken boundary and specify a regression test.",
+          "level": "Foundations",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "computing:runtime"
+          ],
+          "outcomes": [
+            "Trace a length-prefixed record, identify a broken boundary and specify a regression test."
+          ],
+          "practice": {
+            "task": "Trace 01 42 02 C3 through a reader. Give the failing offset, a repair and a test for the repaired stream.",
+            "hint": "Count from offset zero. The second record begins after the first payload.",
+            "solution": "01 42 gives B. Prefix 02 at offset 2 requests two bytes, but only C3 remains. Append A9. Assert the original fails at record 2 and the repaired stream returns B and é with no extra record."
+          },
+          "checkpoint": {
+            "question": "Can a zero-length record precede another record?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 1,
+            "explanation": "Its prefix consumes one byte and the next byte starts another prefix."
+          },
+          "references": [
+            {
+              "title": "Practice file navigation",
+              "url": "/learning/lessons/terminal-and-git/terminal-paths"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

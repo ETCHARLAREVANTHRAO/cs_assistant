@@ -1,0 +1,292 @@
+{
+  "id": "research",
+  "domain": "Specializations and Research",
+  "title": "Computing Electives and Research Methods",
+  "description": "Explore specialized computing models and assess a research claim through a controlled replication.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "research:graphics",
+          "title": "Graphics and game simulation",
+          "description": "Interpolate a sprite between fixed simulation updates.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "algorithms:capstone"
+          ],
+          "outcomes": [
+            "Interpolate a sprite between fixed simulation updates."
+          ],
+          "practice": {
+            "task": "A character moves from 30 to 18 in a 16 ms step. Draw it with 12 ms remaining.",
+            "hint": "Use the signed displacement.",
+            "solution": "The weight is 12/16 = 0.75. The displayed position is 30 + 0.75 × (−12) = 21."
+          },
+          "checkpoint": {
+            "question": "What happens at zero remainder?",
+            "choices": [
+              "Draw the previous position.",
+              "Draw a predicted future position."
+            ],
+            "correct_index": 0,
+            "explanation": "The weight is zero so the entire contribution comes from the previous state."
+          },
+          "references": [
+            {
+              "title": "Explore related concepts and practice",
+              "url": "/learning"
+            }
+          ]
+        },
+        {
+          "id": "research:hci",
+          "title": "Human-computer interaction and task success",
+          "description": "Separate task completion from speed in a usability comparison.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "research:graphics"
+          ],
+          "outcomes": [
+            "Separate task completion from speed in a usability comparison."
+          ],
+          "practice": {
+            "task": "Three of four participants finish in 6, 11 and 17 seconds. Summarize the result and propose a keyboard check.",
+            "hint": "Keep the timeout in the denominator.",
+            "solution": "Completion is 3/4 or 75%. Median successful time is 11 seconds. Try reaching and activating the bookmark with Tab and Enter while observing focus."
+          },
+          "checkpoint": {
+            "question": "Should a timeout count as a success?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The criterion requires completion within the time limit."
+          },
+          "references": [
+            {
+              "title": "Explore related concepts and practice",
+              "url": "/learning"
+            }
+          ]
+        },
+        {
+          "id": "research:embedded",
+          "title": "Embedded devices and real-time scheduling",
+          "description": "Compute deadline slack and size a temporary IoT buffer.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "research:hci"
+          ],
+          "outcomes": [
+            "Compute deadline slack and size a temporary IoT buffer."
+          ],
+          "practice": {
+            "task": "A device samples every 25 ms. Size an empty buffer for exactly one second without uploads at 12 bytes per record. Explain recovery at 50 records per second.",
+            "hint": "Subtract new arrivals from the upload rate.",
+            "solution": "There are 40 arrivals, requiring 480 payload bytes. With continued arrivals of 40 per second, net drainage is 10 per second, taking about four seconds."
+          },
+          "checkpoint": {
+            "question": "Can a sustained upload rate equal to the arrival rate clear a backlog?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "New arrivals use all upload capacity."
+          },
+          "references": [
+            {
+              "title": "Explore related concepts and practice",
+              "url": "/learning"
+            }
+          ]
+        },
+        {
+          "id": "research:parallel",
+          "title": "Parallel scientific computing",
+          "description": "Estimate strong scaling and check numerical agreement.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "research:embedded"
+          ],
+          "outcomes": [
+            "Estimate strong scaling and check numerical agreement."
+          ],
+          "practice": {
+            "task": "Predict time on eight workers for the same simulation without overhead. Does a result of 0.00003 pass an absolute tolerance of 0.00001 around zero?",
+            "hint": "Only divide the independent work.",
+            "solution": "Time is 20 + 80/8 = 30 seconds. The deviation is three times the tolerance, so the result fails."
+          },
+          "checkpoint": {
+            "question": "Can unlimited workers remove the serial setup in this model?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The serial term stays at 20 seconds."
+          },
+          "references": [
+            {
+              "title": "Explore related concepts and practice",
+              "url": "/learning"
+            }
+          ]
+        },
+        {
+          "id": "research:formal",
+          "title": "Formal methods and state invariants",
+          "description": "Prove a queue bound and distinguish safety from liveness.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "research:parallel"
+          ],
+          "outcomes": [
+            "Prove a queue bound and distinguish safety from liveness."
+          ],
+          "practice": {
+            "task": "For a queue of capacity five, add a transition that inserts two items atomically. Find the weakest safe guard on an otherwise valid count.",
+            "hint": "Require the new count to be at most five.",
+            "solution": "Use n ≤ 3 because n + 2 ≤ 5. At n = 4, the transition would reach six."
+          },
+          "checkpoint": {
+            "question": "Does bounded occupancy guarantee eventual service?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "A system can remain idle forever with one item waiting."
+          },
+          "references": [
+            {
+              "title": "Explore related concepts and practice",
+              "url": "/learning"
+            }
+          ]
+        },
+        {
+          "id": "research:sequences",
+          "title": "Sequence algorithms across disciplines",
+          "description": "Compute a string distance using prefix subproblems.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "research:formal"
+          ],
+          "outcomes": [
+            "Compute a string distance using prefix subproblems."
+          ],
+          "practice": {
+            "task": "Find the distance from CART to CAT and prove optimality.",
+            "hint": "Use the difference in lengths as a lower bound.",
+            "solution": "Deleting R is sufficient. The lengths differ by one, so zero edits cannot work."
+          },
+          "checkpoint": {
+            "question": "Is exchanging two adjacent distinct letters a single permitted edit here?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The stated operations exclude transposition."
+          },
+          "references": [
+            {
+              "title": "Explore related concepts and practice",
+              "url": "/learning"
+            }
+          ]
+        },
+        {
+          "id": "research:quantum",
+          "title": "Quantum computing and interference",
+          "description": "Predict measurement probabilities after two ideal gates.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "research:sequences"
+          ],
+          "outcomes": [
+            "Predict measurement probabilities after two ideal gates."
+          ],
+          "practice": {
+            "task": "Apply one Hadamard to (1/√2,−1/√2). Which outcome is certain?",
+            "hint": "The two inputs cancel in the sum.",
+            "solution": "The first amplitude becomes zero. The difference divided by √2 is one, so measurement returns one."
+          },
+          "checkpoint": {
+            "question": "Can a negative real amplitude be valid?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 0,
+            "explanation": "Its square is nonnegative and normalization applies to the complete state."
+          },
+          "references": [
+            {
+              "title": "Explore related concepts and practice",
+              "url": "/learning"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "research:capstone",
+          "title": "Read a paper and design a replication",
+          "description": "Write a benchmark protocol, check correctness and bound a research claim.",
+          "level": "Advanced",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "research:quantum"
+          ],
+          "outcomes": [
+            "Write a benchmark protocol, check correctness and bound a research claim."
+          ],
+          "practice": {
+            "task": "Write a replication note for baseline times 80, 90, 85 ms and candidate times 38, 40, 42 ms. The candidate returns a wrong answer on an empty word. Include the claim, controls, timing decision and next experiment.",
+            "hint": "Require identical outputs before accepting speedup.",
+            "solution": "The target is at least twofold speedup on identical batches and hardware. Median times give 85/40 = 2.125, clearing the timing threshold. Reject the combined claim because the outputs disagree. Fix the empty-prefix boundary, add a regression case and repeat with fresh batches under the same protocol."
+          },
+          "checkpoint": {
+            "question": "Does a faster incorrect implementation establish the claimed improvement?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The benchmark requires the same computation and matching results."
+          },
+          "references": [
+            {
+              "title": "Explore related concepts and practice",
+              "url": "/learning"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

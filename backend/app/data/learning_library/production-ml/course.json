@@ -1,0 +1,190 @@
+{
+  "id": "production-ml",
+  "domain": "Production ML and Responsible AI",
+  "title": "Operate a Review Queue Responsibly",
+  "description": "Version an experiment, test deployment safety, monitor drift and document a human review process.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "production-ml:lineage",
+          "title": "Reproduce a training run",
+          "description": "Write a manifest tying predictions to a dataset, transform and model.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "classical-ml:capstone"
+          ],
+          "outcomes": [
+            "Write a manifest tying predictions to a dataset, transform and model."
+          ],
+          "practice": {
+            "task": "Training durations are 3, 5 and 7. A test duration is 17. Compare its centered value using only training rows with the value after including the test row.",
+            "hint": "Compute two different means.",
+            "solution": "The training mean is 5, giving 12. The combined mean is 8, giving 9. The latter leaks test information. Freeze the training transform."
+          },
+          "checkpoint": {
+            "question": "Which item verifies the exact bytes of an artifact?",
+            "choices": [
+              "A content digest",
+              "Its display name"
+            ],
+            "correct_index": 0,
+            "explanation": "Renaming an artifact does not change the contents, and a name can be reused."
+          },
+          "references": [
+            {
+              "title": "Deploy a status monitor",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        },
+        {
+          "id": "production-ml:deployment",
+          "title": "Stage a model deployment",
+          "description": "Compare shadow and canary traffic and apply a rollback rule.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "production-ml:lineage"
+          ],
+          "outcomes": [
+            "Compare shadow and canary traffic and apply a rollback rule."
+          ],
+          "practice": {
+            "task": "Apply the same rule to 6 errors in 200 canary requests and 8 in 800 baseline requests.",
+            "hint": "Pay attention to whether equality triggers the rule.",
+            "solution": "Rates are 3% and 1%. The gap is exactly two points, so the strict rule does not fire. Keep monitoring before increasing exposure."
+          },
+          "checkpoint": {
+            "question": "What must accompany a previous model during rollback?",
+            "choices": [
+              "Only the newest feature definitions",
+              "Its compatible preprocessing state"
+            ],
+            "correct_index": 1,
+            "explanation": "An old model can produce invalid results with a changed feature contract."
+          },
+          "references": [
+            {
+              "title": "Deploy a status monitor",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        },
+        {
+          "id": "production-ml:drift",
+          "title": "Diagnose drift with delayed labels",
+          "description": "Separate changes in input mix from changes in conditional outcomes.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "production-ml:deployment"
+          ],
+          "outcomes": [
+            "Separate changes in input mix from changes in conditional outcomes."
+          ],
+          "practice": {
+            "task": "With equal shares of short and long requests, compute expected error under the historical rates. Mature labels show 18% overall. What should you check?",
+            "hint": "Average the rates, then investigate the residual gap.",
+            "solution": "Expected error is 12.5%. The extra 5.5 points warrant checking within-group rates, missing labels, pipeline changes and sample size before attributing the change to concept drift."
+          },
+          "checkpoint": {
+            "question": "Can input drift increase aggregate error while group error rates stay fixed?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 0,
+            "explanation": "The weighted average changes as group shares change."
+          },
+          "references": [
+            {
+              "title": "Deploy a status monitor",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        },
+        {
+          "id": "production-ml:fairness",
+          "title": "Audit missed urgent requests",
+          "description": "Calculate group false-negative rates and explain a decision without claiming causality.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "production-ml:drift"
+          ],
+          "outcomes": [
+            "Calculate group false-negative rates and explain a decision without claiming causality."
+          ],
+          "practice": {
+            "task": "In A, 18 of 20 urgent cases are flagged. In B, 21 of 30 are flagged. Compute both miss rates and propose one audit.",
+            "hint": "Subtract flagged urgent cases from urgent totals.",
+            "solution": "A misses 2/20 = 10%. B misses 9/30 = 30%. The gap is 20 points. Inspect a sample of misses from both channels for missing input fields or inconsistent labels."
+          },
+          "checkpoint": {
+            "question": "Does equal overall accuracy guarantee equal miss rates?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "Accuracy also counts nonurgent cases and can hide uneven errors."
+          },
+          "references": [
+            {
+              "title": "Deploy a status monitor",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "production-ml:capstone",
+          "title": "Write a release and review decision",
+          "description": "Document a release decision, privacy controls, escalation owner and recovery test.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "production-ml:fairness"
+          ],
+          "outcomes": [
+            "Document a release decision, privacy controls, escalation owner and recovery test."
+          ],
+          "practice": {
+            "task": "Prepare a release note for Q4. A misses 2 of 25, B misses 1 of 10, rollback is untested and logs contain full messages. Apply the trial rule. Specify a safer log, an escalation route and a recovery test.",
+            "hint": "Separate the numerical gate from the remaining operational checks.",
+            "solution": "Rates are 8% and 10%, both within the trial limit. Hold Q4 until rollback is verified. Replace full messages with restricted case IDs, version, time and review decisions under a deletion schedule. Route appeals to the shift lead. Restore the prior bundle in staging and replay known cases before reconsidering release."
+          },
+          "checkpoint": {
+            "question": "If both groups meet the rate limit, can an untested rollback pass the stated gate?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "The gate requires both the performance limit and a tested recovery path."
+          },
+          "references": [
+            {
+              "title": "Deploy a status monitor",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

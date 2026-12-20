@@ -1,0 +1,198 @@
+{
+  "id": "distributed",
+  "domain": "Distributed systems, cloud, and reliability",
+  "title": "Operate a Reliable Job Service",
+  "description": "Design a replicated service and recover a queue after a failed release.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "distributed:replicas",
+          "title": "Reason about replicas and consensus",
+          "description": "Explain which side of a partition can commit a job.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "problem-solving-debugging:capstone"
+          ],
+          "outcomes": [
+            "Explain which side of a partition can commit a job."
+          ],
+          "practice": {
+            "task": "Seven replicas split into groups of 3, 2 and 2. Can a group commit alone? How many failures can a connected majority tolerate?",
+            "hint": "Find the smallest integer above half.",
+            "solution": "Four votes are required. No isolated group has four. Up to three failed replicas leave four connected survivors."
+          },
+          "checkpoint": {
+            "question": "Can two nodes form a majority of four?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Two disjoint pairs could decide conflicting values."
+          },
+          "references": [
+            {
+              "title": "Build a job queue",
+              "url": "/projects/job-queue"
+            }
+          ]
+        },
+        {
+          "id": "distributed:delivery",
+          "title": "Make retries safe",
+          "description": "Handle repeated queue delivery without duplicating a result.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "distributed:replicas"
+          ],
+          "outcomes": [
+            "Handle repeated queue delivery without duplicating a result."
+          ],
+          "practice": {
+            "task": "Two workers both see J missing. Show how one result survives if both compute it.",
+            "hint": "Separate duplicate work from duplicate effects.",
+            "solution": "Both compute, but an atomic unique insert permits only one committed result. The losing worker reads the committed result and verifies request identity before acknowledging."
+          },
+          "checkpoint": {
+            "question": "Does a timeout prove the transaction failed?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The reply may have been lost after commit."
+          },
+          "references": [
+            {
+              "title": "Build a job queue",
+              "url": "/projects/job-queue"
+            }
+          ]
+        },
+        {
+          "id": "distributed:capacity",
+          "title": "Plan cache and worker capacity",
+          "description": "Estimate queue growth during a cold-cache burst.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "distributed:delivery"
+          ],
+          "outcomes": [
+            "Estimate queue growth during a cold-cache burst."
+          ],
+          "practice": {
+            "task": "Six workers handle 15 jobs per second each. A burst brings 110 per second for 30 seconds, then 60 per second. Estimate recovery time.",
+            "hint": "Find accumulated work before dividing by spare capacity.",
+            "solution": "Capacity is 90 per second. Excess is 20 per second for 30 seconds, or 600 jobs. Spare capacity is 30 per second afterward, so recovery takes 20 seconds."
+          },
+          "checkpoint": {
+            "question": "With backlog and arrivals equal to capacity, what happens in the constant-rate model?",
+            "choices": [
+              "Backlog stays level",
+              "Backlog drains"
+            ],
+            "correct_index": 0,
+            "explanation": "All service capacity goes to offsetting incoming work."
+          },
+          "references": [
+            {
+              "title": "Build a job queue",
+              "url": "/projects/job-queue"
+            }
+          ]
+        },
+        {
+          "id": "distributed:release",
+          "title": "Roll out a container release",
+          "description": "Choose observable promotion and rollback criteria.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "distributed:capacity"
+          ],
+          "outcomes": [
+            "Choose observable promotion and rollback criteria."
+          ],
+          "practice": {
+            "task": "Baseline fails 6 of 2,000 jobs. Candidate fails 15 of 1,000. Apply the same gap threshold using rates.",
+            "hint": "Normalize the two group sizes.",
+            "solution": "Rates are 0.3% and 1.5%. The difference is 1.2 percentage points, above the stop threshold. Pause and inspect failed traces."
+          },
+          "checkpoint": {
+            "question": "What should travel from tests to production?",
+            "choices": [
+              "A fresh untested rebuild",
+              "The tested immutable image"
+            ],
+            "correct_index": 1,
+            "explanation": "A rebuild can include changed dependencies."
+          },
+          "references": [
+            {
+              "title": "Build a job queue",
+              "url": "/projects/job-queue"
+            },
+            {
+              "title": "Simulate a failed rollout",
+              "url": "/technology-workbench?tool=deploy"
+            }
+          ],
+          "aliases": [
+            "CI/CD",
+            "continuous integration"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "distributed:capstone",
+          "title": "Run a queue incident drill",
+          "description": "Quantify impact, mitigate duplicate work and verify recovery.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "distributed:release"
+          ],
+          "outcomes": [
+            "Quantify impact, mitigate duplicate work and verify recovery."
+          ],
+          "practice": {
+            "task": "Simulate 40 submissions per second and 25 completions per second for two minutes. Restore capacity to 70. A completed job is redelivered. Write a recovery timeline and two checks.",
+            "hint": "Assume an empty initial queue and count unique completions.",
+            "solution": "Accumulate 15 × 120 = 1,800 jobs. Restore service at minute two. Drain at 30 per second for 60 seconds. At minute three check oldest age and reconcile unique result IDs. Reuse the committed result for the retried job."
+          },
+          "checkpoint": {
+            "question": "Does restoring capacity alone prove recovery?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Outstanding work and duplicates still need verification."
+          },
+          "references": [
+            {
+              "title": "Build a job queue",
+              "url": "/projects/job-queue"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

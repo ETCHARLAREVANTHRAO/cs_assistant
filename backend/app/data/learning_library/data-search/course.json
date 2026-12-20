@@ -1,0 +1,191 @@
+{
+  "id": "data-search",
+  "domain": "Data engineering, analytics, and search",
+  "title": "Build and Evaluate a Search Pipeline",
+  "description": "Validate events, build a searchable collection and measure ranking quality.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "data-search:contracts",
+          "title": "Define an event contract",
+          "description": "Validate facts before loading a warehouse.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "python-foundations:capstone",
+            "databases:capstone"
+          ],
+          "outcomes": [
+            "Validate facts before loading a warehouse."
+          ],
+          "practice": {
+            "task": "Events x=30, x=30, y=90 and z=null arrive. Compute the valid mean and report duplicate and invalid counts.",
+            "hint": "Validate before dividing.",
+            "solution": "Accept x and y once each. Their mean is 60 ms. There is one duplicate and one invalid event."
+          },
+          "checkpoint": {
+            "question": "Which belongs in a fact table at search-event grain?",
+            "choices": [
+              "Elapsed milliseconds for that event",
+              "A user's lifetime search total"
+            ],
+            "correct_index": 0,
+            "explanation": "The lifetime measure spans many events."
+          },
+          "references": [
+            {
+              "title": "Build a personal search engine",
+              "url": "/projects/personal-search"
+            }
+          ]
+        },
+        {
+          "id": "data-search:windows",
+          "title": "Orchestrate a replayable stream",
+          "description": "Handle late arrivals and rerun a failed aggregation safely.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "data-search:contracts"
+          ],
+          "outcomes": [
+            "Handle late arrivals and rerun a failed aggregation safely."
+          ],
+          "practice": {
+            "task": "A crash occurs after writing count 3 but before acknowledging the task. What should a rerun write?",
+            "hint": "Use a deterministic window key.",
+            "solution": "Recompute 3 from the same raw input and replace the same keyed result. A second row with 3 would sum to 6."
+          },
+          "checkpoint": {
+            "question": "Which timestamp assigns a delayed event to its original window?",
+            "choices": [
+              "Processing time",
+              "Event time"
+            ],
+            "correct_index": 1,
+            "explanation": "Arrival can happen long after the event."
+          },
+          "references": [
+            {
+              "title": "Build a personal search engine",
+              "url": "/projects/personal-search"
+            }
+          ]
+        },
+        {
+          "id": "data-search:index",
+          "title": "Build an inverted index",
+          "description": "Construct postings and rank documents by matched terms.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "data-search:windows"
+          ],
+          "outcomes": [
+            "Construct postings and rank documents by matched terms."
+          ],
+          "practice": {
+            "task": "Add D containing 'map river blue'. Return the ranked OR result for 'river map'.",
+            "hint": "Build the map posting first.",
+            "solution": "Map occurs in C,D and river in A,C,D. Both C and D score 2, followed by A with 1. B is excluded."
+          },
+          "checkpoint": {
+            "question": "Which operation requires every query term?",
+            "choices": [
+              "Intersection",
+              "Union"
+            ],
+            "correct_index": 0,
+            "explanation": "Each retained ID must occur in every list."
+          },
+          "references": [
+            {
+              "title": "Build a personal search engine",
+              "url": "/projects/personal-search"
+            }
+          ]
+        },
+        {
+          "id": "data-search:vectors",
+          "title": "Retrieve by vector similarity",
+          "description": "Rank recommendations and recognize a cold start.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "data-search:index"
+          ],
+          "outcomes": [
+            "Rank recommendations and recognize a cold start."
+          ],
+          "practice": {
+            "task": "Rank U=(3,4) and V=(1,0) against (1,0) by cosine.",
+            "hint": "Divide each dot product by its vector length.",
+            "solution": "U scores 3/5 and V scores 1. V wins despite its smaller raw dot product."
+          },
+          "checkpoint": {
+            "question": "Can cosine be computed for the zero vector?",
+            "choices": [
+              "Yes, it always equals zero",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The denominator is zero."
+          },
+          "references": [
+            {
+              "title": "Build a personal search engine",
+              "url": "/projects/personal-search"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "data-search:capstone",
+          "title": "Audit a search release",
+          "description": "Compare two ranked lists on held-out judgments and explain one missed result.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "data-search:vectors"
+          ],
+          "outcomes": [
+            "Compare two ranked lists on held-out judgments and explain one missed result."
+          ],
+          "practice": {
+            "task": "Index A='red map', B='red hill', C='map guide' and D='red map guide'. Rank 'red map' by matched terms with alphabetical ties. Compare top two against D,C if relevant IDs are C,D.",
+            "hint": "List both postings and apply the tie rule.",
+            "solution": "Red maps to A,B,D and map to A,C,D. Rank A,D,B,C. A,D gives precision and recall 1/2. D,C gives both 1. C lost the tie because it lacked red."
+          },
+          "checkpoint": {
+            "question": "Which set should guide tuning?",
+            "choices": [
+              "Development queries",
+              "Final held-out queries"
+            ],
+            "correct_index": 0,
+            "explanation": "Using a separate development set leaves final queries independent of tuning."
+          },
+          "references": [
+            {
+              "title": "Build a personal search engine",
+              "url": "/projects/personal-search"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

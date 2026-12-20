@@ -1,0 +1,195 @@
+{
+  "id": "operating-systems",
+  "domain": "Operating Systems and Low-Level Programming",
+  "title": "Operating Systems in Action",
+  "description": "Follow a job from the ready queue through shared memory, storage and a virtual machine.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "operating-systems:processes-threads-and-system-calls",
+          "title": "Processes, threads and system calls",
+          "description": "Trace a blocking read across a process boundary and a scheduler decision.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "architecture:capstone"
+          ],
+          "outcomes": [
+            "Trace a blocking read across a process boundary and a scheduler decision."
+          ],
+          "practice": {
+            "task": "Describe the state of A while B runs before and after the write, assuming no other reader.",
+            "hint": "Identify the missing event.",
+            "solution": "A is blocked before data arrives and ready after wakeup. It still needs CPU time to finish the read."
+          },
+          "checkpoint": {
+            "question": "Does every system call require changing threads?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "A service may complete immediately in the calling thread."
+          },
+          "references": [
+            {
+              "title": "Apply scheduling in the job queue project",
+              "url": "/projects/job-queue"
+            }
+          ]
+        },
+        {
+          "id": "operating-systems:cpu-scheduling",
+          "title": "Compare scheduling policies",
+          "description": "Compute waiting, turnaround and response under round robin.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "operating-systems:processes-threads-and-system-calls"
+          ],
+          "outcomes": [
+            "Compute waiting, turnaround and response under round robin."
+          ],
+          "practice": {
+            "task": "Repeat for A needing 3 and B needing 1 with quantum 1.",
+            "hint": "Requeue A behind B at time 1.",
+            "solution": "A runs 0–1, B 1–2, A 2–4. Waiting times are 4 − 3 and 2 − 1, both 1. A responds immediately."
+          },
+          "checkpoint": {
+            "question": "Can a job with zero initial response time later wait?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 1,
+            "explanation": "A can be preempted and wait behind B."
+          },
+          "references": [
+            {
+              "title": "Apply scheduling in the job queue project",
+              "url": "/projects/job-queue"
+            }
+          ]
+        },
+        {
+          "id": "operating-systems:process-synchronization",
+          "title": "Prevent lost updates and deadlocks",
+          "description": "Choose a critical section and order locks consistently.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "operating-systems:cpu-scheduling"
+          ],
+          "outcomes": [
+            "Choose a critical section and order locks consistently."
+          ],
+          "practice": {
+            "task": "Transfers from 7 to 2 and from 2 to 7 both lock the source first. Show a failure and repair it.",
+            "hint": "Draw the two held locks before the next acquisition.",
+            "solution": "One thread holds 7 and waits for 2 while the other holds 2 and waits for 7. Both should lock 2 then 7, irrespective of transfer direction."
+          },
+          "checkpoint": {
+            "question": "Does lock ordering guarantee fairness?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Acyclic waits do not ensure each contender eventually acquires a lock."
+          },
+          "references": [
+            {
+              "title": "Apply scheduling in the job queue project",
+              "url": "/projects/job-queue"
+            }
+          ]
+        },
+        {
+          "id": "operating-systems:virtual-memory-and-page-replacement",
+          "title": "Translate addresses and evict pages",
+          "description": "Compute a physical address and trace least recently used replacement.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "operating-systems:process-synchronization"
+          ],
+          "outcomes": [
+            "Compute a physical address and trace least recently used replacement."
+          ],
+          "practice": {
+            "task": "Translate 3071 with the same mapping. Which page is next at 3072?",
+            "hint": "Find the quotient and remainder on division by 1024.",
+            "solution": "3071 is page 2 offset 1023, physical byte 8191. Address 3072 begins page 3, whose frame is unknown."
+          },
+          "checkpoint": {
+            "question": "Must consecutive virtual pages have consecutive physical frames?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The page table can map pages independently."
+          },
+          "references": [
+            {
+              "title": "Apply scheduling in the job queue project",
+              "url": "/projects/job-queue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "operating-systems:capstone",
+          "title": "Trace a file write inside a virtual machine",
+          "description": "Separate permission, buffering, scheduling and persistence in a write trace.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "operating-systems:virtual-memory-and-page-replacement"
+          ],
+          "outcomes": [
+            "Separate permission, buffering, scheduling and persistence in a write trace."
+          ],
+          "practice": {
+            "task": "Trace an owner opening an existing mode 400 file for writing, then repeating after mode 600 is granted. Identify a possible wait and a durability check.",
+            "hint": "Separate the open from the write and flush.",
+            "solution": "Mode 400 grants the owner read only, so opening for write fails. Mode 600 permits it. Check the full write count and handle partial writes, then check file synchronization for success. The caller may block while storage completes."
+          },
+          "checkpoint": {
+            "question": "Can a guest buffered write finish before physical disk I/O?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 0,
+            "explanation": "A guest cache can hold dirty data until writeback."
+          },
+          "references": [
+            {
+              "title": "Apply scheduling in the job queue project",
+              "url": "/projects/job-queue"
+            }
+          ],
+          "aliases": [
+            "virtualization",
+            "VM",
+            "filesystem"
+          ]
+        }
+      ]
+    }
+  ]
+}

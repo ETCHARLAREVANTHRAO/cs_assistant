@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import KnowledgeHub from '../knowledgeHub/KnowledgeHub';
 import Layout from '../components/Layout';
+import LearningLibrary from '../components/LearningLibrary';
+import { lessonUrl } from '../services/learningLibrary';
 import {
   executeCodeSnippet,
   learningDownloadSubjectPdf,
@@ -24,11 +27,16 @@ const topicTabs = ['Overview', 'Learn', 'Practice', 'Revise', 'Videos', 'AI Tuto
 type TopicTab = (typeof topicTabs)[number];
 
 export default function Learning() {
+  const [params] = useSearchParams();
+  return params.get('view') === 'syllabus' ? <Syllabus initialSearch={params.get('q') ?? ''} /> : <KnowledgeHub />;
+}
+
+function Syllabus({ initialSearch }: { initialSearch: string }) {
   const navigate = useNavigate();
   const [subjects, setSubjects] = useState<LearningSubjectDetail[]>([]);
   const [activeSubjectSlug, setActiveSubjectSlug] = useState('');
   const [activeTopicSlug, setActiveTopicSlug] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
   const [progress, setProgress] = useState<Record<string, TopicProgress>>({});
@@ -113,8 +121,9 @@ export default function Learning() {
 
   const totalTopics = subjects.reduce((sum, subject) => sum + subject.topics.length, 0);
   const savedCount = Object.values(bookmarks).filter(Boolean).length;
-  const masteredCount = Object.values(progress).filter((value) => value === 'mastered').length;
-  const revisedCount = Object.values(progress).filter((value) => value === 'revised' || value === 'mastered').length;
+  const reading = Object.entries(progress).filter(([key]) => !/^(checkpoint|lab):/.test(key));
+  const masteredCount = reading.filter(([, value]) => value === 'mastered').length;
+  const revisedCount = reading.filter(([, value]) => value === 'revised' || value === 'mastered').length;
   const flattenedTopics = subjects.flatMap((subject) =>
     subject.topics.map((topic) => ({
       subject,
@@ -242,15 +251,18 @@ export default function Learning() {
   }
 
   return (
-    <Layout activePage="learning" title="Learning" searchPlaceholder="Search subjects...">
+    <Layout activePage="learning" title="Learning">
+      <Link to="/learning" className="inline-flex items-center gap-2 p-4 text-sm font-semibold text-indigo-600 dark:text-indigo-300">
+        <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span> Knowledge Hub
+      </Link>
       <div className="max-w-container-max mx-auto px-4 md:px-gutter pb-margin-desktop flex flex-col gap-stack-lg">
         <div className="relative rounded-3xl p-6 sm:p-8 resq-hero-dark text-white border border-indigo-500/20 overflow-hidden shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 mb-4">
           <div className="resq-beam" />
           <div className="resq-beam-right" />
           <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold gradient-text tracking-tight">GATE CS Learning &amp; Mastery Hub</h2>
+            <h1 className="text-2xl sm:text-3xl font-extrabold gradient-text tracking-tight">Computer Science &amp; AI Learning Hub</h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-2 max-w-2xl font-normal leading-relaxed">
-              Complete subject-wise syllabus map for Computer Science and Information Technology.
+              Study a lesson from the course library or explore the subject syllabus and GATE practice.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center">
@@ -265,9 +277,10 @@ export default function Learning() {
         <div className="relative">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-lg">search</span>
           <input
+            aria-label="Search courses, lessons, subjects, or PYQ patterns"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search subjects, topics, concepts, or PYQ patterns"
+            placeholder="Search courses, lessons, subjects, or PYQ patterns"
             className="w-full rounded-lg border border-border bg-surface px-10 py-3 font-body-md text-body-md text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-primary"
           />
           {searchTerm && (
@@ -292,6 +305,7 @@ export default function Learning() {
           <span className="material-symbols-outlined text-sm">bookmark</span>
           Saved only
         </button>
+        <LearningLibrary query={searchTerm} savedOnly={showSavedOnly} progress={progress} bookmarks={bookmarks} />
 
         <div className="self-start inline-flex overflow-hidden rounded-lg border border-border bg-surface">
           <button
@@ -648,6 +662,9 @@ function TopicPanel({
           <div>
             <p className="font-label-sm text-label-sm text-text-muted uppercase">Topic {topic.priority}</p>
             <h3 className="font-headline-md text-headline-md text-text-primary mt-1">{topic.title}</h3>
+            {topic.published_lesson_id && (
+              <Link to={lessonUrl(topic.published_lesson_id)} className="mt-2 inline-flex text-sm font-semibold text-primary hover:underline">Open full lesson</Link>
+            )}
             <div className="mt-2 flex flex-wrap gap-2">
               <span className="rounded-full border border-border bg-surface-container-low px-3 py-1 font-label-sm text-label-sm text-text-muted">
                 {topic.difficulty}

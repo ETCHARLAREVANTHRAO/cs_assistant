@@ -1,0 +1,195 @@
+{
+  "id": "theory",
+  "domain": "Theory of Computation and Languages",
+  "title": "Machines, Languages and Translation",
+  "description": "Recognize patterns, reason about computability and compile a tiny expression language.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "theory:automata",
+          "title": "Finite automata and regular languages",
+          "description": "Construct a deterministic machine from a prefix invariant.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "discrete-mathematics:capstone"
+          ],
+          "outcomes": [
+            "Construct a deterministic machine from a prefix invariant."
+          ],
+          "practice": {
+            "task": "Design a machine for a multiple of three ones. Trace 1110.",
+            "hint": "Track a remainder.",
+            "solution": "Start at remainder 0 and accept only there. On 1 add one modulo three. On 0 stay put. The states after each symbol are 1, 2, 0, 0, so accept."
+          },
+          "checkpoint": {
+            "question": "Does an empty input trigger a DFA transition?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Acceptance depends solely on the start state for empty input."
+          },
+          "references": [
+            {
+              "title": "Simulate a finite automaton",
+              "url": "/automata"
+            }
+          ]
+        },
+        {
+          "id": "theory:grammar",
+          "title": "Grammars and nested parsing",
+          "description": "Derive nested strings and explain why a parser needs unbounded depth for unrestricted nesting.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "theory:automata"
+          ],
+          "outcomes": [
+            "Derive nested strings and explain why a parser needs unbounded depth for unrestricted nesting."
+          ],
+          "practice": {
+            "task": "Trace (()()) and identify the first failure after appending another close.",
+            "hint": "Record each prefix depth.",
+            "solution": "Depths are 1, 2, 1, 2, 1, 0. The seventh symbol drops below zero, so the extended input fails."
+          },
+          "checkpoint": {
+            "question": "Which structure preserves the most recent unmatched opening type?",
+            "choices": [
+              "FIFO queue",
+              "Stack"
+            ],
+            "correct_index": 1,
+            "explanation": "The innermost opener closes first."
+          },
+          "references": [
+            {
+              "title": "Simulate a finite automaton",
+              "url": "/automata"
+            }
+          ]
+        },
+        {
+          "id": "theory:decidability",
+          "title": "Computability and reductions",
+          "description": "Distinguish recognition from decision and justify the direction of a reduction.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "theory:grammar"
+          ],
+          "outcomes": [
+            "Distinguish recognition from decision and justify the direction of a reduction."
+          ],
+          "practice": {
+            "task": "Reduce halting to deciding whether a program eventually returns 42.",
+            "hint": "Use the simulation as a gate and ignore its ordinary result.",
+            "solution": "Build a wrapper that simulates P(x) and returns 42 exactly when the simulation halts. A return-42 decider would settle every halting instance."
+          },
+          "checkpoint": {
+            "question": "Can a recognizer loop on a negative instance?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 0,
+            "explanation": "Only a decider must always halt with a verdict."
+          },
+          "references": [
+            {
+              "title": "Simulate a finite automaton",
+              "url": "/automata"
+            }
+          ]
+        },
+        {
+          "id": "theory:complexity",
+          "title": "Verification and complexity classes",
+          "description": "Check a certificate and separate verification cost from search cost.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "theory:decidability"
+          ],
+          "outcomes": [
+            "Check a certificate and separate verification cost from search cost."
+          ],
+          "practice": {
+            "task": "Count pair checks for a six-vertex certificate and explain how to reject duplicates.",
+            "hint": "Each vertex has five partners, and each pair is counted twice.",
+            "solution": "Six times five divided by two gives fifteen. Track distinct vertex IDs in a set and reject any repetition before testing edges."
+          },
+          "checkpoint": {
+            "question": "Does efficient verification by itself prove NP-hardness?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "Hardness requires an argument about reductions."
+          },
+          "references": [
+            {
+              "title": "Simulate a finite automaton",
+              "url": "/automata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "theory:capstone",
+          "title": "Capstone · Compile a tiny expression language",
+          "description": "Produce a syntax tree, reject a type error and compare interpreter and stack-machine results.",
+          "level": "Advanced",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "theory:complexity"
+          ],
+          "outcomes": [
+            "Produce a syntax tree, reject a type error and compare interpreter and stack-machine results."
+          ],
+          "practice": {
+            "task": "Compile ((1 + 2) + 6), compare with interpretation and classify (1 + false) and (1 + 2) 6.",
+            "hint": "Traverse left, then right, then the operator. Check token exhaustion.",
+            "solution": "Add(Add(1,2),6) yields 3 then 9. PUSH 1, PUSH 2, ADD, PUSH 6, ADD leaves [9]. The Boolean breaks the typing rule. The trailing 6 is a syntax error because a complete expression already ended."
+          },
+          "checkpoint": {
+            "question": "Which stage rejects syntactically valid Boolean addition?",
+            "choices": [
+              "Type checker",
+              "Tokenizer"
+            ],
+            "correct_index": 0,
+            "explanation": "Both literals form valid tokens and the grammar permits them. The addition rule requires integers."
+          },
+          "references": [
+            {
+              "title": "Simulate a finite automaton",
+              "url": "/automata"
+            }
+          ],
+          "aliases": [
+            "compilers",
+            "interpreters",
+            "AST"
+          ]
+        }
+      ]
+    }
+  ]
+}

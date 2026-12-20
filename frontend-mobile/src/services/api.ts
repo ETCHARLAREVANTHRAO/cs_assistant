@@ -476,7 +476,30 @@ export interface LearningProgressItem {
   updated_at: string | null;
 }
 
+export type LessonLink = { id: string; title: string };
+export interface LibraryCourse extends LessonLink {
+  description: string;
+  modules: (LessonLink & { lessons: (LessonLink & { minutes: number })[] })[];
+}
+export interface LibraryLesson extends LessonLink {
+  course_title: string;
+  minutes: number;
+  markdown: string;
+  outcomes: string[];
+  prerequisite_lessons: LessonLink[];
+  previous_lesson: LessonLink | null;
+  next_lesson: LessonLink | null;
+  practice: { task: string; hint: string | null; solution: string };
+  checkpoint: { question: string; choices: string[]; correct_index: number; explanation: string };
+  references: { title: string; url: string }[];
+}
+
 export const learningApi = {
+  courses: async () => (await api.get<LibraryCourse[]>('/learning/library')).data,
+  lesson: async (id: string, signal: AbortSignal) => {
+    const path = id.split(':').map(encodeURIComponent).join('/');
+    return (await api.get<LibraryLesson>(`/learning/library/${path}`, { signal })).data;
+  },
   syllabus: async (): Promise<LearningSubjectDetail[]> => {
     const { data } = await api.get<LearningSubjectDetail[]>('/learning/syllabus');
     return data;

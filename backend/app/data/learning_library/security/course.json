@@ -1,0 +1,160 @@
+{
+  "id": "security",
+  "domain": "Security, Privacy, and Cryptography",
+  "title": "Protect a Private Study Journal",
+  "description": "Model trust, enforce permissions, protect stored notes and test a privacy-preserving design.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "security:boundaries",
+          "title": "Map assets and trust boundaries",
+          "description": "Draw a data flow and pair a privacy risk with a verifiable control.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "python-foundations:capstone"
+          ],
+          "outcomes": [
+            "Draw a data flow and pair a privacy risk with a verifiable control."
+          ],
+          "practice": {
+            "task": "Add an email reminder to the diagram. Identify one exposure and one check.",
+            "hint": "Consider what appears in a notification preview.",
+            "solution": "The mail provider and preview may receive a sensitive title. Use a generic reminder and verify that the generated message contains neither title nor journal body."
+          },
+          "checkpoint": {
+            "question": "Which item deserves a separate data flow?",
+            "choices": [
+              "A weekly export to a support system",
+              "A color change on an existing button"
+            ],
+            "correct_index": 0,
+            "explanation": "The export moves data to a different audience and storage location."
+          },
+          "references": [
+            {
+              "title": "Review access rules for a campus app",
+              "url": "/projects/lost-and-found"
+            }
+          ]
+        },
+        {
+          "id": "security:permissions",
+          "title": "Check access and validate inputs",
+          "description": "Build a small authorization matrix and distinguish it from input validation.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "security:boundaries"
+          ],
+          "outcomes": [
+            "Build a small authorization matrix and distinguish it from input validation."
+          ],
+          "practice": {
+            "task": "Add export rights for owners only. Write expected outcomes for owner, reviewer and guest using the same valid export format.",
+            "hint": "Each action requires its own grant.",
+            "solution": "Allow the owner. Deny both reviewer and guest because neither has an explicit export grant. A reviewer can read within the app without receiving its bulk export feature."
+          },
+          "checkpoint": {
+            "question": "Should a new archive action be allowed before its permissions are defined?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "An unspecified action has no grant and must remain denied."
+          },
+          "references": [
+            {
+              "title": "Review access rules for a campus app",
+              "url": "/projects/lost-and-found"
+            }
+          ]
+        },
+        {
+          "id": "security:keys",
+          "title": "Select primitives and manage keys",
+          "description": "Match a protection goal to a cryptographic primitive and plan a key transition.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "security:permissions"
+          ],
+          "outcomes": [
+            "Match a protection goal to a cryptographic primitive and plan a key transition."
+          ],
+          "practice": {
+            "task": "A retained archive needs key A for another month. New backups use B. Specify two checks before retiring A.",
+            "hint": "Consider recovery as well as the active writer.",
+            "solution": "Confirm that no required retained archive still depends on A, then restore a migrated sample using B and verify its contents. If A is still needed, retain it under restricted recovery access."
+          },
+          "checkpoint": {
+            "question": "Can a plain hash hide a journal entry stored alongside it?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "A digest does not encrypt the original record."
+          },
+          "references": [
+            {
+              "title": "Review access rules for a campus app",
+              "url": "/projects/lost-and-found"
+            }
+          ],
+          "aliases": [
+            "key management",
+            "cryptography"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "security:capstone",
+          "title": "Audit a privacy-preserving activity log",
+          "description": "Build a defensive test table with expected decisions, state changes and minimized logs.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "security:keys"
+          ],
+          "outcomes": [
+            "Build a defensive test table with expected decisions, state changes and minimized logs."
+          ],
+          "practice": {
+            "task": "For a fictional entry run a tabletop test with a valid owner edit, an owner edit with a blank title and a reviewer edit. Report the resulting changes, counts, forbidden fields and expiry check.",
+            "hint": "Use distinct outcomes for validation failure and denied permission.",
+            "solution": "Only the first edit changes the entry. Expect one accepted, one invalid and one denied edit. Check that no titles, bodies, names or tokens enter the counts. Advance a test clock past seven days and confirm the old bucket is gone. These checks cover integrity, privacy and retention."
+          },
+          "checkpoint": {
+            "question": "Can these counts identify which owner edited an entry?",
+            "choices": [
+              "Yes, the outcome supplies the owner",
+              "No, they lack an account field"
+            ],
+            "correct_index": 1,
+            "explanation": "The report intentionally supports operational totals without storing individual identities."
+          },
+          "references": [
+            {
+              "title": "Review access rules for a campus app",
+              "url": "/projects/lost-and-found"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

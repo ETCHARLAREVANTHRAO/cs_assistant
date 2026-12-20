@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Binary Search Visualizer — MyCSassistant</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#4d8eff",
+            "surface-container-lowest": "#070e1d",
+            "tertiary": "#adc6ff",
+            "surface-variant": "#2e3545",
+            "on-primary": "#1000a9",
+            "on-tertiary-container": "#00285d",
+            "on-background": "#dce2f7",
+            "surface-container": "#191f2f",
+            "tertiary-fixed-dim": "#adc6ff",
+            "tertiary-fixed": "#d8e2ff",
+            "secondary-fixed": "#e9ddff",
+            "on-secondary-fixed": "#23005c",
+            "on-tertiary": "#002e6a",
+            "on-secondary": "#3c0091",
+            "on-surface": "#dce2f7",
+            "on-error": "#690005",
+            "on-surface-variant": "#c7c4d7",
+            "surface-tint": "#c0c1ff",
+            "surface-bright": "#323949",
+            "on-tertiary-fixed": "#001a42",
+            "secondary-fixed-dim": "#d0bcff",
+            "inverse-surface": "#dce2f7",
+            "on-secondary-fixed-variant": "#5516be",
+            "secondary-container": "#571bc1",
+            "primary": "#c0c1ff",
+            "error": "#ffb4ab",
+            "primary-fixed": "#e1e0ff",
+            "inverse-on-surface": "#293040",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-primary-container": "#0d0096",
+            "secondary": "#d0bcff",
+            "error-container": "#93000a",
+            "surface-container-highest": "#2e3545",
+            "outline-variant": "#464554",
+            "surface-container-high": "#232a3a",
+            "surface": "#0c1322",
+            "on-secondary-container": "#c4abff",
+            "primary-fixed-dim": "#c0c1ff",
+            "on-tertiary-fixed-variant": "#004395",
+            "surface-dim": "#0c1322",
+            "background": "#0c1322",
+            "surface-container-low": "#141b2b",
+            "on-primary-fixed": "#07006c",
+            "inverse-primary": "#494bd6",
+            "primary-container": "#8083ff",
+            "outline": "#908fa0",
+            "on-error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-mono": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c1322;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e3545;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #464554;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container overflow-hidden">
+<div class="flex h-screen w-screen overflow-hidden">
+<!-- Left Sidebar (SideNavBar) -->
+<aside class="flex flex-col w-64 h-screen px-3 py-4 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant shrink-0">
+<!-- Sidebar Header -->
+<div class="flex items-center gap-3 px-2 pb-4 mb-3 border-b border-outline-variant/60">
+<div class="w-8 h-8 rounded-lg bg-primary-container/20 border border-primary/30 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary">terminal</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-on-surface truncate">MyCSassistant</span>
+<span class="text-label-md font-label-md text-on-surface-variant truncate">Knowledge Hub</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="flex-1 overflow-y-auto space-y-1 pr-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">computer</span>
+<span>Computer Science</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span>Artificial Intelligence</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">route</span>
+<span>Learning Roadmaps</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span>Knowledge Graph</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2 rounded-r-lg text-label-md font-label-md text-primary dark:text-primary font-semibold border-l-2 border-primary dark:border-primary pl-3 bg-primary-container/10 hover:bg-surface-container-high dark:hover:bg-surface-container-high transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary">science</span>
+<span>Interactive Playgrounds</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">code</span>
+<span>Coding Studio</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">quiz</span>
+<span>Practice &amp; Assessments</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">folder_special</span>
+<span>Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">biotech</span>
+<span>Research Hub</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">school</span>
+<span>My Learning</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">bookmarks</span>
+<span>Bookmarks</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-6 h-14 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant shrink-0">
+<!-- Global Search Bar on Left -->
+<div class="flex items-center gap-4 flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-9 pr-4 py-1.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors duration-150" placeholder="Search algorithms, data structures, or concepts... (⌘K)" type="text"/>
+</div>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-3">
+<button aria-label="Toggle dark mode" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<div class="h-5 w-px bg-outline-variant"></div>
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A clean, minimalist developer avatar portrait set against a deep slate dark-mode studio backdrop. Soft cool indigo rim lighting highlights the subject's silhouette, matching the technical dark-first aesthetic of MyCSassistant with subtle cobalt and violet ambient tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmqMdLviDUPozLtLjXsg52E3WaPAQYTwZhuZMGV6r8RqtPXNsEyHFs9PvEofDG9HehT6pDHRClrPMI3tvhz8UtPPqRurc8VTL3JOF8qqk8LZQjpLAk82D9lIDTiDFLJBVSOSoce_3f1DuhsF5vbwanqMFujI3Mm-AfoP6ML_l1S2AXijscZnz8g2lWz_vaKyBBoQuMAy17uzwhET-8eZ_NPrizWm24q3BpDsnaoWY"/>
+</div>
+</header>
+<!-- Workspace Canvas -->
+<main class="flex-1 overflow-y-auto p-6 bg-background">
+<div class="max-w-[1440px] mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-tertiary-container/15 border border-tertiary/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary">manage_search</span>
+</div>
+<div>
+<div class="flex items-center gap-3 flex-wrap">
+<h1 class="font-headline-md text-headline-md text-on-surface">Binary Search Visualizer</h1>
+<span class="px-2.5 py-0.5 rounded-lg bg-tertiary-container/15 border border-tertiary/30 font-label-mono text-label-mono text-tertiary">Time O(log n)</span>
+<span class="px-2.5 py-0.5 rounded-lg bg-secondary-container/25 border border-secondary/30 font-label-mono text-label-mono text-secondary">Space O(1)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  Divide-and-conquer search on a sorted array by halving the search interval each step.
+                </p>
+</div>
+</div>
+</div>
+<!-- Two-Column Main Workspace (12-col Bento Grid) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+<!-- Left/Top Wide Interactive Array Memory Canvas (7 cols on lg) -->
+<section class="lg:col-span-7 bg-surface-container border border-outline-variant/80 rounded-xl p-5 flex flex-col gap-5">
+<!-- Input Controls Bar -->
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+<div class="sm:col-span-7">
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="array-input">Sorted Array</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 font-code-md text-code-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors" id="array-input" type="text" value="[2, 5, 8, 12, 16, 23, 38, 56]"/>
+</div>
+<div class="sm:col-span-3">
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="target-input">Target Value</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 font-code-md text-code-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors" id="target-input" type="number" value="23"/>
+</div>
+<div class="sm:col-span-2">
+<button class="w-full bg-primary-container hover:bg-primary text-on-primary-container font-label-md text-label-md font-semibold px-4 py-2.5 rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5" id="visualize-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Visualize</span>
+</button>
+</div>
+</div>
+<!-- Array Memory Canvas -->
+<div class="bg-surface-container-lowest border border-outline-variant/70 rounded-xl p-6 flex flex-col items-center justify-center min-h-[240px]">
+<div class="w-full flex items-center justify-between mb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant">MEMORY_CELLS // 0-INDEXED</span>
+<div class="flex items-center gap-3 font-label-mono text-label-mono">
+<span class="flex items-center gap-1.5 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary"></span>L (Left)</span>
+<span class="flex items-center gap-1.5 text-primary"><span class="w-2 h-2 rounded-full bg-primary"></span>M (Mid)</span>
+<span class="flex items-center gap-1.5 text-secondary"><span class="w-2 h-2 rounded-full bg-secondary"></span>R (Right)</span>
+</div>
+</div>
+<!-- Animated Array Cells Container -->
+<div class="flex flex-wrap items-center justify-center gap-2.5 py-6 w-full" id="array-cells">
+<!-- Populated by JS -->
+</div>
+</div>
+<!-- Step-by-step Explanation Banner -->
+<div class="bg-primary-container/15 border border-primary/40 rounded-lg px-4 py-3 flex items-center gap-3" id="step-banner">
+<span class="material-symbols-outlined text-primary shrink-0">check_circle</span>
+<p class="font-body-md text-body-md text-on-surface font-medium" id="step-text">
+                  Step 3: arr[5] == 23. Target found at index 5!
+                </p>
+</div>
+<!-- Playback Controls -->
+<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant/60">
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright border border-outline-variant text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" id="btn-reset" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+<span>Reset</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright border border-outline-variant text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" id="btn-prev" type="button">
+<span class="material-symbols-outlined text-[18px]">skip_previous</span>
+<span>Prev</span>
+</button>
+<button class="px-4 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container font-label-md text-label-md font-semibold flex items-center gap-1.5 transition-colors" id="btn-play" type="button">
+<span class="material-symbols-outlined text-[18px]" id="play-icon">play_arrow</span>
+<span id="play-label">Play</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright border border-outline-variant text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" id="btn-next" type="button">
+<span>Next</span>
+<span class="material-symbols-outlined text-[18px]">skip_next</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-mono text-label-mono text-on-surface-variant" id="step-counter">STEP 3 / 3</span>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-mono text-label-mono text-primary hover:border-primary transition-colors" id="btn-speed" type="button">
+                    1x
+                  </button>
+</div>
+</div>
+</section>
+<!-- Right/Bottom Split Panel: binary_search.py Pseudocode (5 cols on lg) -->
+<section class="lg:col-span-5 bg-surface-container border border-outline-variant/80 rounded-xl overflow-hidden flex flex-col">
+<!-- Code Header -->
+<div class="flex items-center justify-between px-4 py-3 bg-surface-container-low border-b border-outline-variant/80">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">code</span>
+<span class="font-code-md text-code-md text-on-surface font-medium">binary_search.py</span>
+</div>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-high hover:bg-surface-bright border border-outline-variant font-label-mono text-label-mono text-on-surface-variant hover:text-on-surface flex items-center gap-1 transition-colors" id="copy-code-btn" type="button">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copy</span>
+</button>
+</div>
+<!-- Code Body -->
+<div class="p-4 bg-surface-container-lowest font-code-md text-code-md overflow-x-auto">
+<div class="space-y-0.5" id="code-lines">
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="1">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">1</span>
+<span class="text-secondary">def</span> <span class="text-tertiary ml-1.5">binary_search</span><span class="text-on-surface">(arr, target):</span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="2">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">2</span>
+<span class="text-on-surface pl-4">left, right = <span class="text-primary">0</span>, <span class="text-tertiary">len</span>(arr) - <span class="text-primary">1</span></span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="3">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">3</span>
+<span class="text-secondary pl-4">while</span> <span class="text-on-surface ml-1.5">left &lt;= right:</span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="4">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">4</span>
+<span class="text-on-surface pl-8">mid = (left + right) // <span class="text-primary">2</span></span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="5">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">5</span>
+<span class="text-secondary pl-8">if</span> <span class="text-on-surface ml-1.5">arr[mid] == target:</span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded bg-primary-container/20 border-l-2 border-primary transition-colors" data-line="6">
+<span class="w-7 text-primary select-none text-right pr-3 font-semibold">6</span>
+<span class="text-secondary pl-12 font-semibold">return</span> <span class="text-primary ml-1.5 font-semibold">mid</span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="7">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">7</span>
+<span class="text-secondary pl-8">elif</span> <span class="text-on-surface ml-1.5">arr[mid] &lt; target:</span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="8">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">8</span>
+<span class="text-on-surface pl-12">left = mid + <span class="text-primary">1</span></span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="9">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">9</span>
+<span class="text-secondary pl-8">else:</span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="10">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">10</span>
+<span class="text-on-surface pl-12">right = mid - <span class="text-primary">1</span></span>
+</div>
+<div class="code-line flex items-center px-2 py-1 rounded transition-colors" data-line="11">
+<span class="w-7 text-on-surface-variant/50 select-none text-right pr-3">11</span>
+<span class="text-secondary pl-4">return</span> <span class="text-error ml-1.5">-1</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+<script>
+    (function () {
+      const arrayInput = document.getElementById('array-input');
+      const targetInput = document.getElementById('target-input');
+      const visualizeBtn = document.getElementById('visualize-btn');
+      const arrayCellsEl = document.getElementById('array-cells');
+      const stepTextEl = document.getElementById('step-text');
+      const stepCounterEl = document.getElementById('step-counter');
+      const btnReset = document.getElementById('btn-reset');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnPlay = document.getElementById('btn-play');
+      const btnNext = document.getElementById('btn-next');
+      const btnSpeed = document.getElementById('btn-speed');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const copyCodeBtn = document.getElementById('copy-code-btn');
+
+      let steps = [];
+      let currentStep = 0;
+      let playTimer = null;
+      let speedMultiplier = 1;
+      const speeds = [1, 1.5, 2, 0.5];
+      let speedIdx = 0;
+
+      function parseArray(str) {
+        const cleaned = str.replace(/[\[\]]/g, '').split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
+        return cleaned.sort((a, b) => a - b);
+      }
+
+      function computeSteps(arr, target) {
+        const result = [];
+        let left = 0;
+        let right = arr.length - 1;
+        let stepNum = 1;
+
+        while (left <= right) {
+          const mid = Math.floor((left + right) / 2);
+          if (arr[mid] === target) {
+            result.push({
+              arr,
+              left,
+              mid,
+              right,
+              found: true,
+              line: 6,
+              message: `Step ${stepNum}: arr[${mid}] == ${target}. Target found at index ${mid}!`
+            });
+            return result;
+          } else if (arr[mid] < target) {
+            result.push({
+              arr,
+              left,
+              mid,
+              right,
+              found: false,
+              line: 8,
+              message: `Step ${stepNum}: arr[${mid}] (${arr[mid]}) < ${target}. Moving Left pointer to ${mid + 1}.`
+            });
+            left = mid + 1;
+          } else {
+            result.push({
+              arr,
+              left,
+              mid,
+              right,
+              found: false,
+              line: 10,
+              message: `Step ${stepNum}: arr[${mid}] (${arr[mid]}) > ${target}. Moving Right pointer to ${mid - 1}.`
+            });
+            right = mid - 1;
+          }
+          stepNum++;
+        }
+
+        result.push({
+          arr,
+          left,
+          mid: -1,
+          right,
+          found: false,
+          line: 11,
+          message: `Step ${stepNum}: Search space exhausted. Target ${target} not found (-1).`
+        });
+        return result;
+      }
+
+      function renderStep() {
+        if (!steps.length) return;
+        const s = steps[currentStep];
+        arrayCellsEl.innerHTML = '';
+
+        s.arr.forEach((val, idx) => {
+          const isEliminated = idx < s.left || idx > s.right;
+          const isMid = idx === s.mid;
+          const isLeft = idx === s.left;
+          const isRight = idx === s.right;
+
+          const cellWrapper = document.createElement('div');
+          cellWrapper.className = 'flex flex-col items-center gap-1.5 transition-all duration-300';
+
+          // Pointer badges above
+          const pointerRow = document.createElement('div');
+          pointerRow.className = 'h-5 flex items-center justify-center gap-1';
+          if (isLeft) {
+            const b = document.createElement('span');
+            b.className = 'px-1.5 py-0.5 rounded bg-tertiary-container/25 border border-tertiary/50 font-label-mono text-label-mono text-tertiary';
+            b.textContent = 'L';
+            pointerRow.appendChild(b);
+          }
+          if (isMid) {
+            const b = document.createElement('span');
+            b.className = 'px-1.5 py-0.5 rounded bg-primary-container/30 border border-primary font-label-mono text-label-mono text-primary font-semibold';
+            b.textContent = 'M';
+            pointerRow.appendChild(b);
+          }
+          if (isRight) {
+            const b = document.createElement('span');
+            b.className = 'px-1.5 py-0.5 rounded bg-secondary-container/30 border border-secondary/50 font-label-mono text-label-mono text-secondary';
+            b.textContent = 'R';
+            pointerRow.appendChild(b);
+          }
+
+          // Cell box
+          const box = document.createElement('div');
+          let boxClasses = 'w-14 h-14 rounded-xl flex items-center justify-center font-code-md text-code-md font-semibold border transition-all duration-300 ';
+          if (isMid && s.found) {
+            boxClasses += 'bg-primary-container/25 border-primary text-primary scale-105';
+          } else if (isMid) {
+            boxClasses += 'bg-tertiary-container/20 border-tertiary text-on-surface';
+          } else if (isEliminated) {
+            boxClasses += 'bg-surface-container-low/50 border-outline-variant/30 text-on-surface-variant/30 opacity-45';
+          } else {
+            boxClasses += 'bg-surface-container-high border-outline-variant text-on-surface';
+          }
+          box.className = boxClasses;
+          box.textContent = val;
+
+          // Index label below
+          const idxLabel = document.createElement('span');
+          idxLabel.className = 'font-label-mono text-label-mono text-on-surface-variant/70';
+          idxLabel.textContent = idx;
+
+          cellWrapper.appendChild(pointerRow);
+          cellWrapper.appendChild(box);
+          cellWrapper.appendChild(idxLabel);
+          arrayCellsEl.appendChild(cellWrapper);
+        });
+
+        stepTextEl.textContent = s.message;
+        stepCounterEl.textContent = `STEP ${currentStep + 1} / ${steps.length}`;
+
+        // Highlight active code line
+        document.querySelectorAll('.code-line').forEach(el => {
+          const lineNum = Number(el.getAttribute('data-line'));
+          if (lineNum === s.line) {
+            el.classList.add('bg-primary-container/20', 'border-l-2', 'border-primary');
+          } else {
+            el.classList.remove('bg-primary-container/20', 'border-l-2', 'border-primary');
+          }
+        });
+      }
+
+      function stopPlay() {
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+        }
+        playIcon.textContent = 'play_arrow';
+        playLabel.textContent = 'Play';
+      }
+
+      function init(jumpToLast = false) {
+        stopPlay();
+        const arr = parseArray(arrayInput.value);
+        const target = Number(targetInput.value);
+        steps = computeSteps(arr, target);
+        currentStep = jumpToLast ? Math.max(0, steps.length - 1) : 0;
+        renderStep();
+      }
+
+      visualizeBtn.addEventListener('click', () => init(false));
+      btnReset.addEventListener('click', () => {
+        stopPlay();
+        currentStep = 0;
+        renderStep();
+      });
+      btnPrev.addEventListener('click', () => {
+        stopPlay();
+        if (currentStep > 0) {
+          currentStep--;
+          renderStep();
+        }
+      });
+      btnNext.addEventListener('click', () => {
+        stopPlay();
+        if (currentStep < steps.length - 1) {
+          currentStep++;
+          renderStep();
+        }
+      });
+      btnPlay.addEventListener('click', () => {
+        if (playTimer) {
+          stopPlay();
+          return;
+        }
+        if (currentStep >= steps.length - 1) {
+          currentStep = 0;
+          renderStep();
+        }
+        playIcon.textContent = 'pause';
+        playLabel.textContent = 'Pause';
+        playTimer = setInterval(() => {
+          if (currentStep < steps.length - 1) {
+            currentStep++;
+            renderStep();
+          } else {
+            stopPlay();
+          }
+        }, 1000 / speedMultiplier);
+      });
+      btnSpeed.addEventListener('click', () => {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        speedMultiplier = speeds[speedIdx];
+        btnSpeed.textContent = `${speedMultiplier}x`;
+        if (playTimer) {
+          stopPlay();
+          btnPlay.click();
+        }
+      });
+      copyCodeBtn.addEventListener('click', () => {
+        const code = `def binary_search(arr, target):\n    left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1`;
+        navigator.clipboard?.writeText(code);
+        copyCodeBtn.querySelector('span:last-child').textContent = 'Copied';
+        setTimeout(() => {
+          copyCodeBtn.querySelector('span:last-child').textContent = 'Copy';
+        }, 1500);
+      });
+
+      // Initialize at Step 3 (target found at index 5)
+      init(true);
+    })();
+  </script>
+</body></html>

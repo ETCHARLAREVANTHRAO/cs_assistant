@@ -20,6 +20,7 @@ const SECTIONS: Array<{ key: SectionKey; label: string; icon: string }> = [
   { key: 'mentor_sessions', label: 'Mentor Sessions', icon: 'groups' },
   { key: 'short_tricks', label: 'Short Tricks', icon: 'tips_and_updates' },
   { key: 'learning_overrides', label: 'Learning', icon: 'school' },
+  { key: 'lesson_corrections', label: 'Lesson corrections', icon: 'fact_check' },
 ];
 
 export default function AdminContent() {
@@ -163,6 +164,12 @@ export default function AdminContent() {
               <span className="material-symbols-outlined text-primary">{selectedMeta.icon}</span>
               <h2 className="font-headline-sm text-headline-sm text-text-primary">{selectedMeta.label}</h2>
             </div>
+            {section === 'lesson_corrections' && <p className="mb-3 text-sm text-text-muted">
+              Enter one correction per lesson. Save with reviewed set to false for a private draft.
+              After checking the correction, set reviewed to true to display it above the lesson.
+              Remove an entry to withdraw it.
+              <code className="block">{JSON.stringify([{ lesson_id: 'terminal-and-git:terminal-paths', note: 'Correction text', reviewed: false }])}</code>
+            </p>}
             {loading ? (
               <div className="text-text-muted">Loading...</div>
             ) : (

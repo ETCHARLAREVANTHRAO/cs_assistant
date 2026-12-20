@@ -1,0 +1,225 @@
+{
+  "id": "classical-ml",
+  "domain": "Artificial intelligence and classical ML",
+  "title": "Search, prediction and model evaluation",
+  "description": "Plan feasible actions, fit interpretable predictors and compare decisions under uncertainty.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "classical-ml:planning",
+          "title": "Find a feasible plan in a state space",
+          "description": "Trace a shortest path under a prerequisite constraint.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "ai-foundations:capstone",
+            "math-ai:capstone"
+          ],
+          "outcomes": [
+            "Trace a shortest path under a prerequisite constraint."
+          ],
+          "practice": {
+            "task": "A route has a direct edge costing 7 and two edges via B costing 2 each. Compare breadth-first and minimum-cost choices.",
+            "hint": "Count actions first, then sum costs.",
+            "solution": "Breadth-first selects the direct one-action route. The route via B costs 4, so a least-cost search such as Dijkstra with nonnegative weights prefers it."
+          },
+          "checkpoint": {
+            "question": "Can a plan violate one hard constraint if its cost is low?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Hard constraints define feasibility before optimization."
+          },
+          "references": [
+            {
+              "title": "Compare with a baseline",
+              "url": "/learning/lessons/ai-foundations/build-a-baseline"
+            }
+          ]
+        },
+        {
+          "id": "classical-ml:regression",
+          "title": "Fit a line without leaking future data",
+          "description": "Fit an intercept and slope and check a held-out prediction.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "classical-ml:planning"
+          ],
+          "outcomes": [
+            "Fit an intercept and slope and check a held-out prediction."
+          ],
+          "practice": {
+            "task": "Fit (1, 4) and (3, 10). Predict at 5 and compare with observed 14.",
+            "hint": "Use change in target divided by change in input.",
+            "solution": "Slope is 6/2 = 3. Center input at 2 and set intercept to 7. Prediction is 7 + 3(5 − 2) = 16. Absolute error is 2."
+          },
+          "checkpoint": {
+            "question": "Does zero training error imply zero future error?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "Many distinct functions agree on two observed points."
+          },
+          "references": [
+            {
+              "title": "Compare with a baseline",
+              "url": "/learning/lessons/ai-foundations/build-a-baseline"
+            }
+          ]
+        },
+        {
+          "id": "classical-ml:ensembles",
+          "title": "Combine classification trees",
+          "description": "Compare majority voting with mean probability decisions.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "classical-ml:regression"
+          ],
+          "outcomes": [
+            "Compare majority voting with mean probability decisions."
+          ],
+          "practice": {
+            "task": "Compare both rules for scores 0.99, 0.49 and 0.49 with cutoff 0.5.",
+            "hint": "Count positives separately from summing scores.",
+            "solution": "One positive vote loses to two negatives. The mean is 1.97/3, about 0.657, so the probability rule selects positive."
+          },
+          "checkpoint": {
+            "question": "Can copying a single tree many times correct its error by voting?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Every copy repeats the same decision."
+          },
+          "references": [
+            {
+              "title": "Compare with a baseline",
+              "url": "/learning/lessons/ai-foundations/build-a-baseline"
+            }
+          ]
+        },
+        {
+          "id": "classical-ml:clustering",
+          "title": "Perform a k-means iteration",
+          "description": "Assign points to their nearest center and recompute means.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "classical-ml:ensembles"
+          ],
+          "outcomes": [
+            "Assign points to their nearest center and recompute means."
+          ],
+          "practice": {
+            "task": "Assign 0, 4 and 8 to centers 0 and 8, breaking ties left. Update the centers and compute error.",
+            "hint": "Point 4 is the tie.",
+            "solution": "Clusters [0, 4] and [8] give means 2 and 8. Squared error becomes 4 + 4 + 0 = 8."
+          },
+          "checkpoint": {
+            "question": "Is a cluster ID an observed class label?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "Cluster names are arbitrary identifiers assigned after grouping."
+          },
+          "references": [
+            {
+              "title": "Compare with a baseline",
+              "url": "/learning/lessons/ai-foundations/build-a-baseline"
+            }
+          ]
+        },
+        {
+          "id": "classical-ml:calibration",
+          "title": "Read a reliability table",
+          "description": "Compare predicted probabilities with observed frequencies.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "classical-ml:clustering"
+          ],
+          "outcomes": [
+            "Compare predicted probabilities with observed frequencies."
+          ],
+          "practice": {
+            "task": "Of 50 examples scored 0.6, 20 are positive. Find the signed gap, prediction minus observed.",
+            "hint": "Convert the count to a fraction.",
+            "solution": "Observed frequency is 20/50 = 0.4. The model overestimates by 0.2 in this sample. Check a larger independent sample before recalibrating."
+          },
+          "checkpoint": {
+            "question": "Is the highest-accuracy model automatically the best calibrated?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Different probabilities can produce identical threshold decisions."
+          },
+          "references": [
+            {
+              "title": "Compare with a baseline",
+              "url": "/learning/lessons/ai-foundations/build-a-baseline"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "classical-ml:capstone",
+          "title": "Choose a review threshold and audit errors",
+          "description": "Supply two confusion matrices, a cost comparison and a held-out error analysis.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "classical-ml:calibration"
+          ],
+          "outcomes": [
+            "Supply two confusion matrices, a cost comparison and a held-out error analysis."
+          ],
+          "practice": {
+            "task": "Reproduce both validation matrices. Run the selected cutoff on test scores [0.8, 0.4, 0.3, 0.2] with labels [1, 0, 1, 0]. Compare to always reviewing and propose a follow-up.",
+            "hint": "Include the exact boundary at 0.4. Count each kind of error separately.",
+            "solution": "Validation costs 5 and 1 favor 0.4. Test counts (1, 1, 1, 1) cost 6. Reviewing all costs 2 from two false positives. Inspect missing features on the missed 0.3 example and evaluate changes on fresh data."
+          },
+          "checkpoint": {
+            "question": "Should the same test set select the next threshold?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "Repeated selection fits decisions to test-specific noise."
+          },
+          "references": [
+            {
+              "title": "Compare with a baseline",
+              "url": "/learning/lessons/ai-foundations/build-a-baseline"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

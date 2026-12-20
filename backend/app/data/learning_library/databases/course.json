@@ -1,0 +1,188 @@
+{
+  "id": "databases",
+  "domain": "Databases and storage",
+  "title": "From Tables to Durable Transactions",
+  "description": "Model a lending library, query it, and keep it consistent during failures.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "databases:keys",
+          "title": "Model books, copies and loans",
+          "description": "Separate a title from its individual copies and identify valid references.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [],
+          "outcomes": [
+            "Separate a title from its individual copies and identify valid references."
+          ],
+          "practice": {
+            "task": "Reader R4 borrows both copies together. Design the two loan rows and explain why reader plus date fails as a key.",
+            "hint": "Count events on the same day.",
+            "solution": "Use (L8,C1,R4,Monday) and (L9,C2,R4,Monday). Reader and day coincide, while the loan IDs distinguish the events."
+          },
+          "checkpoint": {
+            "question": "Which relation owns the barcode as a primary key?",
+            "choices": [
+              "Copies",
+              "Loans"
+            ],
+            "correct_index": 0,
+            "explanation": "One barcode identifies one copy but participates in many loans."
+          },
+          "references": [
+            {
+              "title": "Build a miniature database",
+              "url": "/projects/mini-database"
+            }
+          ]
+        },
+        {
+          "id": "databases:joins",
+          "title": "Keep empty groups in SQL",
+          "description": "Count open loans while retaining readers who have none.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "databases:keys"
+          ],
+          "outcomes": [
+            "Count open loans while retaining readers who have none."
+          ],
+          "practice": {
+            "task": "Add reader 3 with no loans. Predict both counts for this reader using COUNT(l.id) and COUNT(*).",
+            "hint": "Sketch the row after the join.",
+            "solution": "The single synthetic row contains a null loan ID, so the counts are 0 and 1 respectively."
+          },
+          "checkpoint": {
+            "question": "Which test preserves a reader with only closed loans?",
+            "choices": [
+              "Join on reader alone and test in WHERE",
+              "Test for open loans in ON"
+            ],
+            "correct_index": 1,
+            "explanation": "The ON test permits a null-extended row for a reader with no open matches."
+          },
+          "references": [
+            {
+              "title": "Build a miniature database",
+              "url": "/projects/mini-database"
+            }
+          ]
+        },
+        {
+          "id": "databases:plans",
+          "title": "Choose a storage model and read a query plan",
+          "description": "Predict when a composite index can narrow a range scan.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "databases:joins"
+          ],
+          "outcomes": [
+            "Predict when a composite index can narrow a range scan."
+          ],
+          "practice": {
+            "task": "Choose an index for lookup by branch and a due-date range. Give a query that benefits less.",
+            "hint": "Put the equality field first.",
+            "solution": "Use (branch, due_date). A range for one branch is contiguous. All branches for one date are split among branch groups."
+          },
+          "checkpoint": {
+            "question": "Why might a scan beat an index for a whole-table report?",
+            "choices": [
+              "It can read consecutive pages directly.",
+              "A scan always has constant time."
+            ],
+            "correct_index": 0,
+            "explanation": "Many separate row lookups can cost more than a sequential pass."
+          },
+          "references": [
+            {
+              "title": "Build a miniature database",
+              "url": "/projects/mini-database"
+            }
+          ]
+        },
+        {
+          "id": "databases:isolation",
+          "title": "Prevent simultaneous checkout",
+          "description": "Enforce one active loan per copy and describe crash recovery.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "databases:plans"
+          ],
+          "outcomes": [
+            "Enforce one active loan per copy and describe crash recovery."
+          ],
+          "practice": {
+            "task": "A crash follows a durable commit but precedes writing the updated table page. What must recovery restore?",
+            "hint": "Consider both tables and the log.",
+            "solution": "Replay the committed reservation and its history event as needed. Leaving just one would violate atomicity."
+          },
+          "checkpoint": {
+            "question": "Which rule prevents duplicate active loans for copy 9?",
+            "choices": [
+              "Unique loan event ID",
+              "Unique active copy_id"
+            ],
+            "correct_index": 1,
+            "explanation": "Two events can have different IDs for the same copy."
+          },
+          "references": [
+            {
+              "title": "Build a miniature database",
+              "url": "/projects/mini-database"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "databases:capstone",
+          "title": "Design a multi-branch lending service",
+          "description": "Trace two checkouts, a delayed replica and a retry without losing a loan.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "databases:isolation"
+          ],
+          "outcomes": [
+            "Trace two checkouts, a delayed replica and a retry without losing a loan."
+          ],
+          "practice": {
+            "task": "Route copies 22 and 26 over four shards. Trace a lost reply for 22 and a concurrent different request for the same copy. Specify the final active rows if 26 is untouched.",
+            "hint": "Keep receipt identity separate from copy identity.",
+            "solution": "Both map to shard 2. Commit one active row for 22 and its receipt together. Return the stored result on matching retry. Reject the distinct checkout under the unique key. Copy 26 stays free."
+          },
+          "checkpoint": {
+            "question": "Can a lagging replica guarantee a fresh checkout decision?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "A committed loan may still be missing there."
+          },
+          "references": [
+            {
+              "title": "Build a miniature database",
+              "url": "/projects/mini-database"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

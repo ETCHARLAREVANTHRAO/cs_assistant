@@ -3,7 +3,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import PlainTextResponse, Response
 
-from app.core import firestore_service, learning_data, pyq_data, config
+from app.core import firestore_service, learning_data, learning_library, pyq_data, config
 from app.core.simple_pdf import text_to_pdf_bytes
 from app.core.auth import verify_token, optional_verify_token
 from app.models import (
@@ -28,7 +28,18 @@ def _learning_overrides() -> dict:
 
 def _all_subjects() -> list[dict]:
     subjects = learning_data.apply_learning_overrides(learning_data.all_subjects_detail(), _learning_overrides())
-    return _attach_pyq_matches(subjects)
+    subjects = _attach_pyq_matches(subjects)
+    try:
+        published = learning_library.published_lesson_ids()
+    except (OSError, ValueError):
+        return subjects
+    for subject in subjects:
+        topics = []
+        for topic in subject["topics"]:
+            key = f"{subject['slug']}:{topic['slug']}"
+            topics.append({**topic, "published_lesson_id": key} if key in published else topic)
+        subject["topics"] = topics
+    return subjects
 
 
 def _norm(value: str) -> str:
@@ -142,8 +153,28 @@ async def get_learning_syllabus(_user_id: str | None = Depends(optional_verify_t
     return _all_subjects()
 
 
+@router.get("/library", response_model=list[learning_library.CourseSummary])
+def list_learning_library(q: str = ""):
+    return learning_library.list_courses(q)
+
+
+@router.get("/library/{namespace}/{lesson_slug}", response_model=learning_library.LessonDetail)
+def get_library_lesson(namespace: str, lesson_slug: str):
+    lesson = learning_library.get_lesson(f"{namespace}:{lesson_slug}")
+    if lesson is None:
+        raise HTTPException(404, "This lesson is not available.")
+    for entry in firestore_service.get_lesson_corrections():
+        if (isinstance(entry, dict) and entry.get("lesson_id") == lesson.id
+                and entry.get("reviewed") is True and isinstance(entry.get("note"), str)):
+            note = " ".join(entry["note"].splitlines())
+            lesson.markdown = f"## Reviewed correction\n\n    {note}\n\n{lesson.markdown}"
+            break
+    return lesson
+
+
 @router.get("/progress", response_model=LearningProgressResponse)
-async def get_learning_progress(user_id: str = Depends(verify_token)):
+async def get_learning_progress(response: Response, user_id: str = Depends(verify_token)):
+    response.headers["Cache-Control"] = "private, no-store"
     return LearningProgressResponse(items=firestore_service.list_learning_progress(user_id))
 
 

@@ -9,6 +9,7 @@ const Landing = lazy(() => import('./pages/Landing'));
 const Chat = lazy(() => import('./pages/Chat'));
 const Documents = lazy(() => import('./pages/Documents'));
 const Learning = lazy(() => import('./pages/Learning'));
+const LearningLesson = lazy(() => import('./pages/LearningLesson'));
 const Doubts = lazy(() => import('./pages/Doubts'));
 const RevisionPlanner = lazy(() => import('./pages/RevisionPlanner'));
 const Resources = lazy(() => import('./pages/Resources'));
@@ -49,6 +50,9 @@ const KnowledgeGraph = lazy(() => import('./pages/KnowledgeGraph'));
 const CodeSandbox = lazy(() => import('./pages/CodeSandbox'));
 const AudioStudy = lazy(() => import('./pages/AudioStudy'));
 const NotesScanner = lazy(() => import('./pages/NotesScanner'));
+const GitHubAnalyzer = lazy(() => import('./pages/GitHubAnalyzer'));
+const ProjectStudio = lazy(() => import('./pages/ProjectStudio'));
+const TechnologyWorkbench = lazy(() => import('./pages/TechnologyWorkbench'));
 
 // "/" always shows the public landing page — no redirect needed here
 
@@ -64,6 +68,7 @@ function AppRoutes() {
         <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
         <Route path="/documents" element={<ProtectedRoute><Documents /></ProtectedRoute>} />
         <Route path="/learning" element={<ProtectedRoute><Learning /></ProtectedRoute>} />
+        <Route path="/learning/lessons/:namespace/:lessonSlug" element={<ProtectedRoute><LearningLesson /></ProtectedRoute>} />
         <Route path="/doubts" element={<ProtectedRoute><Doubts /></ProtectedRoute>} />
         <Route path="/revision-planner" element={<ProtectedRoute><RevisionPlanner /></ProtectedRoute>} />
         <Route path="/resources" element={<ProtectedRoute><Resources /></ProtectedRoute>} />
@@ -101,6 +106,9 @@ function AppRoutes() {
         <Route path="/sandbox" element={<ProtectedRoute><CodeSandbox /></ProtectedRoute>} />
         <Route path="/audio-study" element={<ProtectedRoute><AudioStudy /></ProtectedRoute>} />
         <Route path="/notes-scanner" element={<ProtectedRoute><NotesScanner /></ProtectedRoute>} />
+        <Route path="/github-analyzer" element={<ProtectedRoute><GitHubAnalyzer /></ProtectedRoute>} />
+        <Route path="/projects/:projectId?" element={<ProtectedRoute><ProjectStudio /></ProtectedRoute>} />
+        <Route path="/technology-workbench" element={<ProtectedRoute><TechnologyWorkbench /></ProtectedRoute>} />
         <Route path="/usage" element={<ProtectedRoute><UsageDashboard /></ProtectedRoute>} />
 
         {/* Admin only routes */}

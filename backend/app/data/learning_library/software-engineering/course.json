@@ -1,0 +1,156 @@
+{
+  "id": "software-engineering",
+  "domain": "Software Engineering",
+  "title": "Maintain a Room Booking Service",
+  "description": "Turn requirements into an API contract, test a change and review a release.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "software-engineering:requirements",
+          "title": "Specify observable behavior",
+          "description": "Turn a vague requirement into examples and a boundary rule.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "problem-solving-debugging:capstone"
+          ],
+          "outcomes": [
+            "Turn a vague requirement into examples and a boundary rule."
+          ],
+          "practice": {
+            "task": "Given a booking from 13:00 to 14:00, classify 12:30–13:00, 13:59–14:01 and 14:30–14:00.",
+            "hint": "Check duration before comparing intervals.",
+            "solution": "Accept the first because it ends at the boundary. Reject the second for one minute of overlap. Reject the third because its end precedes its start."
+          },
+          "checkpoint": {
+            "question": "Who decides whether a room needs a cleaning gap?",
+            "choices": [
+              "The people responsible for room policy",
+              "The choice of database"
+            ],
+            "correct_index": 0,
+            "explanation": "A gap changes the user-visible promise and needs stakeholder agreement."
+          },
+          "references": [
+            {
+              "title": "Trace and test a defect",
+              "url": "/technology-workbench?tool=debug"
+            }
+          ]
+        },
+        {
+          "id": "software-engineering:contract",
+          "title": "Trace a request through an API",
+          "description": "Separate transport, business rules and durable writes.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "software-engineering:requirements"
+          ],
+          "outcomes": [
+            "Separate transport, business rules and durable writes."
+          ],
+          "practice": {
+            "task": "Document the response when two people request the same free slot simultaneously.",
+            "hint": "Assume the repository serializes requests and both requests are valid.",
+            "solution": "One request receives 201 with an ID. The other receives 409 because the first write now occupies the slot. Which user wins depends on ordering."
+          },
+          "checkpoint": {
+            "question": "Which component should enforce the duration policy for both web and mobile clients?",
+            "choices": [
+              "The web page",
+              "The shared service"
+            ],
+            "correct_index": 1,
+            "explanation": "Both clients call the service, so the rule holds across clients."
+          },
+          "references": [
+            {
+              "title": "Trace and test a defect",
+              "url": "/technology-workbench?tool=debug"
+            }
+          ]
+        },
+        {
+          "id": "software-engineering:tests",
+          "title": "Design tests and refactor safely",
+          "description": "Protect an interval comparison with boundary and integration tests.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "software-engineering:contract"
+          ],
+          "outcomes": [
+            "Protect an interval comparison with boundary and integration tests."
+          ],
+          "practice": {
+            "task": "Give two tests that distinguish a strict comparison from a non-strict one and protect against rejecting all requests.",
+            "hint": "Use a touching pair and a genuinely overlapping pair.",
+            "solution": "[1,2) and [2,3) must be disjoint because the shared endpoint is excluded. [1,3) and [2,4) must overlap because both include 2."
+          },
+          "checkpoint": {
+            "question": "What checks whether concurrent writes can both commit?",
+            "choices": [
+              "An integration test with concurrent requests",
+              "A unit test of the interval formula"
+            ],
+            "correct_index": 0,
+            "explanation": "The storage guarantee depends on collaboration between requests and the repository."
+          },
+          "references": [
+            {
+              "title": "Trace and test a defect",
+              "url": "/technology-workbench?tool=debug"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "software-engineering:capstone",
+          "title": "Review a change before release",
+          "description": "Write a review covering correctness, accessibility, performance and documentation.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "software-engineering:tests"
+          ],
+          "outcomes": [
+            "Write a review covering correctness, accessibility, performance and documentation."
+          ],
+          "practice": {
+            "task": "A patch allows bookings to touch, shows conflicts only by color and reduces median latency from 80 to 60 ms. Write a release decision, two tests, a performance note and one sentence for users.",
+            "hint": "Review behavior and presentation independently. Use the old latency as the denominator.",
+            "solution": "Hold release until conflicts have accessible text. Test adjacent reservations for success and overlapping reservations for a 409 with announced feedback. Under comparable loads the median fell 25%. Tell users that a reservation may start when the previous one ends."
+          },
+          "checkpoint": {
+            "question": "Should the faster median override missing conflict feedback?",
+            "choices": [
+              "Yes, it lowers latency",
+              "No, the change still fails an accessibility requirement"
+            ],
+            "correct_index": 1,
+            "explanation": "Performance and accessibility are separate acceptance criteria."
+          },
+          "references": [
+            {
+              "title": "Trace and test a defect",
+              "url": "/technology-workbench?tool=debug"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

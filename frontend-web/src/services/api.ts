@@ -659,7 +659,7 @@ export async function resourcesUpdateErrorNotebook(
   const { data } = await api.patch<ResourcesSummaryResponse>(`/resources/error-notebook/${encodeURIComponent(notebookId)}`, input);
   return data;
 }
-export async function aiTutor(input: { topic: string; level?: string }): Promise<{ answer: string }> {
+export async function aiTutor(input: { topic: string; level?: string; section?: string; excerpt?: string }): Promise<{ answer: string }> {
   const { data } = await api.post<{ answer: string }>('/ai/tutor', input);
   return data;
 }
@@ -711,6 +711,7 @@ export interface AdminContentPayload {
   exam_info: any;
   mentor_sessions: Array<{ title: string; status: string }>;
   learning_overrides: Record<string, any>;
+  lesson_corrections: { lesson_id: string; note: string; reviewed: boolean }[];
 }
 
 export async function adminGetContent(): Promise<AdminContentPayload> {
@@ -840,6 +841,7 @@ export interface LearningPYQMatch {
 
 export interface LearningTopic {
   slug: string;
+  published_lesson_id?: string | null;
   title: string;
   priority: number;
   difficulty: string;

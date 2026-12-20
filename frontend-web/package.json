@@ -14,19 +14,26 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@jitl/quickjs-singlefile-browser-release-sync": "^0.32.0",
     "axios": "^1.18.1",
     "firebase": "^12.16.0",
+    "katex": "^0.19.1",
+    "quickjs-emscripten-core": "^0.32.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.1",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "skulpt": "^1.2.0",
+    "sql.js": "^1.17.0"
   },
   "devDependencies": {
     "@tailwindcss/forms": "^0.5.11",
+    "@types/katex": "^0.16.8",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
+    "@types/sql.js": "^1.16.1",
     "@vitejs/plugin-react": "^6.0.3",
     "autoprefixer": "^10.5.4",
     "electron": "^31.7.7",

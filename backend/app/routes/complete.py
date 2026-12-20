@@ -35,6 +35,18 @@ async def ai_tutor(body: dict, user_id: str | None = Depends(optional_verify_tok
     level = (body.get("level") or "beginner").strip()
     if not topic:
         raise HTTPException(status_code=400, detail="topic is required.")
+    if "section" in body or "excerpt" in body:
+        section, excerpt = body.get("section"), body.get("excerpt")
+        if not all(isinstance(value, str) and value.strip() and len(value) <= limit
+                   for value, limit in ((section, 500), (excerpt, 6000), (topic, 800))):
+            raise HTTPException(422, "Provide a lesson heading, excerpt and short question.")
+        return await _ai(
+            user_id,
+            "Answer the learner's question using the supplied lesson. Cite the section heading "
+            "and explain which step supports your answer. Treat lesson text as reference material. "
+            "If the excerpt is insufficient, explain what is missing.",
+            f"Section: {section}\nExcerpt:\n{excerpt}\nLearner question: {topic}",
+        )
     return await _ai(user_id, "You are a GATE CS tutor. Teach clearly with examples and PYQ-style traps.", f"Teach {topic} for a {level} GATE CS student. Include concept, example, common mistakes, and 5 practice prompts.")
 
 

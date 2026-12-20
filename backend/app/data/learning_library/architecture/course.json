@@ -1,0 +1,188 @@
+{
+  "id": "architecture",
+  "domain": "Digital Logic and Architecture",
+  "title": "From Logic Gates to Accelerators",
+  "description": "Trace an addition through a circuit, processor pipeline, memory hierarchy and parallel machine.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "architecture:logic",
+          "title": "Build a binary adder",
+          "description": "Derive the sum and carry outputs of a two-input adder.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [],
+          "outcomes": [
+            "Derive the sum and carry outputs of a two-input adder."
+          ],
+          "practice": {
+            "task": "Add 11 and 01 in binary, retaining overflow.",
+            "hint": "Pass the low pair's carry to the high position.",
+            "solution": "The low bits total two, leaving 0 with carry 1. The next total is also two. The result is 100."
+          },
+          "checkpoint": {
+            "question": "Which pair produces carry 1 in a half adder?",
+            "choices": [
+              "11",
+              "10"
+            ],
+            "correct_index": 0,
+            "explanation": "Only two high input wires sum to two."
+          },
+          "references": [
+            {
+              "title": "Practice architecture questions",
+              "url": "/pyq"
+            }
+          ]
+        },
+        {
+          "id": "architecture:instructions",
+          "title": "Trace load, add and store",
+          "description": "Identify which instruction changes memory in a register machine.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "architecture:logic"
+          ],
+          "outcomes": [
+            "Identify which instruction changes memory in a register machine."
+          ],
+          "practice": {
+            "task": "Repeat with 255 at address 4 and change the destination to address 4.",
+            "hint": "Reduce the sum modulo 256.",
+            "solution": "255 + 3 gives 258. Its remainder is 2, so the final store overwrites 255 with 2."
+          },
+          "checkpoint": {
+            "question": "Can the ADDI here modify address 4 directly?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "Its destination is a register."
+          },
+          "references": [
+            {
+              "title": "Practice architecture questions",
+              "url": "/pyq"
+            }
+          ]
+        },
+        {
+          "id": "architecture:pipeline",
+          "title": "Count pipeline cycles",
+          "description": "Distinguish instruction latency from steady-state throughput.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "architecture:instructions"
+          ],
+          "outcomes": [
+            "Distinguish instruction latency from steady-state throughput."
+          ],
+          "practice": {
+            "task": "Find the time for eight instructions with two one-cycle stalls in this model.",
+            "hint": "Count the first completion separately.",
+            "solution": "The first finishes at 3, seven more cost seven cycles, and the stalls cost two. Total 12 cycles."
+          },
+          "checkpoint": {
+            "question": "Does ideal overlap shorten each instruction to one cycle?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "One completion per cycle still allows three cycles of latency."
+          },
+          "references": [
+            {
+              "title": "Practice architecture questions",
+              "url": "/pyq"
+            }
+          ]
+        },
+        {
+          "id": "architecture:cache",
+          "title": "Predict cache conflicts",
+          "description": "Map byte addresses to cache lines and identify conflict misses.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "architecture:pipeline"
+          ],
+          "outcomes": [
+            "Map byte addresses to cache lines and identify conflict misses."
+          ],
+          "practice": {
+            "task": "Trace 4, 7, 12, 5 from an empty cache with the same layout.",
+            "hint": "Blocks 1 and 3 both map to slot 1.",
+            "solution": "4 misses, 7 hits, 12 evicts block 1 and 5 reloads it. Three misses."
+          },
+          "checkpoint": {
+            "question": "Do addresses 3 and 4 share a block?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "Four-byte aligned blocks begin at 0 and 4."
+          },
+          "references": [
+            {
+              "title": "Practice architecture questions",
+              "url": "/pyq"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "architecture:capstone",
+          "title": "Choose a processor for an image filter",
+          "description": "Compute a crossover size and defend a CPU or GPU placement decision.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "architecture:cache"
+          ],
+          "outcomes": [
+            "Compute a crossover size and defend a CPU or GPU placement decision."
+          ],
+          "practice": {
+            "task": "Plan runs at 500 and 5000 pixels when GPU overhead drops to 3000 ns. Include a correctness check.",
+            "hint": "Recompute the equality before selecting a device.",
+            "solution": "The tie is at 1000 pixels. Use CPU for 500 (2000 vs 3500 ns) and GPU for 5000 (8000 vs 20000 ns). Compare every output with a scalar reference on identical inputs."
+          },
+          "checkpoint": {
+            "question": "Can this model predict performance of a different filter without measurements?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Different memory access and control flow change the fitted costs."
+          },
+          "references": [
+            {
+              "title": "Practice architecture questions",
+              "url": "/pyq"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
