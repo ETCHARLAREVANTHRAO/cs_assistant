@@ -1,4 +1,7 @@
 import os
+import time
+from google.auth.transport.requests import Request
+from google.oauth2 import id_token
 import json
 import firebase_admin
 from firebase_admin import credentials, auth
@@ -21,6 +24,24 @@ def _init_firebase():
     firebase_admin.initialize_app(cred)
     _initialized = True
 
+def _verify_id_token(token: str) -> dict:
+    project = os.getenv("LOCAL_FIREBASE_PROJECT_ID", "").strip()
+    if not project or os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip() or os.path.exists("firebase-service-account.json"):
+        _init_firebase()
+        return auth.verify_id_token(token)
+
+    # Local verification uses Google's signing certificates without granting database access.
+    claims = id_token.verify_firebase_token(token, Request(), audience=project)
+    uid = claims.get("sub")
+    if claims.get("iss") != f"https://securetoken.google.com/{project}" or claims.get("aud") != project:
+        raise ValueError("Unexpected Firebase project")
+    if not isinstance(uid, str) or not 1 <= len(uid) <= 128:
+        raise ValueError("Invalid Firebase subject")
+    if not isinstance(claims.get("auth_time"), int) or claims["auth_time"] > time.time():
+        raise ValueError("Invalid Firebase authentication time")
+    return {**claims, "uid": uid}
+
+
 _bearer = HTTPBearer(auto_error=False)
 _optional_bearer = HTTPBearer(auto_error=False)
 
@@ -32,8 +53,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials | None = Security(_be
             headers={"WWW-Authenticate": "Bearer"},
         )
     try:
-        _init_firebase()
-        decoded = auth.verify_id_token(credentials.credentials)
+        decoded = _verify_id_token(credentials.credentials)
         user_email = (decoded.get("email") or "").strip().lower()
         is_verified = decoded.get("email_verified", False)
         if user_email and not is_verified and user_email not in get_admin_emails():
@@ -56,8 +76,7 @@ def optional_verify_token(credentials: HTTPAuthorizationCredentials | None = Sec
     if credentials is None:
         return None
     try:
-        _init_firebase()
-        decoded = auth.verify_id_token(credentials.credentials)
+        decoded = _verify_id_token(credentials.credentials)
         user_email = (decoded.get("email") or "").strip().lower()
         is_verified = decoded.get("email_verified", False)
         if user_email and not is_verified and user_email not in get_admin_emails():
@@ -93,8 +112,7 @@ def verify_admin_token(credentials: HTTPAuthorizationCredentials | None = Securi
             headers={"WWW-Authenticate": "Bearer"},
         )
     try:
-        _init_firebase()
-        decoded = auth.verify_id_token(credentials.credentials)
+        decoded = _verify_id_token(credentials.credentials)
     except Exception as exc:
         raise HTTPException(
             status_code=401,
