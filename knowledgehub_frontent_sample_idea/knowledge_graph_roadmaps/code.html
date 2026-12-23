@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MyCSassistant — Knowledge Graph &amp; Learning Roadmaps</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed-variant": "#5516be",
+            "on-secondary-container": "#c4abff",
+            "outline-variant": "#464554",
+            "surface-container-highest": "#2e3545",
+            "on-background": "#dce2f7",
+            "on-secondary": "#3c0091",
+            "primary-fixed-dim": "#c0c1ff",
+            "inverse-primary": "#494bd6",
+            "surface-dim": "#0c1322",
+            "background": "#0c1322",
+            "surface-tint": "#c0c1ff",
+            "on-tertiary-container": "#00285d",
+            "surface-bright": "#323949",
+            "tertiary-fixed-dim": "#adc6ff",
+            "on-surface-variant": "#c7c4d7",
+            "surface-container-low": "#141b2b",
+            "primary": "#c0c1ff",
+            "primary-fixed": "#e1e0ff",
+            "secondary": "#d0bcff",
+            "error-container": "#93000a",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-tertiary-fixed": "#001a42",
+            "on-primary-container": "#0d0096",
+            "primary-container": "#8083ff",
+            "on-surface": "#dce2f7",
+            "surface-container": "#191f2f",
+            "on-primary": "#1000a9",
+            "on-error-container": "#ffdad6",
+            "surface-container-high": "#232a3a",
+            "tertiary": "#adc6ff",
+            "on-error": "#690005",
+            "inverse-surface": "#dce2f7",
+            "secondary-fixed": "#e9ddff",
+            "outline": "#908fa0",
+            "error": "#ffb4ab",
+            "surface-variant": "#2e3545",
+            "tertiary-fixed": "#d8e2ff",
+            "inverse-on-surface": "#293040",
+            "secondary-container": "#571bc1",
+            "secondary-fixed-dim": "#d0bcff",
+            "surface-container-lowest": "#070e1d",
+            "on-tertiary": "#002e6a",
+            "tertiary-container": "#4d8eff",
+            "on-secondary-fixed": "#23005c",
+            "on-tertiary-fixed-variant": "#004395",
+            "on-primary-fixed": "#07006c",
+            "surface": "#0c1322"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "code-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-mono": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .dot-grid {
+      background-image: radial-gradient(circle, rgba(192, 193, 255, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="sticky top-0 left-0 w-full bg-surface-container dark:bg-surface-container flex justify-between items-center px-4 py-3 z-40">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary dark:text-primary">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface dark:text-on-surface">MyCSassistant</span>
+</div>
+<!-- Desktop Navigation Cluster -->
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1">
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150 flex items-center gap-1.5" href="#">
+<span class="material-symbols-outlined text-[18px]">home</span>
+<span>Home</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150 flex items-center gap-1.5" href="#">
+<span class="material-symbols-outlined text-[18px]">explore</span>
+<span>Explore</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md bg-surface-container-high text-primary dark:text-primary font-semibold transition-all duration-150 flex items-center gap-1.5" href="#">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">hub</span>
+<span>Graph</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150 flex items-center gap-1.5" href="#">
+<span class="material-symbols-outlined text-[18px]">code</span>
+<span>Studio</span>
+</a>
+</nav>
+<button aria-label="Search" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</button>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 flex flex-col max-w-7xl w-full mx-auto px-4 md:px-margin pt-space-md pb-24 md:pb-space-lg gap-space-md">
+<!-- Top Controls Row: Segmented Toggle + Search & Filter Chips -->
+<section class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm">
+<!-- Segmented Toggle -->
+<div aria-label="View Mode" class="inline-flex p-1 rounded-xl bg-surface-container-low border border-outline-variant/40 self-start" role="tablist">
+<button aria-selected="true" class="px-4 py-1.5 rounded-lg font-label-md text-label-md bg-primary-container text-on-primary-container font-semibold transition-all duration-150" id="tab-graph" role="tab">
+          Knowledge Graph
+        </button>
+<button aria-selected="false" class="px-4 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-150" id="tab-roadmaps" role="tab">
+          Learning Roadmaps
+        </button>
+</div>
+<!-- Search Bar & Filter Chips -->
+<div class="flex flex-col sm:flex-row sm:items-center gap-space-sm flex-1 lg:max-w-2xl lg:justify-end">
+<div class="relative flex-1 sm:max-w-xs">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 transition-all" id="node-search" placeholder="Filter concepts..." type="text"/>
+</div>
+<div aria-label="Concept Filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" role="group">
+<button class="filter-chip px-3 py-1 rounded-full font-label-mono text-label-mono bg-primary-container/20 text-primary border border-primary/40 transition-all whitespace-nowrap" data-filter="all">All</button>
+<button class="filter-chip px-3 py-1 rounded-full font-label-mono text-label-mono bg-surface-container-low text-on-surface-variant border border-outline-variant/40 hover:border-outline transition-all whitespace-nowrap" data-filter="cs">CS</button>
+<button class="filter-chip px-3 py-1 rounded-full font-label-mono text-label-mono bg-surface-container-low text-on-surface-variant border border-outline-variant/40 hover:border-outline transition-all whitespace-nowrap" data-filter="ai">AI</button>
+<button class="filter-chip px-3 py-1 rounded-full font-label-mono text-label-mono bg-surface-container-low text-on-surface-variant border border-outline-variant/40 hover:border-outline transition-all whitespace-nowrap" data-filter="completed">Completed</button>
+</div>
+</div>
+</section>
+<!-- Interactive Zoomable Graph Canvas -->
+<section class="relative flex-1 min-h-[460px] md:min-h-[540px] rounded-xl bg-surface-container-lowest border border-outline-variant/40 overflow-hidden dot-grid flex flex-col">
+<!-- Canvas Legend (Top Left) -->
+<div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant/40">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">Completed</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">In Progress</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">AI Core</span>
+</div>
+</div>
+<!-- Zoom Controls (Top Right) -->
+<div class="absolute top-3 right-3 z-20 flex items-center gap-1 p-1 rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant/40">
+<button aria-label="Zoom out" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all" id="zoom-out" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="px-2 font-label-mono text-label-mono text-on-surface select-none" id="zoom-level">100%</span>
+<button aria-label="Zoom in" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all" id="zoom-in" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<div class="w-px h-4 bg-outline-variant/50 mx-0.5"></div>
+<button aria-label="Reset view" class="px-2 h-8 rounded-lg flex items-center gap-1 font-label-mono text-label-mono text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all" id="zoom-reset" type="button">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+<span class="hidden sm:inline">Reset</span>
+</button>
+</div>
+<!-- Graph Viewport -->
+<div class="flex-1 w-full h-full overflow-auto flex items-center justify-center p-6 md:p-10" id="graph-viewport">
+<div class="relative w-[860px] h-[340px] transition-transform duration-200 ease-out origin-center" id="graph-stage">
+<!-- Directional Prerequisite Edges (SVG) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewbox="0 0 860 340" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrow-completed" markerheight="8" markerwidth="8" orient="auto" refx="6" refy="4">
+<path d="M0,1 L6,4 L0,7 Z" fill="#adc6ff"></path>
+</marker>
+<marker id="arrow-progress" markerheight="8" markerwidth="8" orient="auto" refx="6" refy="4">
+<path d="M0,1 L6,4 L0,7 Z" fill="#8083ff"></path>
+</marker>
+<marker id="arrow-ai" markerheight="8" markerwidth="8" orient="auto" refx="6" refy="4">
+<path d="M0,1 L6,4 L0,7 Z" fill="#d0bcff"></path>
+</marker>
+<marker id="arrow-muted" markerheight="8" markerwidth="8" orient="auto" refx="6" refy="4">
+<path d="M0,1 L6,4 L0,7 Z" fill="#464554"></path>
+</marker>
+</defs>
+<!-- Python -> Math for AI -->
+<path d="M 118 165 C 145 165, 155 105, 188 105" marker-end="url(#arrow-completed)" stroke="#adc6ff" stroke-opacity="0.7" stroke-width="2"></path>
+<!-- Math for AI -> Machine Learning -->
+<path d="M 308 105 C 340 105, 348 165, 380 165" marker-end="url(#arrow-progress)" stroke="#8083ff" stroke-opacity="0.8" stroke-width="2"></path>
+<!-- Machine Learning -> Deep Learning -->
+<path d="M 498 165 C 522 165, 526 225, 548 225" marker-end="url(#arrow-progress)" stroke="#8083ff" stroke-opacity="0.8" stroke-width="2"></path>
+<!-- Deep Learning -> Transformers -->
+<path d="M 652 225 C 675 225, 675 130, 650 115" marker-end="url(#arrow-ai)" stroke="#d0bcff" stroke-width="2.5"></path>
+<!-- Transformers -> LLMs -->
+<path d="M 650 95 C 690 95, 705 95, 732 95" marker-end="url(#arrow-ai)" stroke="#d0bcff" stroke-opacity="0.7" stroke-width="2"></path>
+<!-- LLMs -> RAG & Agents -->
+<path d="M 790 125 C 790 165, 790 185, 790 212" marker-end="url(#arrow-muted)" stroke="#464554" stroke-dasharray="4 4" stroke-width="2"></path>
+</svg>
+<!-- Node 1: Python (Completed) -->
+<button class="graph-node absolute w-[112px] p-2.5 rounded-xl bg-surface-container border border-tertiary/60 hover:border-tertiary text-left transition-all cursor-pointer" data-category="cs completed" data-node="python" style="left: 10px; top: 138px;" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-tertiary">CS</span>
+<span class="material-symbols-outlined text-[14px] text-tertiary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface font-semibold truncate">Python</div>
+</button>
+<!-- Node 2: Math for AI (Completed) -->
+<button class="graph-node absolute w-[120px] p-2.5 rounded-xl bg-surface-container border border-tertiary/60 hover:border-tertiary text-left transition-all cursor-pointer" data-category="ai completed" data-node="math" style="left: 192px; top: 78px;" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-tertiary">AI</span>
+<span class="material-symbols-outlined text-[14px] text-tertiary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface font-semibold truncate">Math for AI</div>
+</button>
+<!-- Node 3: Machine Learning (In Progress) -->
+<button class="graph-node absolute w-[128px] p-2.5 rounded-xl bg-surface-container border border-primary-container/80 hover:border-primary text-left transition-all cursor-pointer" data-category="ai" data-node="ml" style="left: 384px; top: 138px;" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-primary">AI</span>
+<span class="font-label-mono text-label-mono text-primary">68%</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface font-semibold truncate">Machine Learning</div>
+</button>
+<!-- Node 4: Deep Learning -->
+<button class="graph-node absolute w-[120px] p-2.5 rounded-xl bg-surface-container border border-outline-variant/60 hover:border-primary text-left transition-all cursor-pointer" data-category="ai" data-node="dl" style="left: 552px; top: 198px;" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-on-surface-variant">AI</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">30%</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface font-semibold truncate">Deep Learning</div>
+</button>
+<!-- Node 5: Transformers (Selected, Purple) -->
+<button class="graph-node absolute w-[132px] p-2.5 rounded-xl bg-secondary-container/40 border-2 border-secondary shadow-[0_0_20px_rgba(208,188,255,0.2)] text-left transition-all cursor-pointer" data-category="ai" data-node="transformers" style="left: 526px; top: 68px;" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-secondary">SELECTED</span>
+<span class="font-label-mono text-label-mono text-secondary">45%</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface font-semibold truncate">Transformers</div>
+</button>
+<!-- Node 6: LLMs -->
+<button class="graph-node absolute w-[108px] p-2.5 rounded-xl bg-surface-container border border-outline-variant/50 hover:border-secondary text-left transition-all cursor-pointer" data-category="ai" data-node="llms" style="left: 736px; top: 68px;" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-on-surface-variant">AI</span>
+<span class="material-symbols-outlined text-[14px] text-outline">lock_open</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface font-semibold truncate">LLMs</div>
+</button>
+<!-- Node 7: RAG & Agents -->
+<button class="graph-node absolute w-[120px] p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-outline text-left opacity-80 transition-all cursor-pointer" data-category="ai" data-node="rag" style="left: 730px; top: 216px;" type="button">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-outline">AI</span>
+<span class="material-symbols-outlined text-[14px] text-outline">lock</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface-variant font-semibold truncate">RAG &amp; Agents</div>
+</button>
+</div>
+</div>
+<!-- Bottom Slide-Up Concept Preview Sheet -->
+<div class="relative z-30 mx-3 mb-3 md:mx-4 md:mb-4 rounded-xl bg-surface-container border border-outline-variant/60 p-space-md shadow-[0_16px_32px_rgba(0,0,0,0.45)]" id="preview-sheet">
+<div class="w-10 h-1 rounded-full bg-outline-variant/60 mx-auto mb-3 md:hidden"></div>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="space-y-1.5 flex-1">
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-secondary-container/40 border border-secondary/40 font-label-mono text-label-mono text-secondary">AI ARCHITECTURE</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="sheet-title">Transformers</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-2xl" id="sheet-desc">
+              Self-attention neural architecture enabling parallel sequence modeling and long-range context representation across tokens.
+            </p>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
+<div class="flex items-center gap-1.5">
+<span class="font-label-mono text-label-mono text-outline">PREREQUISITES:</span>
+<span class="font-code-sm text-code-sm text-tertiary" id="sheet-prereqs">Deep Learning, Attention</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center gap-space-md md:min-w-[280px] justify-end">
+<!-- Progress -->
+<div class="flex-1 min-w-[140px]">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-on-surface-variant">MASTERY</span>
+<span class="font-label-mono text-label-mono text-secondary font-semibold" id="sheet-progress-text">45%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-secondary transition-all duration-300" id="sheet-progress-bar" style="width: 45%;"></div>
+</div>
+</div>
+<!-- CTA Button -->
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold hover:bg-primary transition-all active:scale-95 flex items-center justify-center gap-1.5 whitespace-nowrap" type="button">
+<span>Start Learning</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-surface-container dark:bg-surface-container flex justify-around items-center px-2 py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">home</span>
+<span class="font-label-md text-label-md">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+<span class="font-label-md text-label-md">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-3 py-1.5 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">hub</span>
+<span class="font-label-md text-label-md">Graph</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">code</span>
+<span class="font-label-md text-label-md">Studio</span>
+</a>
+</nav>
+<script>
+    (function () {
+      let scale = 1;
+      const stage = document.getElementById('graph-stage');
+      const zoomLabel = document.getElementById('zoom-level');
+
+      function updateZoom(nextScale) {
+        scale = Math.min(1.5, Math.max(0.6, nextScale));
+        stage.style.transform = `scale(${scale.toFixed(2)})`;
+        zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      document.getElementById('zoom-in').addEventListener('click', () => updateZoom(scale + 0.1));
+      document.getElementById('zoom-out').addEventListener('click', () => updateZoom(scale - 0.1));
+      document.getElementById('zoom-reset').addEventListener('click', () => updateZoom(1));
+
+      // Segmented Toggle
+      const tabGraph = document.getElementById('tab-graph');
+      const tabRoadmaps = document.getElementById('tab-roadmaps');
+      function setTab(activeTab, inactiveTab) {
+        activeTab.classList.add('bg-primary-container', 'text-on-primary-container', 'font-semibold');
+        activeTab.classList.remove('text-on-surface-variant');
+        activeTab.setAttribute('aria-selected', 'true');
+
+        inactiveTab.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-semibold');
+        inactiveTab.classList.add('text-on-surface-variant');
+        inactiveTab.setAttribute('aria-selected', 'false');
+      }
+      tabGraph.addEventListener('click', () => setTab(tabGraph, tabRoadmaps));
+      tabRoadmaps.addEventListener('click', () => setTab(tabRoadmaps, tabGraph));
+
+      // Filter Chips
+      const chips = document.querySelectorAll('.filter-chip');
+      const nodes = document.querySelectorAll('.graph-node');
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          chips.forEach((c) => {
+            c.classList.remove('bg-primary-container/20', 'text-primary', 'border-primary/40');
+            c.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant/40');
+          });
+          chip.classList.add('bg-primary-container/20', 'text-primary', 'border-primary/40');
+          chip.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant/40');
+
+          const filter = chip.dataset.filter;
+          nodes.forEach((node) => {
+            const cats = node.dataset.category || '';
+            if (filter === 'all' || cats.includes(filter)) {
+              node.classList.remove('opacity-25');
+            } else {
+              node.classList.add('opacity-25');
+            }
+          });
+        });
+      });
+
+      // Search Filter
+      const searchInput = document.getElementById('node-search');
+      searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        nodes.forEach((node) => {
+          const text = node.textContent.toLowerCase();
+          if (!q || text.includes(q)) {
+            node.classList.remove('opacity-25');
+          } else {
+            node.classList.add('opacity-25');
+          }
+        });
+      });
+
+      // Node Selection -> Update Preview Sheet
+      const nodeData = {
+        python: {
+          title: 'Python',
+          desc: 'Core programming syntax, data structures, and object-oriented patterns for scientific computing.',
+          prereqs: 'None (Foundational)',
+          progress: 100
+        },
+        math: {
+          title: 'Math for AI',
+          desc: 'Linear algebra, multivariable calculus, and probability distributions powering modern ML.',
+          prereqs: 'Python',
+          progress: 100
+        },
+        ml: {
+          title: 'Machine Learning',
+          desc: 'Supervised and unsupervised learning algorithms, regularization, and model evaluation.',
+          prereqs: 'Python, Math for AI',
+          progress: 68
+        },
+        dl: {
+          title: 'Deep Learning',
+          desc: 'Backpropagation, convolutional networks, and optimization techniques for deep architectures.',
+          prereqs: 'Machine Learning',
+          progress: 30
+        },
+        transformers: {
+          title: 'Transformers',
+          desc: 'Self-attention neural architecture enabling parallel sequence modeling and long-range context representation across tokens.',
+          prereqs: 'Deep Learning, Attention',
+          progress: 45
+        },
+        llms: {
+          title: 'LLMs',
+          desc: 'Pretraining, instruction tuning, alignment (RLHF), and scaling laws for large language models.',
+          prereqs: 'Transformers',
+          progress: 10
+        },
+        rag: {
+          title: 'RAG & Agents',
+          desc: 'Retrieval-augmented generation, vector indexing, and autonomous tool-using agent workflows.',
+          prereqs: 'LLMs',
+          progress: 0
+        }
+      };
+
+      const sheetTitle = document.getElementById('sheet-title');
+      const sheetDesc = document.getElementById('sheet-desc');
+      const sheetPrereqs = document.getElementById('sheet-prereqs');
+      const sheetProgressText = document.getElementById('sheet-progress-text');
+      const sheetProgressBar = document.getElementById('sheet-progress-bar');
+
+      nodes.forEach((node) => {
+        node.addEventListener('click', () => {
+          const key = node.dataset.node;
+          const info = nodeData[key];
+          if (!info) return;
+          sheetTitle.textContent = info.title;
+          sheetDesc.textContent = info.desc;
+          sheetPrereqs.textContent = info.prereqs;
+          sheetProgressText.textContent = `${info.progress}%`;
+          sheetProgressBar.style.width = `${info.progress}%`;
+        });
+      });
+    })();
+  </script>
+</body></html>

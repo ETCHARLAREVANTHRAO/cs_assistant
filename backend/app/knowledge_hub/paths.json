@@ -1,0 +1,15 @@
+[
+ ["software","Software Engineer",["linked-lists","binary-search","merge-sort","graph-traversal","rest-apis"]],
+ ["ai","AI Engineer",["linear-regression","gradient-descent","neural-networks","backpropagation","transformer-architecture"]],
+ ["ml","Machine Learning Engineer",["linear-regression","gradient-descent","backpropagation","embeddings"]],
+ ["generative","Generative AI Engineer",["tokenization","attention-mechanism","large-language-models","retrieval-augmented-generation"]],
+ ["agentic","Agentic AI Engineer",["large-language-models","tool-calling","ai-agents"]],
+ ["backend","Backend Developer",["database-normalization","sql-joins","http","rest-apis","microservices"]],
+ ["frontend","Frontend Developer",["http","rest-apis","binary-search","merge-sort"]],
+ ["full-stack","Full Stack Developer",["http","rest-apis","database-normalization","sql-joins","microservices"]],
+ ["data","Data Scientist",["sql-joins","linear-regression","gradient-descent","neural-networks"]],
+ ["devops","DevOps Engineer",["cpu-scheduling","virtual-memory","tcp-three-way-handshake","http","microservices"]],
+ ["cloud","Cloud Engineer",["virtual-memory","tcp-three-way-handshake","rest-apis","microservices"]],
+ ["security","Cybersecurity Engineer",["virtual-memory","tcp-three-way-handshake","http","rest-apis"]],
+ ["gate","GATE Computer Science",["binary-search","merge-sort","binary-search-trees","graph-traversal","cpu-scheduling","virtual-memory","database-normalization","sql-joins","tcp-three-way-handshake"]]
+]

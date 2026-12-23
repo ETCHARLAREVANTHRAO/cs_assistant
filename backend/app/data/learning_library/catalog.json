@@ -1,0 +1,1875 @@
+{
+  "schema_version": 1,
+  "courses": [
+    {
+      "id": "terminal-and-git",
+      "domain": "Computing Foundations",
+      "title": "Terminal and Git Foundations",
+      "description": "Navigate a project, inspect files, and build the command-line skills used in software development.",
+      "modules": [
+        {
+          "id": "working-with-files",
+          "title": "Working with Files",
+          "lessons": [
+            {
+              "id": "terminal-and-git:terminal-paths",
+              "title": "Find Your Way Around the Terminal",
+              "description": "Read absolute and relative paths and navigate a project with confidence.",
+              "level": "Foundations",
+              "minutes": 15,
+              "status": "published",
+              "prerequisites": [],
+              "outcomes": [
+                "Distinguish the terminal, shell, and working directory.",
+                "Predict where a relative path resolves before running a command.",
+                "Navigate a project folder using a parent path and a quoted folder name."
+              ],
+              "practice": {
+                "task": "You are in the docs folder of the sample project. Write a command to move into Study Notes. Then name the absolute path to README.md in your practice project.",
+                "hint": "Move up to the project root before naming the sibling directory. Keep the folder name inside quotes.",
+                "solution": "In PowerShell or Bash, run `cd '../Study Notes'`. The README is at the root of your practice project, one directory above Study Notes. Run `pwd` from Study Notes to find the full path to that folder, then replace its final segment with `README.md`."
+              },
+              "checkpoint": {
+                "question": "From lab/docs, which relative path refers to lab/README.md?",
+                "choices": ["./README.md", "../README.md", "docs/README.md"],
+                "correct_index": 1,
+                "explanation": "Two dots refer to the parent. From lab/docs, the parent is lab."
+              }
+            },
+            {
+              "id": "terminal-and-git:inspect-text-files",
+              "title": "Read and Search Text Files",
+              "description": "Inspect project instructions and find matching lines without modifying a file.",
+              "level": "Foundations",
+              "minutes": 15,
+              "status": "published",
+              "prerequisites": ["terminal-and-git:terminal-paths"],
+              "outcomes": [
+                "Distinguish listing a directory, reading a file, and searching its contents.",
+                "Search a file for a word and interpret line-numbered results.",
+                "Use paths consistently when working from a subdirectory."
+              ],
+              "practice": {
+                "task": "From the docs subdirectory, find each line of the parent README.md that contains the word check. Predict the line numbers before running the command.",
+                "hint": "Refer to the file with ../README.md and request line numbers.",
+                "solution": "In Bash run `grep -n 'check' ../README.md`. In PowerShell run `Select-String -Path '../README.md' -Pattern 'check' -CaseSensitive`. With the sample file, the matches are lines 2 and 3."
+              },
+              "checkpoint": {
+                "question": "A text search returns the same word on two matching lines. What should you count to find the number of occurrences?",
+                "choices": ["The matching lines only", "The individual matches within the matching lines", "The number of files in the directory"],
+                "correct_index": 1,
+                "explanation": "The number of lines and the number of matches are different quantities. A matching line can contain the word multiple times."
+              }
+            },
+            {
+              "id": "terminal-and-git:pipelines-and-exit-codes",
+              "title": "Combine Commands with Pipelines",
+              "description": "Pass results between commands, count matches, and distinguish output from exit status.",
+              "level": "Foundations",
+              "minutes": 20,
+              "status": "published",
+              "prerequisites": ["terminal-and-git:inspect-text-files"],
+              "outcomes": [
+                "Explain what each stage consumes and emits.",
+                "Count matching lines using Bash or PowerShell.",
+                "Identify why a final command can succeed when an earlier command failed."
+              ],
+              "practice": {
+                "task": "From the practice project root, count lines in README.md containing the literal text setup. Then predict the count and what a direct search reports for missing-text.",
+                "hint": "The search finds matching lines. A second pipeline stage counts those lines or match objects.",
+                "solution": "For setup, Bash: `grep -F 'setup' README.md | wc -l`. PowerShell: `(Select-String -LiteralPath 'README.md' -SimpleMatch -Pattern 'setup' -CaseSensitive | Measure-Object).Count`. The count is 1. For missing-text, the count is 0. A direct Bash grep returns exit status 1 for no matches. A PowerShell Select-String against an existing readable file returns no objects for no matches."
+              },
+              "checkpoint": {
+                "question": "In a default Bash pipeline, grep fails to open a file and wc counts zero input lines. What can the pipeline report?",
+                "choices": ["wc can succeed and the pipeline can exit 0", "The shell always reports the grep exit code", "wc writes the grep error into the file"],
+                "correct_index": 0,
+                "explanation": "By default Bash uses the final command’s status for the pipeline. Check the source file and, when appropriate, use pipefail to surface an earlier nonzero status."
+              }
+            }
+          ]
+        },
+        {
+          "id": "local-version-control",
+          "title": "Local Version Control",
+          "lessons": [
+            {
+              "id": "terminal-and-git:snapshots-and-commits",
+              "title": "Stage Changes and Make a Git Commit",
+              "description": "Create a practice repository and trace a change from your working tree to a commit.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": ["terminal-and-git:pipelines-and-exit-codes"],
+              "outcomes": [
+                "Distinguish the working tree, staging area, and committed history.",
+                "Use status and staged diffs to inspect what a commit will contain.",
+                "Write a commit message that describes one change."
+              ],
+              "practice": {
+                "task": "Append a short verification instruction to README.md. Inspect it before staging, inspect it again after staging, then record it in a commit. Check your final status.",
+                "hint": "Compare git diff with git diff --cached. The latter shows the staged changes.",
+                "solution": "Run `git diff -- README.md`, then `git add -- README.md` and `git diff --cached -- README.md`. Run `git commit -m 'Document the verification step'` and `git status --short`. The final output is empty when there are no additional edits or untracked files."
+              },
+              "checkpoint": {
+                "question": "You stage README.md and then edit it again. Which version goes into a plain git commit?",
+                "choices": ["The newest version on disk", "The version staged when git add ran", "Both versions as separate commits"],
+                "correct_index": 1,
+                "explanation": "The commit records the staged snapshot. Run git add again when you want to include the newest edits."
+              }
+            },
+            {
+              "id": "terminal-and-git:history-and-undo",
+              "title": "Read History and Undo a Commit",
+              "description": "Inspect what changed, unstage an edit, and reverse a committed change with a new commit.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": ["terminal-and-git:snapshots-and-commits"],
+              "outcomes": [
+                "Use log and show to inspect commit history.",
+                "Unstage a file while preserving its working-tree edits.",
+                "Revert a disposable commit and explain the resulting history."
+              ],
+              "practice": {
+                "task": "In the practice repo, append a harmless test line to README.md. Stage and unstage it, verify the line remains, then commit it and reverse that commit.",
+                "hint": "Use git restore --staged for the staging area. Use git revert for a new commit that reverses an earlier change.",
+                "solution": "Run `git add -- README.md`, `git restore --staged -- README.md`, and `git diff -- README.md`. Stage again and run `git commit -m 'Add a temporary test line'` followed by `git revert --no-edit HEAD`. Run `git log -2 --oneline` to see both commits."
+              },
+              "checkpoint": {
+                "question": "Which action records a reversal and keeps the original commit in history?",
+                "choices": ["git log --oneline", "git restore --staged", "git revert"],
+                "correct_index": 2,
+                "explanation": "A revert creates a new commit that reverses an earlier change. The original remains visible in the log."
+              }
+            },
+            {
+              "id": "terminal-and-git:branches-and-conflicts",
+              "title": "Branch, Merge, and Resolve a Conflict",
+              "description": "Develop a change on a branch and resolve competing edits in a controlled practice repository.",
+              "level": "Applied",
+              "minutes": 35,
+              "status": "published",
+              "prerequisites": ["terminal-and-git:history-and-undo"],
+              "outcomes": [
+                "Explain how branches name lines of work.",
+                "Create and switch branches, then merge work deliberately.",
+                "Resolve a content conflict and verify that the merge is complete."
+              ],
+              "practice": {
+                "task": "After resolving the worked example, use git log to show the merged history. Explain why simply editing the conflict markers is insufficient to complete a merge.",
+                "hint": "The editor changes the working tree. Git still needs the resolved file staged and the merge recorded.",
+                "solution": "Run `git status`, then `git log --oneline --graph --all`. During the merge, stage the resolved README with `git add -- README.md` and finish with `git commit -m 'Merge the verification note'`. Editing alone leaves Git’s index unresolved."
+              },
+              "checkpoint": {
+                "question": "After editing a conflicted file so it contains the intended final text, what signals to Git that the conflict is resolved?",
+                "choices": ["Close the editor", "Run git add on the resolved file", "Run git log"],
+                "correct_index": 1,
+                "explanation": "Staging the file replaces its unmerged entries with the resolved content. Then finish the merge commit."
+              }
+            }
+          ]
+        },
+        {
+          "id": "collaboration-and-capstone",
+          "title": "Collaboration and Capstone",
+          "lessons": [
+            {
+              "id": "terminal-and-git:remotes-and-collaboration",
+              "title": "Share Work with a Git Remote",
+              "description": "Use a local remote to practice clone, push, fetch, and fast-forward updates.",
+              "level": "Applied",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": ["terminal-and-git:branches-and-conflicts"],
+              "outcomes": [
+                "Distinguish a local branch, a remote, and a remote-tracking branch.",
+                "Push a branch and observe it from another clone.",
+                "Fetch remote work and update a local branch without creating an unexpected merge."
+              ],
+              "practice": {
+                "task": "In the peer clone, make a second commit and push to main. In the first clone, fetch and compare main with origin/main before updating.",
+                "hint": "git fetch updates your view of the remote. Inspect main..origin/main before pointing main at the newer commit.",
+                "solution": "In the peer clone, stage, commit, and run `git push`. In the first clone run `git fetch origin`, `git log --oneline main..origin/main`, and `git merge --ff-only origin/main` while on main. The comparison becomes empty after the fast-forward."
+              },
+              "checkpoint": {
+                "question": "What does git fetch origin update in an ordinary clone?",
+                "choices": ["The working-tree files immediately", "The configured remote-tracking refs and downloaded objects", "The remote repository’s main branch"],
+                "correct_index": 1,
+                "explanation": "Fetch downloads updates and refreshes refs such as origin/main. Integrating those updates into the checked-out branch is a separate step."
+              },
+              "references": [
+                {"title": "Read a public repository with GitHub Analyzer", "url": "/github-analyzer"}
+              ]
+            },
+            {
+              "id": "terminal-and-git:course-capstone",
+              "title": "Capstone — Deliver a Documentation Change",
+              "description": "Navigate, inspect, stage, review, merge, and verify a small change from a second clone.",
+              "level": "Applied",
+              "minutes": 40,
+              "status": "published",
+              "prerequisites": ["terminal-and-git:remotes-and-collaboration"],
+              "outcomes": [
+                "Complete a small Git workflow independently using two local clones.",
+                "Use inspection commands to show precisely what changed and where.",
+                "Verify that the final change reached the remote and leaves a clean working tree."
+              ],
+              "practice": {
+                "task": "Add PROJECT_NOTES.md on a new branch with a heading, one setup step, and one verification step. Inspect, stage, commit, merge, and push the change. Update the second clone and prove that the new file and commit arrived.",
+                "hint": "Compare your work before staging, after staging, and after committing. Keep main current and use a fast-forward check when the branches have a linear relationship.",
+                "solution": "Run `git switch -c docs/add-project-notes`, create the file, and inspect it. Stage it with `git add -- PROJECT_NOTES.md`, inspect `git diff --cached`, and commit. Switch to main, ensure it is current, merge with `git merge --ff-only docs/add-project-notes`, and push. In the peer clone, run `git pull --ff-only`, read the file, compare `git log -1 --oneline` in both clones, and confirm both report an empty `git status --short`."
+              },
+              "checkpoint": {
+                "question": "Which evidence best shows that the change made it through the whole workflow?",
+                "choices": ["The file appears in the first clone’s editor", "Git status is empty in the first clone", "The second clone pulls the commit and contains the expected file"],
+                "correct_index": 2,
+                "explanation": "The second clone verifies that the commit and its contents reached the shared remote. A local clean state alone does not prove that."
+              },
+              "references": [
+                {"title": "Apply the workflow in Project Studio", "url": "/projects"},
+                {"title": "Continue to Python Foundations", "url": "/learning/lessons/python-foundations/values-and-expressions"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python-foundations",
+      "domain": "Programming and Paradigms",
+      "title": "Python Foundations",
+      "description": "Write small Python programs that turn data into reliable results, then build a tested command-line summary.",
+      "modules": [
+        {
+          "id": "programming-basics",
+          "title": "Values, Decisions, and Collections",
+          "lessons": [
+            {
+              "id": "python-foundations:values-and-expressions",
+              "title": "Values, Types, and Expressions",
+              "description": "Predict expression results and convert input before doing arithmetic.",
+              "level": "Foundations",
+              "minutes": 20,
+              "status": "published",
+              "prerequisites": [
+                "terminal-and-git:course-capstone"
+              ],
+              "outcomes": [
+                "Distinguish integers, floats, strings, and booleans.",
+                "Convert numeric text explicitly.",
+                "Use parentheses to make the order of calculation clear."
+              ],
+              "practice": {
+                "task": "Start with the text '7'. Convert it, add 5, and explain why adding the two text versions gives a different result.",
+                "hint": "Use int for text containing a whole number.",
+                "solution": "`int('7') + 5` returns `12`. `'7' + '5'` returns `'75'` because `+` concatenates strings."
+              },
+              "checkpoint": {
+                "question": "What is the type of `int('7') + 5`?",
+                "choices": [
+                  "str",
+                  "int",
+                  "bool"
+                ],
+                "correct_index": 1,
+                "explanation": "Both operands are integers, so integer addition returns an integer."
+              }
+            },
+            {
+              "id": "python-foundations:decisions-and-loops",
+              "title": "Make Decisions and Repeat Work",
+              "description": "Use Boolean conditions and loops to turn a rule into a repeatable calculation.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "python-foundations:values-and-expressions"
+              ],
+              "outcomes": [
+                "Use if, elif, and else to select a branch.",
+                "Trace a for loop and a running total.",
+                "Test a condition at its boundary."
+              ],
+              "practice": {
+                "task": "Given [10, 20, 40], count the values of at least 20 and calculate their total.",
+                "hint": "Use separate counters for how many values qualify and how large those values are.",
+                "solution": "The values 20 and 40 qualify. Increment the count once per match and add each matching value to the total. The result is count 2 and total 60."
+              },
+              "checkpoint": {
+                "question": "Which comparison includes a value exactly equal to 20?",
+                "choices": [
+                  "value > 20",
+                  "value >= 20",
+                  "value < 20"
+                ],
+                "correct_index": 1,
+                "explanation": "The greater-than-or-equal operator includes equality."
+              }
+            },
+            {
+              "id": "python-foundations:lists-and-dictionaries",
+              "title": "Choose Lists, Sets, and Dictionaries",
+              "description": "Represent ordered records, unique values, and lookup tables.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "python-foundations:decisions-and-loops"
+              ],
+              "outcomes": [
+                "Choose a collection based on the operation you need.",
+                "Use a dictionary to group records by key.",
+                "Explain how a missing key affects a lookup."
+              ],
+              "practice": {
+                "task": "Given the subjects OS, DB, OS, CN, DB, OS, build a frequency table. Which subject appears most often?",
+                "hint": "Loop over the subjects and use counts.get(subject, 0) for an unseen key.",
+                "solution": "The table is `{'OS': 3, 'DB': 2, 'CN': 1}`. Update each key by adding one to its previous count. OS has the highest count."
+              },
+              "checkpoint": {
+                "question": "Which collection best represents one running total per subject?",
+                "choices": [
+                  "A set of subject names",
+                  "A dictionary from subject name to total",
+                  "A string containing space-separated names"
+                ],
+                "correct_index": 1,
+                "explanation": "A dictionary maps each unique key to its associated value."
+              }
+            }
+          ]
+        },
+        {
+          "id": "reusable-programs",
+          "title": "Functions, Files, and Capstone",
+          "lessons": [
+            {
+              "id": "python-foundations:functions-and-tests",
+              "title": "Extract Functions and Check Their Results",
+              "description": "Use parameters, return values, and focused tests.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "python-foundations:lists-and-dictionaries"
+              ],
+              "outcomes": [
+                "Extract a function with a clear input and output.",
+                "Explain the difference between return and print.",
+                "Test a normal case and an edge case."
+              ],
+              "practice": {
+                "task": "Write count_long(durations, limit) to return the number of durations of at least limit. Try [15, 25, 25] at 25 and an empty list.",
+                "hint": "Count matches inside the function and return after the loop.",
+                "solution": "Initialize a counter to zero, increment it for each value that meets `value >= limit`, and return it. The two tests return 2 and 0."
+              },
+              "checkpoint": {
+                "question": "What does a function return when execution reaches its end without a return statement?",
+                "choices": [
+                  "0",
+                  "An empty string",
+                  "None"
+                ],
+                "correct_index": 2,
+                "explanation": "Python returns None when control reaches the end of a function without an explicit value."
+              }
+            },
+            {
+              "id": "python-foundations:files-and-errors",
+              "title": "Read Files and Handle Expected Errors",
+              "description": "Read UTF-8 text and separate conversion from validation.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "python-foundations:functions-and-tests"
+              ],
+              "outcomes": [
+                "Open text files with a context manager.",
+                "Parse numbers from text while handling expected conversion errors.",
+                "Check a business rule after parsing."
+              ],
+              "practice": {
+                "task": "How should the parser handle a blank line, the text 'oops', and the integer text '-5' when minutes must be positive?",
+                "hint": "A successful conversion only tells you the type is correct.",
+                "solution": "Skip blank lines. Reject 'oops' because int raises ValueError. Reject '-5' after parsing because it violates the positive-minutes rule."
+              },
+              "checkpoint": {
+                "question": "Why is `int('-5')` insufficient validation for a duration?",
+                "choices": [
+                  "It raises an error for every negative number",
+                  "It returns a negative integer successfully",
+                  "It silently changes the number to positive"
+                ],
+                "correct_index": 1,
+                "explanation": "The conversion succeeds. A separate range check enforces the duration rule."
+              }
+            },
+            {
+              "id": "python-foundations:capstone",
+              "title": "Capstone — Summarize a Study Log",
+              "description": "Build a tested script that groups study time and reports invalid lines.",
+              "level": "Applied",
+              "minutes": 40,
+              "status": "published",
+              "prerequisites": [
+                "python-foundations:files-and-errors"
+              ],
+              "outcomes": [
+                "Parse records safely and report invalid rows.",
+                "Aggregate minutes by subject.",
+                "Verify the result with reproducible checks."
+              ],
+              "practice": {
+                "task": "Create a script that reads rows in the form subject,minutes. Skip blank rows, report invalid rows by number, and print totals by subject. Verify an empty input and an invalid number.",
+                "hint": "Use split(',', 1), strip both fields, and catch the ValueError from int. Aggregate only validated rows.",
+                "solution": "Keep parsing and grouping in a function. Add the current minutes to totals.get(subject, 0). For Python,20; Git,15; Python,25; and SQL,broken the expected totals are Python 45 and Git 15, with row 4 rejected."
+              },
+              "checkpoint": {
+                "question": "Which test verifies that a malformed row stays out of the totals?",
+                "choices": [
+                  "Check that the script prints a heading",
+                  "Provide SQL,broken and assert row 4 is rejected and SQL is absent",
+                  "Check that the input file exists"
+                ],
+                "correct_index": 1,
+                "explanation": "A valid check verifies both the rejection report and the resulting aggregation."
+              },
+              "references": [
+                {
+                  "title": "Continue to Problem Solving and Debugging",
+                  "url": "/learning/lessons/problem-solving-debugging/inputs-and-invariants"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "problem-solving-debugging",
+      "domain": "Computing Foundations",
+      "title": "Problem Solving and Debugging",
+      "description": "Turn vague reports into reproducible failures, identify their cause, and prove the fix with regression tests.",
+      "modules": [
+        {
+          "id": "reason-about-code",
+          "title": "Reason About the Problem",
+          "lessons": [
+            {
+              "id": "problem-solving-debugging:inputs-and-invariants",
+              "title": "Define Inputs, Outputs, and Invariants",
+              "description": "Write a contract and use a loop invariant to reason about a result.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "python-foundations:capstone"
+              ],
+              "outcomes": [
+                "Turn a requirement into input and output examples.",
+                "State a relationship that stays true as a loop runs.",
+                "Decide how the program handles an edge case."
+              ],
+              "practice": {
+                "task": "Specify how a function should count consecutive duplicate entries. Work through [], ['A'], and ['A','A','B','B'].",
+                "hint": "Specify whether you count duplicate pairs, duplicate values, or whole groups before coding.",
+                "solution": "For a count of adjacent equal pairs, the results are 0, 0, and 2. A loop comparing each item with its previous neighbor maintains the number of adjacent equal pairs seen so far."
+              },
+              "checkpoint": {
+                "question": "Why specify empty input before writing the loop?",
+                "choices": [
+                  "It exposes assumptions about a first item",
+                  "It forces every algorithm to use recursion",
+                  "It guarantees every performance problem is solved"
+                ],
+                "correct_index": 0,
+                "explanation": "Code often assumes a first item exists. An explicit empty-input case makes that assumption visible."
+              }
+            },
+            {
+              "id": "problem-solving-debugging:trace-and-reproduce",
+              "title": "Reproduce Failures and Trace State",
+              "description": "Use a small input and a trace table to isolate an incorrect step.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "problem-solving-debugging:inputs-and-invariants"
+              ],
+              "outcomes": [
+                "Write a reproducible bug report.",
+                "Trace expected and actual state for each input.",
+                "Identify the first incorrect transition."
+              ],
+              "practice": {
+                "task": "A function returns the position of the first matching name, but a match at position zero is shown as missing. Trace how the caller might cause the bug.",
+                "hint": "Check how Python treats the integer zero in a Boolean condition.",
+                "solution": "If `find` returns 0 for the first match and None for absent names, `if position:` rejects both. Check `if position is not None:` instead and include a test for the first position."
+              },
+              "checkpoint": {
+                "question": "Which clue best narrows down a loop bug?",
+                "choices": [
+                  "The program has many functions",
+                  "The index advances just after removing an item",
+                  "The file has a long name"
+                ],
+                "correct_index": 1,
+                "explanation": "A specific state transition explains why a particular element can be missed."
+              }
+            }
+          ]
+        },
+        {
+          "id": "diagnose-and-prevent",
+          "title": "Diagnose, Fix, and Prevent Regressions",
+          "lessons": [
+            {
+              "id": "problem-solving-debugging:tracebacks-and-regressions",
+              "title": "Read Tracebacks and Add Regression Tests",
+              "description": "Follow an exception to its cause and add a test that would catch it again.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "problem-solving-debugging:trace-and-reproduce"
+              ],
+              "outcomes": [
+                "Locate an exception in the relevant application frame.",
+                "Distinguish an invalid value from an unrelated program failure.",
+                "Write a regression test with a specific expected result."
+              ],
+              "practice": {
+                "task": "A function divides by the number of valid samples and crashes after discarding every input row. Write the smallest input that reproduces it and propose an explicit empty-result rule.",
+                "hint": "Check what remains after filtering, since a nonempty source can still yield zero valid values.",
+                "solution": "Use a nonempty source with only invalid values, or call the average directly with an empty list. Return None or raise an explicit error according to the contract, then test that behavior."
+              },
+              "checkpoint": {
+                "question": "What is a regression test for a reported bug?",
+                "choices": [
+                  "A test that checks the previously failing behavior against its expected result",
+                  "Any test added after the fix",
+                  "A test that uses the largest possible input"
+                ],
+                "correct_index": 0,
+                "explanation": "The test is tied to the failure and should detect a return to that behavior."
+              }
+            },
+            {
+              "id": "problem-solving-debugging:capstone",
+              "title": "Capstone — Diagnose a Wrong Total",
+              "description": "Reproduce a grouping bug, make a focused fix, and verify it with regression cases.",
+              "level": "Applied",
+              "minutes": 35,
+              "status": "published",
+              "prerequisites": [
+                "problem-solving-debugging:tracebacks-and-regressions"
+              ],
+              "outcomes": [
+                "Write a failing case that isolates repeated keys.",
+                "Explain the exact assignment causing the wrong result.",
+                "Verify the corrected behavior on ordinary and edge cases."
+              ],
+              "practice": {
+                "task": "A study report only shows the latest duration per subject. Produce a minimal failing example, fix the update rule, and test repeated, distinct, and empty inputs.",
+                "hint": "Trace the dictionary immediately after processing the first and second records with the same subject.",
+                "solution": "The second assignment overwrites the old value. Replace it with `totals[subject] = totals.get(subject, 0) + minutes`. For [('OS', 10), ('OS', 20)] expect {'OS': 30}; verify a separate subject and an empty input too."
+              },
+              "checkpoint": {
+                "question": "Which test best catches the overwrite bug?",
+                "choices": [
+                  "A single record",
+                  "Two records for different subjects",
+                  "Two records for the same subject with different durations"
+                ],
+                "correct_index": 2,
+                "explanation": "Repeated keys expose whether the implementation accumulates or replaces the total."
+              },
+              "references": [
+                {
+                  "title": "Try the interactive Debugging Lab",
+                  "url": "/technology-workbench?tool=debug"
+                },
+                {
+                  "title": "Continue to AI Foundations",
+                  "url": "/learning/lessons/ai-foundations/examples-and-targets"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-foundations",
+      "domain": "Artificial Intelligence and Classical ML",
+      "title": "AI Foundations",
+      "description": "Build a reliable first machine-learning evaluation using labeled examples, sensible splits, baselines, and error analysis.",
+      "modules": [
+        {
+          "id": "data-and-splits",
+          "title": "Define the Task and Prepare the Data",
+          "lessons": [
+            {
+              "id": "ai-foundations:examples-and-targets",
+              "title": "Define Examples, Features, and Targets",
+              "description": "Turn a prediction question into a dataset that matches the intended decision.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "python-foundations:functions-and-tests"
+              ],
+              "outcomes": [
+                "Describe the prediction unit and time.",
+                "Separate features from the target.",
+                "Identify a feature that leaks information from the future."
+              ],
+              "practice": {
+                "task": "You want to predict whether a support ticket will be resolved within a day at the moment it arrives. Classify initial text, creation hour, final resolution time, and resolved-within-one-day.",
+                "hint": "Ask what the model could know when the ticket first arrives.",
+                "solution": "Initial text and creation hour are available features. Resolved-within-one-day is the target. Final resolution time contains future information and is unavailable at prediction time."
+              },
+              "checkpoint": {
+                "question": "Which field belongs in a classifier that runs at the time a support ticket arrives?",
+                "choices": [
+                  "Its eventual resolution timestamp",
+                  "The initial ticket text",
+                  "A comment added after the ticket closes"
+                ],
+                "correct_index": 1,
+                "explanation": "The initial text exists at prediction time. The other fields reveal future outcomes."
+              }
+            },
+            {
+              "id": "ai-foundations:train-validation-test",
+              "title": "Split Data Without Leaking Information",
+              "description": "Use separate splits for fitting, choosing, and estimating performance.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "ai-foundations:examples-and-targets"
+              ],
+              "outcomes": [
+                "Describe training, validation, and test roles.",
+                "Choose group or time splits when required.",
+                "Fit transformations on training data only."
+              ],
+              "practice": {
+                "task": "A dataset has five photos per product. Your goal is to recognize products never seen during training. Explain why randomly splitting photos can inflate the test score and suggest a split rule.",
+                "hint": "Ask which repeated identifier connects examples across the proposed splits.",
+                "solution": "Split by product ID so all photos of one product go to one split. This checks generalization to unfamiliar products instead of similar photos of a product already seen."
+              },
+              "checkpoint": {
+                "question": "Where should a normalization mean be estimated before choosing a model?",
+                "choices": [
+                  "Training rows only",
+                  "All rows including test",
+                  "Only test rows"
+                ],
+                "correct_index": 0,
+                "explanation": "Estimate parameters on training data and reuse them for validation and test. That preserves test independence."
+              }
+            }
+          ]
+        },
+        {
+          "id": "baselines-and-evaluation",
+          "title": "Compare and Evaluate Predictions",
+          "lessons": [
+            {
+              "id": "ai-foundations:build-a-baseline",
+              "title": "Build a Baseline Before Tuning",
+              "description": "Choose a simple comparison that matches the problem and metric.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "ai-foundations:train-validation-test"
+              ],
+              "outcomes": [
+                "Build a majority-class baseline using training labels.",
+                "Compare predictions on identical evaluation rows.",
+                "Explain why accuracy can hide poor detection of rare events."
+              ],
+              "practice": {
+                "task": "Training labels contain 8 zeros and 2 ones. Test labels are [0, 0, 0, 1]. What does the majority baseline predict and what is its accuracy?",
+                "hint": "Choose the label from training, then apply that same prediction to each test row.",
+                "solution": "The baseline predicts 0 for all four rows. It is correct on three, so its accuracy is 3/4 = 75%. It detects zero positive cases."
+              },
+              "checkpoint": {
+                "question": "What makes a baseline comparison fair?",
+                "choices": [
+                  "Give each model a different evaluation set",
+                  "Measure the same task and metrics on the same evaluation rows",
+                  "Infer the baseline from the test labels"
+                ],
+                "correct_index": 1,
+                "explanation": "Using identical data and metrics isolates the effect of changing the predictor."
+              }
+            },
+            {
+              "id": "ai-foundations:classification-metrics",
+              "title": "Read a Confusion Matrix and Choose Metrics",
+              "description": "Compute precision, recall, and accuracy and connect errors to the task.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "ai-foundations:build-a-baseline"
+              ],
+              "outcomes": [
+                "Identify true and false positives and negatives.",
+                "Compute precision and recall with their denominators.",
+                "Explain which metric matters for a specific error cost."
+              ],
+              "practice": {
+                "task": "A model flags 10 items, of which 8 are truly positive. There are 20 actual positives. Find precision and recall.",
+                "hint": "Precision divides by flagged items. Recall divides by all actual positive items.",
+                "solution": "Precision is 8/10 = 0.8. Recall is 8/20 = 0.4. The other 12 actual positives were missed."
+              },
+              "checkpoint": {
+                "question": "Which metric measures the fraction of actual positive cases caught?",
+                "choices": [
+                  "Accuracy",
+                  "Precision",
+                  "Recall"
+                ],
+                "correct_index": 2,
+                "explanation": "Recall is true positives divided by all actual positives."
+              }
+            },
+            {
+              "id": "ai-foundations:capstone",
+              "title": "Capstone — Evaluate a Simple Classifier",
+              "description": "Choose a threshold on validation data and compare it to a baseline on a held-out test set.",
+              "level": "Applied",
+              "minutes": 40,
+              "status": "published",
+              "prerequisites": [
+                "ai-foundations:classification-metrics"
+              ],
+              "outcomes": [
+                "Fit a baseline using training labels.",
+                "Select a threshold on validation data while keeping test predictions separate.",
+                "Report counts, metrics, and one limitation of the experiment."
+              ],
+              "practice": {
+                "task": "Reproduce the threshold evaluation. Report the validation scores, the frozen threshold, the test accuracy of both predictors, and the chosen model’s test precision and recall.",
+                "hint": "Write the validation choice before computing either test score. Count predicted positives and actual positives separately.",
+                "solution": "Threshold 3 wins validation with 4/4 versus 3/4 for threshold 5. On test, the majority baseline has 2/4 accuracy and threshold 3 has 3/4. Precision is 2/3, recall is 2/2, and the sample is too small to support a deployment decision."
+              },
+              "checkpoint": {
+                "question": "When can you choose a new threshold after seeing the test score?",
+                "choices": [
+                  "Whenever a different threshold would improve the same test score",
+                  "During a new development round with a fresh independent final test",
+                  "Before calculating any validation results"
+                ],
+                "correct_index": 1,
+                "explanation": "Once you tune based on a test result, use a fresh independent test for the next final estimate."
+              },
+              "references": [
+                {
+                  "title": "Practice a ranking experiment in Project Studio",
+                  "url": "/projects/paper-prototype"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discrete-mathematics",
+      "domain": "Discrete Mathematics and Proofs",
+      "title": "Discrete Mathematics and Proofs",
+      "description": "Build the logic, counting, and graph reasoning used in algorithms, databases, and computer science proofs.",
+      "modules": [
+        {
+          "id": "logic-and-proof",
+          "title": "Logic, Quantifiers, and Proof",
+          "lessons": [
+            {
+              "id": "discrete-mathematics:propositional-logic",
+              "title": "Propositional Logic and Truth Tables",
+              "description": "Test implications, equivalences, and claims with small truth tables.",
+              "level": "Foundations",
+              "minutes": 22,
+              "status": "published",
+              "prerequisites": [],
+              "outcomes": [
+                "Evaluate propositions with Boolean connectives.",
+                "Identify when an implication fails.",
+                "Use a truth table to check equivalence."
+              ],
+              "practice": {
+                "task": "Give an assignment where p implies q is true but q implies p is false.",
+                "hint": "An implication fails only when its premise is true and conclusion false.",
+                "solution": "Use p=false and q=true. The original implication is true, and its converse is false. That assignment disproves equivalence."
+              },
+              "checkpoint": {
+                "question": "When is p implies q false?",
+                "choices": [
+                  "p is false and q is false",
+                  "p is true and q is false",
+                  "p is false and q is true"
+                ],
+                "correct_index": 1,
+                "explanation": "A true premise with a false conclusion violates the implication."
+              }
+            },
+            {
+              "id": "discrete-mathematics:predicate-logic",
+              "title": "Predicate Logic and Quantifiers",
+              "description": "Translate universal and existential claims and negate them correctly.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:propositional-logic"
+              ],
+              "outcomes": [
+                "Name the domain of a quantified statement.",
+                "Distinguish a witness from a counterexample.",
+                "Recognize when changing quantifier order changes meaning."
+              ],
+              "practice": {
+                "task": "Negate: Every record has a key that identifies it uniquely within its file.",
+                "hint": "Move NOT through each quantifier, switching every to some and some to every.",
+                "solution": "There exists a record such that every candidate key fails to identify that record uniquely within its file."
+              },
+              "checkpoint": {
+                "question": "Which statement negates 'Every task has at least one owner'?",
+                "choices": [
+                  "Every task has no owner",
+                  "Some task has no owner",
+                  "Some task has several owners"
+                ],
+                "correct_index": 1,
+                "explanation": "A universal statement fails when one task is a counterexample."
+              }
+            },
+            {
+              "id": "discrete-mathematics:proofs-and-induction",
+              "title": "Prove Claims with Deduction, Induction, and Invariants",
+              "description": "Choose a proof technique and justify each step.",
+              "level": "Foundations",
+              "minutes": 35,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:predicate-logic"
+              ],
+              "outcomes": [
+                "Use direct proof and a counterexample appropriately.",
+                "Distinguish contrapositive and contradiction proofs.",
+                "Write an induction proof and connect it to a loop invariant."
+              ],
+              "practice": {
+                "task": "Prove by induction that the sum of the first n odd positive integers is n squared.",
+                "hint": "The next odd integer after the first k is 2k + 1. Compare k squared plus that number with (k + 1) squared.",
+                "solution": "Base n=1 gives 1. Assume the first k odd numbers sum to k squared. Adding 2k+1 gives k squared+2k+1=(k+1) squared. Induction applies for all integers n at least 1."
+              },
+              "checkpoint": {
+                "question": "Which part of induction connects case k to case k+1?",
+                "choices": [
+                  "The induction step",
+                  "The base case",
+                  "A single counterexample"
+                ],
+                "correct_index": 0,
+                "explanation": "The base establishes the first case. The induction step explains why the next case follows."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sets-and-structures",
+          "title": "Sets, Functions, and Algebraic Structures",
+          "lessons": [
+            {
+              "id": "discrete-mathematics:sets-and-countability",
+              "title": "Sets, Products, and Countability",
+              "description": "Use set operations and explain how a bijection can compare infinite sets.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:proofs-and-induction"
+              ],
+              "outcomes": [
+                "Compute unions, intersections, differences, and products.",
+                "Distinguish membership from subset inclusion.",
+                "Exhibit a bijection from nonnegative integers to even nonnegative integers."
+              ],
+              "practice": {
+                "task": "Let A={1,2,3} and B={2,3,4}. Find A ∩ B, A ∪ B, and the size of A × B.",
+                "hint": "The product contains one ordered pair for each choice from A and each choice from B.",
+                "solution": "A ∩ B={2,3}; A ∪ B={1,2,3,4}; A × B has 3×3=9 ordered pairs."
+              },
+              "checkpoint": {
+                "question": "Why do the nonnegative integers and the even nonnegative integers have the same cardinality?",
+                "choices": [
+                  "They contain the same elements",
+                  "n mapped to 2n is a bijection between them",
+                  "Both are finite"
+                ],
+                "correct_index": 1,
+                "explanation": "Each nonnegative integer maps to one even number and every even nonnegative integer has exactly one preimage."
+              }
+            },
+            {
+              "id": "discrete-mathematics:relations",
+              "title": "Relations and Equivalence Classes",
+              "description": "Classify relations and use equivalence to partition a set.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:sets-and-countability"
+              ],
+              "outcomes": [
+                "Represent a binary relation with ordered pairs.",
+                "Check reflexivity, symmetry, and transitivity.",
+                "Build equivalence classes from a relation."
+              ],
+              "practice": {
+                "task": "Partition {0,1,2,3,4,5} by equality of remainder modulo 3.",
+                "hint": "List the possible remainders 0, 1, and 2.",
+                "solution": "The classes are {0,3}, {1,4}, and {2,5}. Equal remainder is reflexive, symmetric, and transitive."
+              },
+              "checkpoint": {
+                "question": "What do two equivalence classes with a shared element look like?",
+                "choices": [
+                  "They are equal",
+                  "They share exactly one element",
+                  "They always form a two-element set"
+                ],
+                "correct_index": 0,
+                "explanation": "Transitivity shows their members are related to the same representative, so the classes coincide."
+              }
+            },
+            {
+              "id": "discrete-mathematics:partial-orders-and-lattices",
+              "title": "Partial Orders, Hasse Diagrams, and Lattices",
+              "description": "Read dependency orders and identify joins and meets.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:relations"
+              ],
+              "outcomes": [
+                "Check reflexivity, antisymmetry, and transitivity.",
+                "Distinguish a partial order from a total order.",
+                "Find joins and meets in a small subset lattice."
+              ],
+              "practice": {
+                "task": "In the subsets of {a,b,c}, find the join and meet of {a,b} and {b,c} under inclusion.",
+                "hint": "For inclusion, the join must contain both sets, and the meet must fit inside both.",
+                "solution": "The join is {a,b,c}. The meet is {b}. The union is the least upper bound and the intersection is the greatest lower bound."
+              },
+              "checkpoint": {
+                "question": "Which pair is incomparable under subset inclusion?",
+                "choices": [
+                  "{a} and {a,b}",
+                  "{} and {b}",
+                  "{a} and {b}"
+                ],
+                "correct_index": 2,
+                "explanation": "Neither singleton is a subset of the other."
+              }
+            },
+            {
+              "id": "discrete-mathematics:functions",
+              "title": "Functions, Inverses, and Composition",
+              "description": "Analyze mappings by their domain, codomain, and behavior.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:partial-orders-and-lattices"
+              ],
+              "outcomes": [
+                "Distinguish functions from more general relations.",
+                "Check injectivity and surjectivity.",
+                "Explain when an inverse is a function."
+              ],
+              "practice": {
+                "task": "Consider f(n)=2n on the nonnegative integers with codomain the nonnegative integers. Is it injective, surjective, or both?",
+                "hint": "Two equal outputs imply equal inputs. Check whether 1 appears in the range.",
+                "solution": "The function is injective and fails surjectivity because no nonnegative integer maps to 1. Restricting the codomain to the even nonnegative integers makes it a bijection."
+              },
+              "checkpoint": {
+                "question": "Which feature guarantees a two-sided inverse function?",
+                "choices": [
+                  "A finite domain",
+                  "Bijectivity",
+                  "At least one input"
+                ],
+                "correct_index": 1,
+                "explanation": "Each codomain element then has exactly one preimage."
+              }
+            },
+            {
+              "id": "discrete-mathematics:algebraic-structures",
+              "title": "Algebraic Structures and Modular Arithmetic",
+              "description": "Check how binary operations form monoids and groups.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:functions"
+              ],
+              "outcomes": [
+                "Identify closure, associativity, identities, and inverses.",
+                "Distinguish a monoid from a group.",
+                "Find additive inverses modulo a small positive integer."
+              ],
+              "practice": {
+                "task": "Find the additive inverse of 3 modulo 7. Explain why nonnegative integers under ordinary addition do not form a group.",
+                "hint": "The inverse combines with the element to give the identity, which is 0 for addition.",
+                "solution": "The inverse of 3 modulo 7 is 4 because (3+4) mod 7=0. Nonnegative integers under ordinary addition form a monoid, but 3 has no additive inverse in that set."
+              },
+              "checkpoint": {
+                "question": "Which extra condition makes a monoid a group?",
+                "choices": [
+                  "Every element has an inverse in the set",
+                  "The set has exactly two elements",
+                  "The operation is always commutative"
+                ],
+                "correct_index": 0,
+                "explanation": "Associativity and identity already hold in a monoid. A group also has inverses for all elements."
+              }
+            }
+          ]
+        },
+        {
+          "id": "counting-and-graphs",
+          "title": "Counting, Recurrences, and Graphs",
+          "lessons": [
+            {
+              "id": "discrete-mathematics:combinatorics",
+              "title": "Count with Rules, Choices, and Pigeonholes",
+              "description": "Count arrangements and selections without double-counting.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:algebraic-structures"
+              ],
+              "outcomes": [
+                "Choose between sum and product rules.",
+                "Distinguish permutations from combinations.",
+                "Use inclusion-exclusion and the pigeonhole principle."
+              ],
+              "practice": {
+                "task": "A team of 2 is chosen from 6 students. How many teams are possible? How many assignments are possible if one becomes leader and the other reviewer?",
+                "hint": "First count ordered choices. Then remove the two orders per team when roles are absent.",
+                "solution": "There are 6×5=30 role assignments. Each unordered team contributes two assignments, so the number of teams is 15."
+              },
+              "checkpoint": {
+                "question": "Why divide by 2 when selecting an unordered pair from ordered choices?",
+                "choices": [
+                  "Every unordered pair appears in exactly two orders",
+                  "Only two students may volunteer",
+                  "There are always two leaders"
+                ],
+                "correct_index": 0,
+                "explanation": "The division removes the extra ordering counted by the first calculation."
+              }
+            },
+            {
+              "id": "discrete-mathematics:recurrence-relations-and-generating-functions",
+              "title": "Recurrences and Generating Functions",
+              "description": "Use base cases and earlier terms to describe and count sequences.",
+              "level": "Foundations",
+              "minutes": 35,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:combinatorics"
+              ],
+              "outcomes": [
+                "State a recurrence with enough initial conditions.",
+                "Compute a recurrence and explain where it comes from.",
+                "Read coefficients from a simple ordinary generating function."
+              ],
+              "practice": {
+                "task": "If a₀=1, a₁=1, and aₙ=aₙ₋₁+aₙ₋₂, compute a₂ through a₅. What happens if a₁ is missing?",
+                "hint": "Use the two immediately preceding terms for each next term.",
+                "solution": "The terms are 2, 3, 5, and 8. Omitting a₁ leaves the sequence underdetermined."
+              },
+              "checkpoint": {
+                "question": "Which expression represents the ordinary generating function of sequence 1,1,1,…?",
+                "choices": [
+                  "1 + x + x² + x³ + …",
+                  "x + 2x² + 3x³ + …",
+                  "1 + 2x + 4x² + …"
+                ],
+                "correct_index": 0,
+                "explanation": "The coefficient of each xⁿ is the sequence term aₙ, so every coefficient here is 1."
+              }
+            },
+            {
+              "id": "discrete-mathematics:graph-theory",
+              "title": "Graphs, Trees, Paths, and Connectivity",
+              "description": "Model adjacency and use basic properties to reason about walking a graph.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:recurrence-relations-and-generating-functions"
+              ],
+              "outcomes": [
+                "Distinguish directed and undirected graphs.",
+                "Trace breadth-first traversal of an unweighted graph.",
+                "Recognize the defining properties of a finite undirected tree."
+              ],
+              "practice": {
+                "task": "Let the undirected edges be A–B, A–C, B–D, and C–D. Find the shortest distance from A to D and determine whether the graph is a tree.",
+                "hint": "Count edges on a shortest path. Then check whether the graph has a cycle.",
+                "solution": "A–B–D and A–C–D each have length 2, so the distance is 2. The cycle A–B–D–C–A prevents it from being a tree."
+              },
+              "checkpoint": {
+                "question": "Which property is true of a finite undirected tree with n vertices?",
+                "choices": [
+                  "It is connected and has n−1 edges",
+                  "It is disconnected and has exactly one cycle",
+                  "Every pair of vertices is joined by a direct edge"
+                ],
+                "correct_index": 0,
+                "explanation": "A tree is connected and acyclic. It has one fewer edge than its number of vertices."
+              }
+            },
+            {
+              "id": "discrete-mathematics:capstone",
+              "title": "Capstone — Validate a Dependency Schedule",
+              "description": "Model prerequisites, check valid orders, and explain how a cycle prevents scheduling.",
+              "level": "Applied",
+              "minutes": 40,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:graph-theory"
+              ],
+              "outcomes": [
+                "Model prerequisites as a directed graph.",
+                "Validate an ordering and give a counterexample.",
+                "Explain why a finite acyclic dependency graph always has a task with no incoming edges."
+              ],
+              "practice": {
+                "task": "For dependencies A→C, B→C, and C→D, list the valid schedules. Then add D→B and explain what happens.",
+                "hint": "C must follow both A and B, and D follows C. Trace a cycle after adding the new edge.",
+                "solution": "The schedules are A,B,C,D and B,A,C,D. Adding D→B forms B→C→D→B. No ordering can place every prerequisite before its dependent task."
+              },
+              "checkpoint": {
+                "question": "Which order is valid for A→C, B→C, C→D?",
+                "choices": [
+                  "A, C, B, D",
+                  "B, A, C, D",
+                  "A, B, D, C"
+                ],
+                "correct_index": 1,
+                "explanation": "Both A and B come before C, and C comes before D."
+              },
+              "references": [
+                {
+                  "title": "Explore the theory tools in Automata Studio",
+                  "url": "/automata"
+                },
+                {
+                  "title": "Continue to Data Structures",
+                  "url": "/learning/lessons/data-structures/arrays-stacks-and-queues"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-structures",
+      "domain": "Data Structures and Algorithms",
+      "title": "Data Structures",
+      "description": "Choose a representation, explain its invariants, and test the cost and behavior of its operations.",
+      "modules": [
+        {
+          "id": "sequences-and-links",
+          "title": "Sequences and Linked Structures",
+          "lessons": [
+            {
+              "id": "data-structures:arrays-stacks-and-queues",
+              "title": "Arrays, Stacks, and Queues",
+              "description": "Compare indexing, last-in-first-out, and first-in-first-out operations.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "discrete-mathematics:capstone"
+              ],
+              "outcomes": [
+                "Explain why an array can directly index a position.",
+                "Trace a stack and a queue.",
+                "Choose end operations that avoid moving existing elements."
+              ],
+              "practice": {
+                "task": "A, B, and C arrive in that order. Remove one item from a stack and one from a queue. Which item remains next in each?",
+                "hint": "A stack removes the newest item. A queue removes the oldest.",
+                "solution": "The stack removes C, leaving B on top. The queue removes A, leaving B at the front. Both get B next in this example for different reasons."
+              },
+              "checkpoint": {
+                "question": "What order does a queue enforce?",
+                "choices": [
+                  "Last in, first out",
+                  "First in, first out",
+                  "Smallest value first"
+                ],
+                "correct_index": 1,
+                "explanation": "A queue serves the earliest still-waiting item first."
+              }
+            },
+            {
+              "id": "data-structures:linked-lists",
+              "title": "Linked Lists and Pointer Invariants",
+              "description": "Modify links safely and explain the cost of reaching a node.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:arrays-stacks-and-queues"
+              ],
+              "outcomes": [
+                "Read a chain of next links.",
+                "Insert after a known node without losing the suffix.",
+                "Distinguish traversal cost from the cost of rewiring links."
+              ],
+              "practice": {
+                "task": "Insert X after A in A→B→C. Give the link assignments in an order that preserves the suffix.",
+                "hint": "Save A's old next link before replacing it.",
+                "solution": "Set X.next to A.next, then set A.next to X. The chain becomes A→X→B→C."
+              },
+              "checkpoint": {
+                "question": "Can insertion after a known singly linked node take constant time?",
+                "choices": [
+                  "Yes, when the operation has the node reference and only changes a fixed number of links",
+                  "No, every node must be visited",
+                  "Only if values are sorted"
+                ],
+                "correct_index": 0,
+                "explanation": "Accessing a node and updating its links are separate costs."
+              }
+            }
+          ]
+        },
+        {
+          "id": "ordered-and-indexed",
+          "title": "Trees, Heaps, Maps, and Tries",
+          "lessons": [
+            {
+              "id": "data-structures:trees-and-traversals",
+              "title": "Tree Traversals and Height",
+              "description": "Trace preorder, inorder, and postorder while separating height from node count.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:linked-lists"
+              ],
+              "outcomes": [
+                "Name a root, child, leaf, and subtree.",
+                "Trace the three depth-first orders of a binary tree.",
+                "Explain why recursion depth depends on height."
+              ],
+              "practice": {
+                "task": "For root A with children B and C, and B with left child D, give preorder and postorder.",
+                "hint": "Preorder visits the parent before children. Postorder visits it after children.",
+                "solution": "Preorder is A,B,D,C. Postorder is D,B,C,A."
+              },
+              "checkpoint": {
+                "question": "When does postorder visit the root?",
+                "choices": [
+                  "Before both subtrees",
+                  "Between the left and right subtrees",
+                  "After both subtrees"
+                ],
+                "correct_index": 2,
+                "explanation": "Postorder processes each subtree before its parent."
+              }
+            },
+            {
+              "id": "data-structures:binary-search-trees-and-balanced-trees",
+              "title": "Binary Search Trees and Balance",
+              "description": "Use the ordering invariant and explain why height changes lookup cost.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:trees-and-traversals"
+              ],
+              "outcomes": [
+                "Check a BST's ordering across whole subtrees.",
+                "Trace lookup and compute cost in terms of height.",
+                "Explain what height balancing preserves."
+              ],
+              "practice": {
+                "task": "Insert keys 2, 4, 6 in that order into an initially empty ordinary BST. Which shape results, and how could a rotation rebalance it?",
+                "hint": "The later values all exceed the current root. Compare the inorder sequence before and after shifting the middle key up.",
+                "solution": "The tree is a right chain 2→4→6. A left rotation at 2 makes 4 the root with children 2 and 6, keeping the inorder sequence."
+              },
+              "checkpoint": {
+                "question": "Why can lookup be linear in an unbalanced BST?",
+                "choices": [
+                  "The keys are no longer comparable",
+                  "The tree can have height proportional to the number of nodes",
+                  "The root must always be searched twice"
+                ],
+                "correct_index": 1,
+                "explanation": "A lookup follows one path. In a one-sided tree that path can include nearly every node."
+              }
+            },
+            {
+              "id": "data-structures:heaps-and-priority-queues",
+              "title": "Heaps and Priority Queues",
+              "description": "Serve the best priority using a heap without fully sorting the data.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:binary-search-trees-and-balanced-trees"
+              ],
+              "outcomes": [
+                "Distinguish priority from arrival order.",
+                "Read the min-heap invariant.",
+                "Choose an explicit tie breaker when stable order matters."
+              ],
+              "practice": {
+                "task": "Insert tasks (2,A), (1,B), and (1,C). B and C share priority and must leave in arrival order. Give a tuple shape that preserves this.",
+                "hint": "Put an increasing arrival counter between priority and task.",
+                "solution": "Use (priority, arrival_counter, task). The queue removes B, C, then A."
+              },
+              "checkpoint": {
+                "question": "Which property must hold in a min-heap?",
+                "choices": [
+                  "Every parent is no greater than its children",
+                  "Every stored position is globally sorted",
+                  "The last inserted item sits at the root"
+                ],
+                "correct_index": 0,
+                "explanation": "The local parent-child condition ensures the root is a minimum without sorting siblings."
+              }
+            },
+            {
+              "id": "data-structures:hashing",
+              "title": "Hash Tables, Maps, and Sets",
+              "description": "Explain collisions and separate expected lookup cost from worst cases.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:heaps-and-priority-queues"
+              ],
+              "outcomes": [
+                "Use a map for keyed values and a set for uniqueness.",
+                "Explain how equality resolves collisions.",
+                "State when expected constant-time lookup is a useful assumption."
+              ],
+              "practice": {
+                "task": "Keys 12 and 22 map to bucket 2 under key mod 10. How can the table find the right value?",
+                "hint": "Bucket position narrows the search. It does not prove the requested key is present.",
+                "solution": "Store each original key with its value and compare keys within bucket 2. Return the value only for the matching key."
+              },
+              "checkpoint": {
+                "question": "Does a shared bucket mean two keys are equal?",
+                "choices": [
+                  "Always",
+                  "A shared bucket identifies candidates. Check key equality separately.",
+                  "Only for integer keys"
+                ],
+                "correct_index": 1,
+                "explanation": "Different keys can have the same bucket. Equality checks distinguish them."
+              }
+            },
+            {
+              "id": "data-structures:tries",
+              "title": "Tries and Prefix Lookup",
+              "description": "Store shared string prefixes and distinguish a prefix from a complete word.",
+              "level": "Foundations",
+              "minutes": 25,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:hashing"
+              ],
+              "outcomes": [
+                "Build a character-by-character trie.",
+                "Use a terminal marker to distinguish words from prefixes.",
+                "Explain lookup cost in terms of input length."
+              ],
+              "practice": {
+                "task": "Insert car and cart. Is ca an available prefix? Is it a stored word?",
+                "hint": "Follow character links for prefix existence, then check the terminal marker.",
+                "solution": "ca is a prefix and not a stored word. car is both a word and a prefix of cart."
+              },
+              "checkpoint": {
+                "question": "What distinguishes a stored word from a prefix-only node?",
+                "choices": [
+                  "A terminal marker",
+                  "An alphabetically first edge",
+                  "Its depth being even"
+                ],
+                "correct_index": 0,
+                "explanation": "Paths may be shared by words. The marker says that a word ends at this node."
+              }
+            }
+          ]
+        },
+        {
+          "id": "graphs-and-capstone",
+          "title": "Graphs, Components, and Capstone",
+          "lessons": [
+            {
+              "id": "data-structures:graph-representations-and-traversals",
+              "title": "Graph Storage, Breadth-First Search, and Depth-First Search",
+              "description": "Choose graph storage and track visited nodes while traversing edges.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:tries"
+              ],
+              "outcomes": [
+                "Compare adjacency lists and adjacency matrices.",
+                "Use iterative BFS and choose when to mark a vertex.",
+                "Explain how DFS can explore depth and components."
+              ],
+              "practice": {
+                "task": "In an undirected triangle A–B–C–A, why should BFS mark a vertex when it is enqueued?",
+                "hint": "Two neighboring vertices may both discover the same node before it leaves the queue.",
+                "solution": "Marking on enqueue prevents duplicate scheduling and makes each discovered vertex enter the queue once."
+              },
+              "checkpoint": {
+                "question": "Which representation uses O(V+E) space for a sparse graph when edges are listed?",
+                "choices": [
+                  "Adjacency list",
+                  "Full adjacency matrix",
+                  "One matrix row per edge and vertex"
+                ],
+                "correct_index": 0,
+                "explanation": "Lists store actual neighbors. An adjacency matrix reserves a slot for each pair of vertices."
+              }
+            },
+            {
+              "id": "data-structures:disjoint-sets",
+              "title": "Disjoint Sets and Component Merges",
+              "description": "Maintain groups with union by size and path compression.",
+              "level": "Foundations",
+              "minutes": 30,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:graph-representations-and-traversals"
+              ],
+              "outcomes": [
+                "Represent each group by a root.",
+                "Use find and union to answer connectivity questions.",
+                "Explain why balancing and compression complement each other."
+              ],
+              "practice": {
+                "task": "Start with four singleton nodes numbered 0 through 3. Union 0 with 1 and 2 with 3. Are 1 and 3 connected? What changes after union(0,2)?",
+                "hint": "Two nodes are connected exactly when find returns the same representative.",
+                "solution": "Initially 1 and 3 are in separate groups. After union(0,2), the two groups merge and find returns the same root for both nodes."
+              },
+              "checkpoint": {
+                "question": "What does path compression preserve?",
+                "choices": [
+                  "The exact old parent link of every node",
+                  "The group membership and representative",
+                  "The arrival order of the edges"
+                ],
+                "correct_index": 1,
+                "explanation": "It shortens paths while keeping each node in its original component."
+              }
+            },
+            {
+              "id": "data-structures:capstone",
+              "title": "Capstone — Filter Duplicate Events in a Bounded Window",
+              "description": "Combine a deque and a set to process a stream with bounded storage.",
+              "level": "Applied",
+              "minutes": 40,
+              "status": "published",
+              "prerequisites": [
+                "data-structures:disjoint-sets"
+              ],
+              "outcomes": [
+                "Choose data structures for membership and age order.",
+                "State an invariant connecting two collections.",
+                "Test eviction, repeated events, and capacity boundaries."
+              ],
+              "practice": {
+                "task": "Keep the most recent 2 accepted distinct event IDs. Feed A, B, A, C, A. Return the accepted IDs in order. Repeated IDs inside the current window are ignored without refreshing their age.",
+                "hint": "A duplicate leaves both the deque and set unchanged. When you accept a new ID at capacity, remove the oldest from both.",
+                "solution": "The accepted list is A, B, C, A. The first repeated A is ignored. C evicts the oldest A, so the final A is eligible again."
+              },
+              "checkpoint": {
+                "question": "Why keep both a deque and a set?",
+                "choices": [
+                  "The deque preserves eviction order and the set answers membership efficiently",
+                  "Both collections automatically sort IDs by priority",
+                  "A set alone reliably tracks which item was accepted earliest"
+                ],
+                "correct_index": 0,
+                "explanation": "The collections support distinct operations. Their contents must stay in sync."
+              },
+              "references": [
+                {
+                  "title": "Continue to Algorithms",
+                  "url": "/learning/lessons/algorithms/asymptotic-analysis"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "algorithms",
+      "domain": "Data Structures and Algorithms",
+      "title": "Algorithms",
+      "description": "Analyze costs, choose design strategies, and test correctness.",
+      "modules": [
+        {
+          "id": "analysis-and-decomposition",
+          "title": "Analysis, Searching, and Decomposition",
+          "lessons": [
+            {
+              "id": "algorithms:asymptotic-analysis",
+              "title": "Asymptotic and Amortized Analysis",
+              "description": "Compare growth bounds and costs across a sequence.",
+              "minutes": 25,
+              "level": "Foundations",
+              "status": "published",
+              "prerequisites": [
+                "data-structures:capstone"
+              ],
+              "outcomes": [
+                "Distinguish O, Ω, and Θ bounds.",
+                "Count work in dependent nested loops.",
+                "Explain how occasional resizes affect aggregate cost."
+              ],
+              "practice": {
+                "task": "Count the inner iterations for i from 0 through n−1 and j from 0 through i−1.",
+                "hint": "Sum the inner lengths 0 through n−1.",
+                "solution": "The count is n(n−1)/2, so it has a tight Θ(n²) bound."
+              },
+              "checkpoint": {
+                "question": "Why can dynamic-array append be amortized constant time?",
+                "choices": [
+                  "Every append makes the same number of copies",
+                  "Occasional resizing still permits linear total work across n appends",
+                  "Append requires random input"
+                ],
+                "correct_index": 1,
+                "explanation": "A geometric sum bounds the total number of copies over the sequence."
+              }
+            },
+            {
+              "id": "algorithms:recurrences-and-master-theorem",
+              "title": "Recurrences and the Master Theorem",
+              "description": "Count recursive work by levels and check which theorem cases apply.",
+              "minutes": 30,
+              "level": "Foundations",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:asymptotic-analysis"
+              ],
+              "outcomes": [
+                "Write a recurrence and base case.",
+                "Count work per level.",
+                "Recognize unequal splits and regularity constraints."
+              ],
+              "practice": {
+                "task": "Solve T(n)=4T(n/2)+n for powers of two.",
+                "hint": "Count the leaves and compare them to the work at earlier levels.",
+                "solution": "The n² leaves dominate. Work grows geometrically toward them, giving Θ(n²)."
+              },
+              "checkpoint": {
+                "question": "What is the tight bound for T(n)=2T(n/2)+n with a constant base case?",
+                "choices": [
+                  "Θ(n)",
+                  "Θ(n log n)",
+                  "Θ(n²)"
+                ],
+                "correct_index": 1,
+                "explanation": "Each internal level contributes n work and there are log₂ n such levels."
+              }
+            },
+            {
+              "id": "algorithms:searching-and-sorting",
+              "title": "Binary Search and Sorting Guarantees",
+              "description": "Find a sorted boundary and compare sorting trade-offs.",
+              "minutes": 30,
+              "level": "Foundations",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:recurrences-and-master-theorem"
+              ],
+              "outcomes": [
+                "Find the lower bound in a sorted sequence.",
+                "Explain sorting stability.",
+                "Compare insertion, merge, heap, and quicksort."
+              ],
+              "practice": {
+                "task": "Find the insertion index before all instances of 4 in [1,4,4,7].",
+                "hint": "Find the first position whose value is at least 4.",
+                "solution": "The lower bound is index 1."
+              },
+              "checkpoint": {
+                "question": "What does stable sorting preserve?",
+                "choices": [
+                  "Input order among equal keys",
+                  "Input order among all keys",
+                  "The position of the pivot"
+                ],
+                "correct_index": 0,
+                "explanation": "Stability preserves relative order only when comparison keys are equal."
+              }
+            },
+            {
+              "id": "algorithms:divide-and-conquer",
+              "title": "Divide and Conquer with Merge Sort",
+              "description": "Split, solve, and combine smaller instances.",
+              "minutes": 30,
+              "level": "Foundations",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:searching-and-sorting"
+              ],
+              "outcomes": [
+                "Identify the divide, solve, and merge steps.",
+                "Explain the ordering invariant in a merge.",
+                "Relate linear work per level to total time."
+              ],
+              "practice": {
+                "task": "Trace the merge of [2,5] and [1,4,6].",
+                "hint": "Compare the smallest remaining element from each side.",
+                "solution": "Choose 1,2,4,5 and append the remaining 6."
+              },
+              "checkpoint": {
+                "question": "Why does merge sort have O(n log n) time?",
+                "choices": [
+                  "Each level merges O(n) items and there are O(log n) levels",
+                  "Each half takes constant work",
+                  "The merge sorts from scratch"
+                ],
+                "correct_index": 0,
+                "explanation": "Disjoint merges at a level cover the input elements once."
+              }
+            }
+          ]
+        },
+        {
+          "id": "design-strategies",
+          "title": "Greedy, Dynamic, and Search Strategies",
+          "lessons": [
+            {
+              "id": "algorithms:greedy-algorithms",
+              "title": "Greedy Choices and Exchange Arguments",
+              "description": "Prove a local choice for one objective and identify its limits.",
+              "minutes": 30,
+              "level": "Foundations",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:divide-and-conquer"
+              ],
+              "outcomes": [
+                "Trace earliest-finish interval scheduling.",
+                "Explain the exchange argument.",
+                "Construct a weighted counterexample."
+              ],
+              "practice": {
+                "task": "Maximize the number of nonoverlapping half-open intervals from [1,3), [2,4), [3,5), [5,6).",
+                "hint": "Choose the earliest finisher that still fits.",
+                "solution": "Choose [1,3), [3,5), and [5,6). Endpoints may touch."
+              },
+              "checkpoint": {
+                "question": "Which rule maximizes the number of compatible intervals?",
+                "choices": [
+                  "Choose the earliest finishing compatible interval",
+                  "Choose the longest compatible interval",
+                  "Choose the earliest starting interval in every instance"
+                ],
+                "correct_index": 0,
+                "explanation": "Exchanging the first optimal choice for the earliest finisher leaves the remaining intervals compatible."
+              }
+            },
+            {
+              "id": "algorithms:dynamic-programming",
+              "title": "Dynamic Programming with States and Transitions",
+              "description": "Make dependencies explicit and solve smaller states first.",
+              "minutes": 35,
+              "level": "Foundations",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:greedy-algorithms"
+              ],
+              "outcomes": [
+                "Define a state and base case.",
+                "Use a valid bottom-up order.",
+                "Distinguish unreachable states from a valid zero."
+              ],
+              "practice": {
+                "task": "With coins 1, 3, and 4, find the fewest coins totaling 6.",
+                "hint": "Compare taking a final 3 with taking a final 4.",
+                "solution": "The optimum is 3+3, two coins. Greedy largest-first yields 4+1+1."
+              },
+              "checkpoint": {
+                "question": "Why does bottom-up DP need a valid evaluation order?",
+                "choices": [
+                  "Transitions read states that must already be computed",
+                  "It eliminates the need for a base case",
+                  "It lets every state choose a random answer"
+                ],
+                "correct_index": 0,
+                "explanation": "The computation must follow the state dependency order."
+              }
+            },
+            {
+              "id": "algorithms:backtracking-and-randomization",
+              "title": "Backtracking, Pruning, and Randomized Choice",
+              "description": "Explore a decision tree and account for random pivot choices.",
+              "minutes": 30,
+              "level": "Foundations",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:dynamic-programming"
+              ],
+              "outcomes": [
+                "Make and undo a choice during search.",
+                "State a safe pruning assumption.",
+                "Explain expected versus worst-case quickselect cost."
+              ],
+              "practice": {
+                "task": "Can a partial sum of 10 be pruned for target 9? Discuss positive-only and signed inputs.",
+                "hint": "Check whether adding a later value can reduce the total.",
+                "solution": "Positive-only input permits the prune. A negative value can reduce the total, so signed input requires another argument."
+              },
+              "checkpoint": {
+                "question": "What must a safe pruning rule establish?",
+                "choices": [
+                  "The branch has no valid completion",
+                  "The branch is inconvenient to explore",
+                  "An earlier branch found an answer"
+                ],
+                "correct_index": 0,
+                "explanation": "Pruning otherwise risks removing a valid solution."
+              }
+            }
+          ]
+        },
+        {
+          "id": "graphs-and-limits",
+          "title": "Graph Algorithms, Complexity, and Capstone",
+          "lessons": [
+            {
+              "id": "algorithms:graph-algorithms",
+              "title": "Shortest Paths and Minimum Spanning Trees",
+              "description": "Choose the graph objective and check the weight assumptions.",
+              "minutes": 35,
+              "level": "Applied",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:backtracking-and-randomization"
+              ],
+              "outcomes": [
+                "Trace relaxation and priority-queue updates.",
+                "Apply Dijkstra under nonnegative weights.",
+                "Distinguish shortest paths and spanning trees."
+              ],
+              "practice": {
+                "task": "Given A→B cost 1, A→C cost 4, B→C cost 2, find the shortest cost to C.",
+                "hint": "Compare the direct path against going through B.",
+                "solution": "The cost via B is 1+2=3, which beats 4."
+              },
+              "checkpoint": {
+                "question": "Which weight condition supports Dijkstra's finalization rule?",
+                "choices": [
+                  "All weights are nonnegative",
+                  "All weights are equal",
+                  "The graph has no edges"
+                ],
+                "correct_index": 0,
+                "explanation": "Extending a path with a nonnegative edge cannot lower its cost."
+              }
+            },
+            {
+              "id": "algorithms:complexity-classes-and-np-completeness",
+              "title": "Complexity Classes and Reductions",
+              "description": "Explain efficient verification and the direction of reductions.",
+              "minutes": 35,
+              "level": "Advanced",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:graph-algorithms"
+              ],
+              "outcomes": [
+                "Define P, NP, NP-hard, and NP-complete.",
+                "Interpret a polynomial-time reduction.",
+                "Explain a graph complement reduction."
+              ],
+              "practice": {
+                "task": "If A reduces to B in polynomial time and B has a polynomial-time algorithm, what follows?",
+                "hint": "Convert an A instance to B and solve the converted instance.",
+                "solution": "A also has a polynomial-time algorithm because both steps are polynomial."
+              },
+              "checkpoint": {
+                "question": "What else must a decision problem satisfy to be NP-complete after proving NP-hardness?",
+                "choices": [
+                  "Membership in NP",
+                  "A known polynomial-time solution",
+                  "A finite number of instances"
+                ],
+                "correct_index": 0,
+                "explanation": "NP-completeness requires both NP-hardness and membership in NP."
+              }
+            },
+            {
+              "id": "algorithms:capstone",
+              "title": "Capstone — Optimize a Study Plan Under a Time Budget",
+              "description": "Compare dynamic programming with exhaustive search.",
+              "minutes": 40,
+              "level": "Applied",
+              "status": "published",
+              "prerequisites": [
+                "algorithms:complexity-classes-and-np-completeness"
+              ],
+              "outcomes": [
+                "Model one-use choices under an integer budget.",
+                "Calculate the best score and reconstruct a choice.",
+                "Use brute force to validate small instances."
+              ],
+              "practice": {
+                "task": "Choose A(20,5), B(15,4), C(25,7), D(10,3) within 35 minutes to maximize points.",
+                "hint": "Compare choosing each item against skipping it. Use each task at most once.",
+                "solution": "Choose C and D for 35 minutes and 10 points."
+              },
+              "checkpoint": {
+                "question": "Why does taking a task read the previous table row?",
+                "choices": [
+                  "It prevents taking that task twice",
+                  "It sorts items by value",
+                  "It makes budget and value equal"
+                ],
+                "correct_index": 0,
+                "explanation": "The previous row contains only solutions involving earlier tasks."
+              },
+              "references": [
+                {
+                  "title": "Try the Systems Visualizer",
+                  "url": "/algorithms"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

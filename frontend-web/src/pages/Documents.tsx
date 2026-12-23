@@ -314,7 +314,10 @@ export default function Documents() {
 
                   <div className="pt-4 mt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between">
                     <button
-                      onClick={() => navigate(`/chat?prompt=Summarize the key GATE concepts from ${encodeURIComponent(doc.filename)}`)}
+                      onClick={() => navigate(`/chat?${new URLSearchParams({
+                        prompt: `Summarize the key GATE concepts from ${doc.filename}`,
+                        doc: doc.filename,
+                      })}`)}
                       className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
                     >
                       <span className="material-symbols-outlined text-[15px]">smart_toy</span>

@@ -1,0 +1,225 @@
+{
+  "id": "deep-learning",
+  "domain": "Deep learning and AI subfields",
+  "title": "Neural networks, attention and control",
+  "description": "Trace gradients, compare architectures for sensory inputs and evaluate a robot policy.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "deep-learning:gradients",
+          "title": "Trace a network forward and backward",
+          "description": "Calculate the gradient of each weight in a two-layer network.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "math-ai:capstone",
+            "classical-ml:capstone"
+          ],
+          "outcomes": [
+            "Calculate the gradient of each weight in a two-layer network."
+          ],
+          "practice": {
+            "task": "Repeat with w = −3 and all other values unchanged.",
+            "hint": "Find the hidden output before computing derivatives.",
+            "solution": "The hidden value and output are zero. Loss is 50. The v gradient is −10 × 0 = 0. The w gradient is zero because the hidden unit is inactive."
+          },
+          "checkpoint": {
+            "question": "Can large loss coincide with zero gradients here?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 0,
+            "explanation": "An inactive unit blocks the path from the output to w."
+          },
+          "references": [
+            {
+              "title": "Explore interactive models",
+              "url": "/learning?view=playgrounds"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning:regularization",
+          "title": "Control overfitting during training",
+          "description": "Distinguish an L2 penalty from validation-based early stopping.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "deep-learning:gradients"
+          ],
+          "outcomes": [
+            "Distinguish an L2 penalty from validation-based early stopping."
+          ],
+          "practice": {
+            "task": "Validation losses are 0.6, 0.4 and 0.5 as training loss keeps falling. Which saved checkpoint minimizes observed validation loss?",
+            "hint": "Compare validation values only.",
+            "solution": "Choose checkpoint two with loss 0.4. Restore its saved parameters and use untouched data for the final assessment."
+          },
+          "checkpoint": {
+            "question": "Must training loss rise for validation loss to rise?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "A model can improve its fit to training noise."
+          },
+          "references": [
+            {
+              "title": "Explore interactive models",
+              "url": "/learning?view=playgrounds"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning:vision",
+          "title": "Slide a filter across an image",
+          "description": "Compute a convolutional layer response and its spatial dimensions.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "deep-learning:regularization"
+          ],
+          "outcomes": [
+            "Compute a convolutional layer response and its spatial dimensions."
+          ],
+          "practice": {
+            "task": "Apply the same filter to two identical rows [5, 5, 2]. Interpret the sign.",
+            "hint": "Subtract left from right in each row.",
+            "solution": "The first response is zero. The second is (2 − 5) + (2 − 5) = −6. The negative sign indicates decreasing brightness to the right."
+          },
+          "checkpoint": {
+            "question": "Does moving the filter to another window add learned weights?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Weight sharing reuses the existing parameters."
+          },
+          "references": [
+            {
+              "title": "Explore interactive models",
+              "url": "/learning?view=playgrounds"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning:attention",
+          "title": "Compare recurrent memory with transformer attention",
+          "description": "Compute a masked attention output and explain token order.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "deep-learning:vision"
+          ],
+          "outcomes": [
+            "Compute a masked attention output and explain token order."
+          ],
+          "practice": {
+            "task": "Three allowed tokens have equal scores and values 1, 2 and 9. Compute the output and then mask the last token.",
+            "hint": "Equal scores imply uniform weights over allowed positions.",
+            "solution": "The unmasked mean is 12/3 = 4. After masking, renormalize the first two weights to one half each to obtain 1.5."
+          },
+          "checkpoint": {
+            "question": "Can a causal decoder at position two attend to position three?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "That would expose future text during training."
+          },
+          "references": [
+            {
+              "title": "Explore interactive models",
+              "url": "/learning?view=playgrounds"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning:fusion",
+          "title": "Align speech, text and vision",
+          "description": "Construct a synchronized multimodal input and test for shortcuts.",
+          "level": "Advanced",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "deep-learning:attention"
+          ],
+          "outcomes": [
+            "Construct a synchronized multimodal input and test for shortcuts."
+          ],
+          "practice": {
+            "task": "Align the interval [120, 160) ms. If its audio is missing, describe a fallback and one test.",
+            "hint": "Keep dimensions fixed and make missingness explicit.",
+            "solution": "Expected starts are 120 and 140 ms. Use a four-zero audio vector plus a missingness flag included during training, giving eleven features. Evaluate on clips with naturally missing audio."
+          },
+          "checkpoint": {
+            "question": "Does a drop after muting prove that the model understands speech?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "The model might rely on background sounds or react to unfamiliar silent inputs."
+          },
+          "references": [
+            {
+              "title": "Explore interactive models",
+              "url": "/learning?view=playgrounds"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "deep-learning:capstone",
+          "title": "Evaluate a simulated robot policy",
+          "description": "Compute two discounted returns and design a repeatable comparison under noisy observations.",
+          "level": "Advanced",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "deep-learning:fusion"
+          ],
+          "outcomes": [
+            "Compute two discounted returns and design a repeatable comparison under noisy observations."
+          ],
+          "practice": {
+            "task": "Compare both policies at γ = 0.9. Then specify a paired simulation test with camera noise, a success metric and a failure metric.",
+            "hint": "Square the discount for the third reward. Match initial states across policies.",
+            "solution": "Quick earns 1 + 0.81 × 2 = 2.62. Careful earns 0.81 × 4 = 3.24. Run both policies on identical held-out layouts and noise seeds at each noise level. Report correctly sorted fractions and dropped-object rates with paired differences. Check whether the return ranking survives."
+          },
+          "checkpoint": {
+            "question": "Does a larger return guarantee fewer dropped objects?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The stated reward may omit or underweight dropped objects."
+          },
+          "references": [
+            {
+              "title": "Explore interactive models",
+              "url": "/learning?view=playgrounds"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

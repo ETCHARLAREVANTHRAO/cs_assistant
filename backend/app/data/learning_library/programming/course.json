@@ -1,0 +1,195 @@
+{
+  "id": "programming",
+  "domain": "Programming and Paradigms",
+  "title": "Programming Across Languages",
+  "description": "Compare how C, TypeScript, Python and Go handle ownership, state and failures.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "programming:buffers",
+          "title": "C pointers and memory lifetimes",
+          "description": "Trace a C array through a function call and defend its bounds.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "python-foundations:capstone"
+          ],
+          "outcomes": [
+            "Trace a C array through a function call and defend its bounds."
+          ],
+          "practice": {
+            "task": "Specify safe behavior for reading the last element of a borrowed array of n integers.",
+            "hint": "Check the empty case before subtracting one.",
+            "solution": "Require a valid buffer for n positive. If n is zero return an empty result. Otherwise copy p[n−1] into the result while the caller keeps the buffer alive."
+          },
+          "checkpoint": {
+            "question": "Which index starts the third element?",
+            "choices": [
+              "2",
+              "3"
+            ],
+            "correct_index": 0,
+            "explanation": "Zero-based indexing takes two element-sized steps."
+          },
+          "references": [
+            {
+              "title": "Trace a short program",
+              "url": "/sandbox"
+            }
+          ]
+        },
+        {
+          "id": "programming:modules",
+          "title": "TypeScript modules and runtime checks",
+          "description": "Define a typed module boundary for untrusted JavaScript values.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "programming:buffers"
+          ],
+          "outcomes": [
+            "Define a typed module boundary for untrusted JavaScript values."
+          ],
+          "practice": {
+            "task": "Design three boundary tests for a strictly positive count.",
+            "hint": "Change the comparison and test adjacent integers.",
+            "solution": "Reject values less than or equal to zero. Test 0 throws, 1 succeeds and the string '1' throws because it has the wrong runtime type."
+          },
+          "checkpoint": {
+            "question": "Does declaring a number parameter validate incoming JSON at runtime?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "The JavaScript runtime receives no TypeScript annotation."
+          },
+          "references": [
+            {
+              "title": "Trace a short program",
+              "url": "/sandbox"
+            }
+          ],
+          "aliases": [
+            "JS",
+            "TS",
+            "JavaScript"
+          ]
+        },
+        {
+          "id": "programming:paradigms",
+          "title": "Objects, pure functions and recursion",
+          "description": "Compare mutable objects with pure transformations and trace a recursive fold.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "programming:modules"
+          ],
+          "outcomes": [
+            "Compare mutable objects with pure transformations and trace a recursive fold."
+          ],
+          "practice": {
+            "task": "Compare (3, −4, 2) with an account starting at zero that skips invalid debits.",
+            "hint": "Check the balance before applying each debit.",
+            "solution": "The pure total is 1. The account accepts 3, skips −4 and adds 2 for 5. Changing the policy changes the result."
+          },
+          "checkpoint": {
+            "question": "Which input returns zero before any recursive call?",
+            "choices": [
+              "An empty tuple",
+              "A tuple containing zero"
+            ],
+            "correct_index": 0,
+            "explanation": "The initial index equals the length only for an empty tuple."
+          },
+          "references": [
+            {
+              "title": "Trace a short program",
+              "url": "/sandbox"
+            }
+          ]
+        },
+        {
+          "id": "programming:go",
+          "title": "Go functions and explicit errors",
+          "description": "Read a Go function signature and propagate an error across a package boundary.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "programming:paradigms"
+          ],
+          "outcomes": [
+            "Read a Go function signature and propagate an error across a package boundary."
+          ],
+          "practice": {
+            "task": "Design a Last function and show the results for nil and []int{2, 0}.",
+            "hint": "Reuse the empty guard and subtract one only after it succeeds.",
+            "solution": "Return zero and an error for nil. Otherwise return xs[len(xs)-1] and nil, giving zero and nil for the second input."
+          },
+          "checkpoint": {
+            "question": "Can two slices refer to the same element?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 1,
+            "explanation": "Their underlying array regions may overlap."
+          },
+          "references": [
+            {
+              "title": "Trace a short program",
+              "url": "/sandbox"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "programming:capstone",
+          "title": "Capstone · Concurrent aggregation in Go",
+          "description": "Design a terminating channel protocol that counts each input once and handles empty work.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "programming:go"
+          ],
+          "outcomes": [
+            "Design a terminating channel protocol that counts each input once and handles empty work."
+          ],
+          "practice": {
+            "task": "Design a three-worker test for [4], [], [−1, 2]. Handle a worker that reports invalid input.",
+            "hint": "Count messages separately from successful results.",
+            "solution": "Expect three messages carrying 4, 0 and 1 in any order, for 5. Give every worker one value-or-error message. Drain all three even after an error, then return the error instead of a partial total. Test an invalid middle worker and zero workers."
+          },
+          "checkpoint": {
+            "question": "Does channel communication force worker completion in launch order?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Scheduling can change which worker reaches a send first."
+          },
+          "references": [
+            {
+              "title": "Trace a short program",
+              "url": "/sandbox"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

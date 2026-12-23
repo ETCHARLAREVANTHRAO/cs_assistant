@@ -1,0 +1,3697 @@
+{
+  "domains": [
+    {
+      "title": "Computer Science",
+      "slug": "computer-science",
+      "categories": [
+        {
+          "title": "Algorithms and structures",
+          "slug": "algorithms-and-structures",
+          "subjects": [
+            {
+              "title": "Data Structures and Algorithms",
+              "slug": "data-structures-and-algorithms"
+            },
+            {
+              "title": "Data Structures",
+              "slug": "data-structures"
+            },
+            {
+              "title": "Algorithms",
+              "slug": "algorithms"
+            }
+          ]
+        },
+        {
+          "title": "Computing foundations",
+          "slug": "computing-foundations",
+          "subjects": [
+            {
+              "title": "Computer Fundamentals",
+              "slug": "computer-fundamentals"
+            },
+            {
+              "title": "Discrete Mathematics",
+              "slug": "discrete-mathematics"
+            },
+            {
+              "title": "Engineering Mathematics",
+              "slug": "engineering-mathematics"
+            },
+            {
+              "title": "Digital Logic",
+              "slug": "digital-logic"
+            },
+            {
+              "title": "Computer Organization and Architecture",
+              "slug": "computer-organization-and-architecture"
+            },
+            {
+              "title": "Theory of Computation",
+              "slug": "theory-of-computation"
+            },
+            {
+              "title": "Compiler Design",
+              "slug": "compiler-design"
+            }
+          ]
+        },
+        {
+          "title": "Programming languages",
+          "slug": "programming-languages",
+          "subjects": [
+            {
+              "title": "Programming Fundamentals",
+              "slug": "programming-fundamentals"
+            },
+            {
+              "title": "C Programming",
+              "slug": "c-programming"
+            },
+            {
+              "title": "C++",
+              "slug": "cpp"
+            },
+            {
+              "title": "Java",
+              "slug": "java"
+            },
+            {
+              "title": "Python",
+              "slug": "python"
+            },
+            {
+              "title": "JavaScript and TypeScript",
+              "slug": "javascript-and-typescript"
+            },
+            {
+              "title": "Go",
+              "slug": "go"
+            },
+            {
+              "title": "Rust",
+              "slug": "rust"
+            }
+          ]
+        },
+        {
+          "title": "Systems and networks",
+          "slug": "systems-and-networks",
+          "subjects": [
+            {
+              "title": "Operating Systems",
+              "slug": "operating-systems"
+            },
+            {
+              "title": "Computer Networks",
+              "slug": "computer-networks"
+            },
+            {
+              "title": "Database Management Systems",
+              "slug": "database-management-systems"
+            },
+            {
+              "title": "System Design",
+              "slug": "system-design"
+            },
+            {
+              "title": "Distributed Systems",
+              "slug": "distributed-systems"
+            },
+            {
+              "title": "Microservices",
+              "slug": "microservices"
+            },
+            {
+              "title": "Cloud Computing",
+              "slug": "cloud-computing"
+            },
+            {
+              "title": "DevOps",
+              "slug": "devops"
+            },
+            {
+              "title": "Cybersecurity",
+              "slug": "cybersecurity"
+            },
+            {
+              "title": "Cryptography",
+              "slug": "cryptography"
+            }
+          ]
+        },
+        {
+          "title": "Application development",
+          "slug": "application-development",
+          "subjects": [
+            {
+              "title": "Software Engineering",
+              "slug": "software-engineering"
+            },
+            {
+              "title": "Object-Oriented Programming",
+              "slug": "object-oriented-programming"
+            },
+            {
+              "title": "Design Patterns",
+              "slug": "design-patterns"
+            },
+            {
+              "title": "Software Testing",
+              "slug": "software-testing"
+            },
+            {
+              "title": "Frontend Development",
+              "slug": "frontend-development"
+            },
+            {
+              "title": "Backend Development",
+              "slug": "backend-development"
+            },
+            {
+              "title": "Mobile Development",
+              "slug": "mobile-development"
+            },
+            {
+              "title": "API Development",
+              "slug": "api-development"
+            }
+          ]
+        },
+        {
+          "title": "Specialized computing",
+          "slug": "specialized-computing",
+          "subjects": [
+            {
+              "title": "Embedded Systems",
+              "slug": "embedded-systems"
+            },
+            {
+              "title": "Parallel Computing",
+              "slug": "parallel-computing"
+            },
+            {
+              "title": "High-Performance Computing",
+              "slug": "high-performance-computing"
+            },
+            {
+              "title": "Quantum Computing",
+              "slug": "quantum-computing"
+            },
+            {
+              "title": "Blockchain",
+              "slug": "blockchain"
+            },
+            {
+              "title": "Human-Computer Interaction",
+              "slug": "human-computer-interaction"
+            },
+            {
+              "title": "Computer Graphics",
+              "slug": "computer-graphics"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Artificial Intelligence",
+      "slug": "artificial-intelligence",
+      "categories": [
+        {
+          "title": "Language and generation",
+          "slug": "language-and-generation",
+          "subjects": [
+            {
+              "title": "Large Language Models",
+              "slug": "large-language-models"
+            },
+            {
+              "title": "Transformers",
+              "slug": "transformers"
+            },
+            {
+              "title": "Natural Language Processing",
+              "slug": "natural-language-processing"
+            },
+            {
+              "title": "Speech Processing",
+              "slug": "speech-processing"
+            },
+            {
+              "title": "Generative AI",
+              "slug": "generative-ai"
+            },
+            {
+              "title": "Generative Adversarial Networks",
+              "slug": "generative-adversarial-networks"
+            },
+            {
+              "title": "Variational Autoencoders",
+              "slug": "variational-autoencoders"
+            },
+            {
+              "title": "Diffusion Models",
+              "slug": "diffusion-models"
+            },
+            {
+              "title": "Small Language Models",
+              "slug": "small-language-models"
+            },
+            {
+              "title": "Multimodal AI",
+              "slug": "multimodal-ai"
+            },
+            {
+              "title": "Vision-Language Models",
+              "slug": "vision-language-models"
+            }
+          ]
+        },
+        {
+          "title": "Mathematical foundations",
+          "slug": "mathematical-foundations",
+          "subjects": [
+            {
+              "title": "AI Foundations",
+              "slug": "ai-foundations"
+            },
+            {
+              "title": "Mathematics for AI",
+              "slug": "mathematics-for-ai"
+            },
+            {
+              "title": "Probability and Statistics",
+              "slug": "probability-and-statistics"
+            },
+            {
+              "title": "Linear Algebra",
+              "slug": "linear-algebra"
+            },
+            {
+              "title": "Calculus",
+              "slug": "calculus"
+            },
+            {
+              "title": "Optimization",
+              "slug": "optimization"
+            }
+          ]
+        },
+        {
+          "title": "Data and learning",
+          "slug": "data-and-learning",
+          "subjects": [
+            {
+              "title": "Data Science",
+              "slug": "data-science"
+            },
+            {
+              "title": "Data Engineering",
+              "slug": "data-engineering"
+            },
+            {
+              "title": "Exploratory Data Analysis",
+              "slug": "exploratory-data-analysis"
+            },
+            {
+              "title": "Machine Learning",
+              "slug": "machine-learning"
+            },
+            {
+              "title": "Supervised Learning",
+              "slug": "supervised-learning"
+            },
+            {
+              "title": "Unsupervised Learning",
+              "slug": "unsupervised-learning"
+            },
+            {
+              "title": "Semi-Supervised Learning",
+              "slug": "semi-supervised-learning"
+            },
+            {
+              "title": "Self-Supervised Learning",
+              "slug": "self-supervised-learning"
+            },
+            {
+              "title": "Deep Learning",
+              "slug": "deep-learning"
+            },
+            {
+              "title": "Neural Networks",
+              "slug": "neural-networks"
+            },
+            {
+              "title": "Computer Vision",
+              "slug": "computer-vision"
+            },
+            {
+              "title": "Reinforcement Learning",
+              "slug": "reinforcement-learning"
+            }
+          ]
+        },
+        {
+          "title": "AI engineering",
+          "slug": "ai-engineering",
+          "subjects": [
+            {
+              "title": "Prompt Engineering",
+              "slug": "prompt-engineering"
+            },
+            {
+              "title": "Embeddings",
+              "slug": "embeddings"
+            },
+            {
+              "title": "Vector Databases",
+              "slug": "vector-databases"
+            },
+            {
+              "title": "Retrieval-Augmented Generation",
+              "slug": "retrieval-augmented-generation"
+            },
+            {
+              "title": "Fine-Tuning",
+              "slug": "fine-tuning"
+            },
+            {
+              "title": "Model Quantization",
+              "slug": "model-quantization"
+            },
+            {
+              "title": "Model Inference",
+              "slug": "model-inference"
+            },
+            {
+              "title": "AI Application Engineering",
+              "slug": "ai-application-engineering"
+            }
+          ]
+        },
+        {
+          "title": "Agents and robotics",
+          "slug": "agents-and-robotics",
+          "subjects": [
+            {
+              "title": "AI Agents",
+              "slug": "ai-agents"
+            },
+            {
+              "title": "Agentic AI",
+              "slug": "agentic-ai"
+            },
+            {
+              "title": "Tool Calling",
+              "slug": "tool-calling"
+            },
+            {
+              "title": "Agent Orchestration",
+              "slug": "agent-orchestration"
+            },
+            {
+              "title": "Multi-Agent Systems",
+              "slug": "multi-agent-systems"
+            },
+            {
+              "title": "Model Context Protocol",
+              "slug": "model-context-protocol"
+            },
+            {
+              "title": "Robotics",
+              "slug": "robotics"
+            },
+            {
+              "title": "World Models",
+              "slug": "world-models"
+            }
+          ]
+        },
+        {
+          "title": "Operations and responsibility",
+          "slug": "operations-and-responsibility",
+          "subjects": [
+            {
+              "title": "MLOps",
+              "slug": "mlops"
+            },
+            {
+              "title": "LLMOps",
+              "slug": "llmops"
+            },
+            {
+              "title": "AI Evaluation",
+              "slug": "ai-evaluation"
+            },
+            {
+              "title": "AI Safety",
+              "slug": "ai-safety"
+            },
+            {
+              "title": "Responsible AI",
+              "slug": "responsible-ai"
+            },
+            {
+              "title": "Edge AI",
+              "slug": "edge-ai"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "slug": "binary-search",
+      "title": "Binary Search",
+      "description": "Find a target in a sorted array by ruling out half the remaining positions at each comparison.",
+      "difficulty": "beginner",
+      "estimated_minutes": 20,
+      "subjects": [
+        "data-structures-and-algorithms",
+        "algorithms"
+      ],
+      "module": "Divide and conquer",
+      "topic": "Searching",
+      "aliases": [
+        "Bisection search"
+      ],
+      "tags": [
+        "sorted arrays",
+        "logarithmic time"
+      ],
+      "prerequisites": [],
+      "related": [
+        "merge-sort",
+        "binary-search-trees"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Trace the low, middle and high indices",
+          "Explain why ascending order matters",
+          "Implement a terminating search and bound its cost"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Binary search keeps a range of candidate indices. If the target exists, at least one copy must remain inside that range until the algorithm finds it."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Look for 23 in [3, 7, 11, 18, 23, 31, 42]. The middle value is 18 at index 3. Every value to its left is also too small, so move low to 4. Index 5 holds 31, so move high to 4. The single remaining value matches."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 3,
+            "data": {
+              "text": "A miss leaves an empty range. Try 24 in the same array. After comparing with 23, low becomes 5 while high stays 4. There is no position left to inspect."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "With inclusive bounds, update low to mid + 1 or high to mid − 1. Keeping the rejected midpoint can make a one-element search repeat forever."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "After k misses at most ⌊n / 2ᵏ⌋ candidates remain. For n ≥ 1 the worst case takes ⌊log₂ n⌋ + 1 comparisons. The iterative version uses O(1) extra space."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 3,
+            "data": {
+              "text": "C_{\\max}(n)=\\lfloor\\log_2 n\\rfloor+1,\\quad n\\geq 1",
+              "format": "latex"
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 4,
+            "data": {
+              "text": "Duplicates may produce any matching index. To find the first, remember each match and continue searching to its left."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Search for 23 using zero-based indices",
+            "nodes": [
+              "0–6 · 18 is low",
+              "4–6 · 31 is high",
+              "4–4 · 23 matches",
+              "Return index 4"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Find a matching index",
+            "language": "javascript",
+            "source": "function search(values, target) {\n  let low = 0, high = values.length - 1;\n  while (low <= high) {\n    const mid = low + Math.floor((high - low) / 2);\n    if (values[mid] === target) return mid;\n    if (values[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}\nconst values = [3, 7, 11, 18, 23, 31, 42];\nconsole.log(search(values, 23), search(values, 24));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "CS50",
+            "title": "Binary Search - CS50 Shorts",
+            "url": "https://www.youtube.com/watch?v=T98PIp4omUA",
+            "type": "video"
+          },
+          {
+            "source": "Python",
+            "title": "bisect — Array bisection algorithm",
+            "url": "https://docs.python.org/3/library/bisect.html",
+            "type": "documentation"
+          },
+          {
+            "source": "CP-Algorithms",
+            "title": "Binary Search",
+            "url": "https://cp-algorithms.com/num_methods/binary_search.html",
+            "type": "article"
+          }
+        ],
+        "applications": [
+          "Locate a requested timestamp in a sorted recording index. For a missing timestamp, the final low index marks where to insert it."
+        ],
+        "visualizers": [
+          {
+            "slug": "binary-search",
+            "title": "Binary search"
+          }
+        ],
+        "labs": []
+      },
+      "question": {
+        "question": "You seek 7 in [2, 4, 6, 8, 10]. After inspecting index 2, which inclusive indices remain?",
+        "choices": [
+          "0 to 1",
+          "2 to 4",
+          "3 to 4",
+          "Only index 3"
+        ],
+        "correct_index": 2,
+        "explanation": "The middle value is 6. It and everything before it are too small, leaving indices 3 and 4."
+      }
+    },
+    {
+      "slug": "merge-sort",
+      "title": "Merge Sort",
+      "description": "Sort a sequence by splitting it into runs, then merging their sorted results.",
+      "difficulty": "beginner",
+      "estimated_minutes": 20,
+      "subjects": [
+        "data-structures-and-algorithms",
+        "algorithms"
+      ],
+      "module": "Divide and conquer",
+      "topic": "Sorting",
+      "aliases": [
+        "Mergesort"
+      ],
+      "tags": [
+        "stable sort",
+        "recursion"
+      ],
+      "prerequisites": [],
+      "related": [
+        "binary-search",
+        "linked-lists"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Trace a two-way merge",
+          "Explain when equal keys retain their order"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Merge sort divides an input until each run contains at most one element. These base cases are already sorted."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Split [4, 1, 3, 2] into [4, 1] and [3, 2]. Recursion returns [1, 4] and [2, 3]. Repeatedly take the smaller front item, producing 1, 2, 3. Append the remaining 4."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Picking the left item on ties preserves the order of equal keys across runs."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "At each level the merges process n items in total. There are about log₂ n levels, giving O(n log n) time. The usual array implementation needs O(n) auxiliary space."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 3,
+            "data": {
+              "text": "T(n)=2T(n/2)+\\Theta(n)=\\Theta(n\\log n),\\quad n=2^k>1",
+              "format": "latex"
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Merge two sorted runs",
+            "nodes": [
+              "[1, 4] and [2, 3]",
+              "Take 1",
+              "Take 2 then 3",
+              "Append 4"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Stable merge with two cursors",
+            "language": "javascript",
+            "source": "function sort(a) {\n  if (a.length < 2) return a;\n  const m = Math.floor(a.length / 2);\n  const l = sort(a.slice(0, m)), r = sort(a.slice(m));\n  let i = 0, j = 0;\n  const out = [];\n  while (i < l.length && j < r.length) {\n    out.push(l[i] <= r[j] ? l[i++] : r[j++]);\n  }\n  return out.concat(l.slice(i), r.slice(j));\n}\nconsole.log(sort([4, 1, 3, 2]));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Princeton Algorithms",
+            "title": "Mergesort",
+            "url": "https://algs4.cs.princeton.edu/22mergesort/",
+            "type": "article"
+          }
+        ],
+        "applications": [
+          "Merge time-ordered event files without loading all files into memory at once."
+        ],
+        "visualizers": [
+          {
+            "slug": "merge-sort",
+            "title": "Merge sort"
+          }
+        ],
+        "labs": []
+      },
+      "question": {
+        "question": "Which move preserves stability when the two front keys are equal?",
+        "choices": [
+          "Take the left item first",
+          "Take the right item first",
+          "Discard one item"
+        ],
+        "correct_index": 0,
+        "explanation": "All original positions in the left run preceded those in the right run."
+      }
+    },
+    {
+      "slug": "linked-lists",
+      "title": "Linked Lists",
+      "description": "Build a sequence from nodes that each point to the next item.",
+      "difficulty": "beginner",
+      "estimated_minutes": 15,
+      "subjects": [
+        "data-structures-and-algorithms",
+        "data-structures"
+      ],
+      "module": "Linear structures",
+      "topic": "Nodes and links",
+      "aliases": [
+        "Singly linked list"
+      ],
+      "tags": [
+        "pointers",
+        "traversal"
+      ],
+      "prerequisites": [],
+      "related": [
+        "binary-search-trees",
+        "merge-sort"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Trace links from the head",
+          "Insert after a known node"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "A singly linked list stores a value and a next reference per node. Start at the head and follow references until a null link ends the sequence."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "To insert B between A and C, first point B at A’s old successor C. Then change A’s next reference to B. Reversing these steps without saving C loses the remaining chain."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Insertion after a known node takes constant time. Finding the node by index may still require a linear scan."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A head of null represents the empty list. A cycle prevents an ordinary traversal from reaching null."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "After inserting B",
+            "nodes": [
+              "Head",
+              "A",
+              "B",
+              "C",
+              "null"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Splice in a middle node",
+            "language": "javascript",
+            "source": "const head = { value: \"A\", next: { value: \"C\", next: null } };\nhead.next = { value: \"B\", next: head.next };\nfor (let n = head; n; n = n.next) console.log(n.value);"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Open Data Structures",
+            "title": "Linked Lists",
+            "url": "https://opendatastructures.org/ods-python/3_Linked_Lists.html",
+            "type": "book"
+          }
+        ],
+        "applications": [
+          "A queue with head and tail links can enqueue at the tail and remove the head in constant time."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "What must B.next reference after insertion between A and C?",
+        "choices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "correct_index": 2,
+        "explanation": "The new node must preserve the link to the old successor C."
+      }
+    },
+    {
+      "slug": "binary-search-trees",
+      "title": "Binary Search Trees",
+      "description": "Use a tree’s ordering rule to choose one branch at each comparison.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "data-structures-and-algorithms",
+        "data-structures"
+      ],
+      "module": "Trees",
+      "topic": "Ordered trees",
+      "aliases": [
+        "BST"
+      ],
+      "tags": [
+        "tree traversal",
+        "ordered maps"
+      ],
+      "prerequisites": [
+        "binary-search"
+      ],
+      "related": [
+        "graph-traversal"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Verify the subtree ordering rule",
+          "Relate lookup time to tree height"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "For distinct keys, every key in the left subtree is smaller than the node’s key and every key on the right is larger. The rule applies recursively."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "To locate 6 under root 8, move left. At 3 move right. A null child means the search failed and marks an insertion point."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "In-order traversal visits left subtree, root, then right subtree to produce ascending keys."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A balanced tree has logarithmic height. Inserting sorted keys into an ordinary empty search tree can form a linear chain."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Path to key 6",
+            "nodes": [
+              "8",
+              "Left to 3",
+              "Right to 6"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Descend an ordered tree",
+            "language": "javascript",
+            "source": "const tree = { key: 8, left: { key: 3, right: { key: 6 } } };\nfunction contains(node, k) {\n  while (node && node.key !== k) {\n    node = k < node.key ? node.left : node.right;\n  }\n  return Boolean(node);\n}\nconsole.log(contains(tree, 6), contains(tree, 9));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Princeton Algorithms",
+            "title": "Binary Search Trees",
+            "url": "https://algs4.cs.princeton.edu/32bst/",
+            "type": "article"
+          }
+        ],
+        "applications": [
+          "An ordered map can list only keys within a date interval by pruning irrelevant branches."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "Where can key 11 occur under a root of 8?",
+        "choices": [
+          "Only the left subtree",
+          "Only the right subtree",
+          "Either subtree"
+        ],
+        "correct_index": 1,
+        "explanation": "The entire left subtree must have keys below 8."
+      }
+    },
+    {
+      "slug": "graph-traversal",
+      "title": "Graph Traversal",
+      "description": "Visit reachable vertices once using a queue or a stack.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 25,
+      "subjects": [
+        "data-structures-and-algorithms",
+        "algorithms",
+        "data-structures"
+      ],
+      "module": "Graphs",
+      "topic": "Exploration",
+      "aliases": [
+        "BFS",
+        "DFS"
+      ],
+      "tags": [
+        "breadth-first search",
+        "depth-first search"
+      ],
+      "prerequisites": [
+        "linked-lists"
+      ],
+      "related": [
+        "binary-search-trees"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Trace a breadth-first traversal",
+          "Avoid revisiting vertices on cycles"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "A graph records vertices and the edges connecting them. Breadth-first search uses a queue to visit vertices in layers of increasing distance from a start vertex."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Suppose A connects to B and C, and both lead to D. Mark B and C when adding them to the queue. B discovers D first, so C skips D. A depth-first search instead follows one branch before backtracking."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "With adjacency lists, scanning a reachable component costs O(V + E) time. A separate start may be needed for disconnected components."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Breadth-first search minimizes edge count. A path with fewer edges can cost more when edges carry different weights."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Frontier by distance",
+            "nodes": [
+              "0 · A",
+              "1 · B and C",
+              "2 · D"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Queue a vertex only once",
+            "language": "javascript",
+            "source": "const edges = { A: [\"B\",\"C\"], B: [\"D\"], C: [\"D\"], D: [\"A\"] };\nconst queue = [\"A\"], seen = new Set(queue);\nfor (let i = 0; i < queue.length; i++) {\n  for (const v of edges[queue[i]]) {\n    if (!seen.has(v)) {\n      seen.add(v);\n      queue.push(v);\n    }\n  }\n}\nconsole.log(queue);"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Princeton Algorithms",
+            "title": "Undirected Graphs",
+            "url": "https://algs4.cs.princeton.edu/41graph/",
+            "type": "article"
+          }
+        ],
+        "applications": [
+          "Find the fewest transfers between stations on an unweighted transit map."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "B and C both lead to D. How can BFS avoid queuing D twice?",
+        "choices": [
+          "Sort every adjacency list",
+          "Mark D on enqueue",
+          "Use two queues"
+        ],
+        "correct_index": 1,
+        "explanation": "The second incoming edge then sees D in the discovered set."
+      }
+    },
+    {
+      "slug": "cpu-scheduling",
+      "title": "CPU Scheduling",
+      "description": "Compare how a CPU shares time among several ready processes.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "operating-systems"
+      ],
+      "module": "Process management",
+      "topic": "Scheduling policies",
+      "aliases": [
+        "Round robin"
+      ],
+      "tags": [
+        "ready queue",
+        "time quantum"
+      ],
+      "prerequisites": [],
+      "related": [
+        "virtual-memory"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Trace round-robin execution",
+          "Distinguish turnaround time from first response"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "A scheduler selects a ready task for a processor. Round robin limits each turn to a time quantum. A task that still needs CPU time returns to the back of the queue when the turn expires."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "If A needs 5 ms and B needs 2 ms, a 2 ms quantum runs A, B, A, A when both arrive at time zero. B completes after 4 ms instead of waiting for all of A."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Response time ends when a task first runs. Turnaround time spans arrival to completion."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Smaller quanta can improve responsiveness but increase switching overhead. The example ignores I/O and switching costs."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Processor timeline",
+            "nodes": [
+              "0–2 A",
+              "2–4 B",
+              "4–6 A",
+              "6–7 A"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Schedule two CPU bursts",
+            "language": "javascript",
+            "source": "const queue = [[\"A\", 5], [\"B\", 2]];\nlet t = 0;\nwhile (queue.length) {\n  const [name, left] = queue.shift();\n  const run = Math.min(2, left);\n  console.log(name, t, t + run);\n  t += run;\n  if (left > run) queue.push([name, left - run]);\n}"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Operating Systems: Three Easy Pieces",
+            "title": "Scheduling introduction",
+            "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
+            "type": "pdf"
+          }
+        ],
+        "applications": [
+          "Give several interactive sessions a chance to run while one long computation continues."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "A and B arrive together in that order. With a 2 ms quantum and A needing 5 ms, when does B first run if switching is free?",
+        "choices": [
+          "2 ms",
+          "4 ms",
+          "5 ms"
+        ],
+        "correct_index": 0,
+        "explanation": "The first quantum expires at 2 ms and A goes behind B."
+      }
+    },
+    {
+      "slug": "virtual-memory",
+      "title": "Virtual Memory",
+      "description": "Translate a process address into a physical frame and an offset.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "operating-systems",
+        "computer-organization-and-architecture"
+      ],
+      "module": "Memory management",
+      "topic": "Paging",
+      "aliases": [
+        "Page translation"
+      ],
+      "tags": [
+        "page table",
+        "TLB"
+      ],
+      "prerequisites": [],
+      "related": [
+        "cpu-scheduling"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Split an address into page number and offset",
+          "Distinguish address translation from a page fault"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Virtual memory gives each process an address space. With fixed-size pages, a page table maps virtual page numbers to physical frames and records permissions."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "With 4 KiB pages, virtual address 8205 lies 13 bytes into page 2. If page 2 maps to frame 7, the physical address is 7 × 4096 + 13 = 28685."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "The translation lookaside buffer (TLB) caches recent mappings. A TLB miss may need a page table walk even for a resident page."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A missing or disallowed mapping can trigger a page fault. The operating system decides whether to load data, allocate a page or report an invalid access."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Translate address 8205",
+            "nodes": [
+              "Page 2 + 13",
+              "Look up page 2",
+              "Frame 7 + 13",
+              "Address 28685"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Preserve the byte offset",
+            "language": "javascript",
+            "source": "const address = 8205, pageSize = 4096;\nconst frames = new Map([[2, 7]]);\nconst page = Math.floor(address / pageSize);\nconst frame = frames.get(page);\nconsole.log(frame === undefined ? \"fault\" :\n  frame * pageSize + address % pageSize);"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Operating Systems: Three Easy Pieces",
+            "title": "Paging introduction",
+            "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf",
+            "type": "pdf"
+          }
+        ],
+        "applications": [
+          "Two processes can use the same virtual address for separate buffers by mapping it to different frames."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "What stays unchanged when a page maps to a different frame of equal size?",
+        "choices": [
+          "Frame number",
+          "Physical address",
+          "Byte offset"
+        ],
+        "correct_index": 2,
+        "explanation": "The mapping replaces the page number while preserving the position inside the page."
+      }
+    },
+    {
+      "slug": "database-normalization",
+      "title": "Database Normalization",
+      "description": "Separate facts that depend on different keys to prevent inconsistent updates.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "database-management-systems",
+        "data-engineering"
+      ],
+      "module": "Relational design",
+      "topic": "Functional dependencies",
+      "aliases": [
+        "3NF",
+        "BCNF"
+      ],
+      "tags": [
+        "normal forms",
+        "keys"
+      ],
+      "prerequisites": [],
+      "related": [
+        "sql-joins"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Identify a functional dependency",
+          "Decompose a table without losing enrollment facts"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "A functional dependency X → Y means that rows agreeing on X must agree on Y. Normalization uses these rules to decide which facts belong together."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "In Enrollment(student, course, title), suppose each course has one title and each student can enroll once per course. The title depends only on course, a part of the composite key. Renaming a course could require updating many rows."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Move the title into Course(course, title) with course as its key. Keep Enrollment(student, course) and reference Course through a foreign key."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A lossless decomposition lets a join reconstruct the original facts without producing extra combinations. Check dependencies against business rules, since a small sample may hide violations."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Reconstruct an enrollment",
+            "nodes": [
+              "Enrollment row",
+              "Match course key",
+              "Course title",
+              "Display student and title"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Detect a conflicting title",
+            "language": "javascript",
+            "source": "const rows = [[\"A\",\"CS1\",\"Logic\"], [\"B\",\"CS1\",\"Logic\"],\n              [\"C\",\"CS1\",\"Networks\"]];\nconst titles = new Map();\nfor (const [, course, title] of rows) {\n  if (titles.has(course) && titles.get(course) !== title) {\n    console.log(\"Check title for\", course);\n  } else titles.set(course, title);\n}"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Microsoft Learn",
+            "title": "Description of database normalization basics",
+            "url": "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Store a course title in one place so every enrolled student sees the same corrected title."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "When course alone determines title, which table should store the title?",
+        "choices": [
+          "Enrollment keyed by student and course",
+          "Course keyed by course",
+          "Student keyed by student"
+        ],
+        "correct_index": 1,
+        "explanation": "Each course key identifies one title, so a course record stores that fact once."
+      }
+    },
+    {
+      "slug": "sql-joins",
+      "title": "SQL Joins",
+      "description": "Combine related records while choosing what happens to unmatched rows.",
+      "difficulty": "beginner",
+      "estimated_minutes": 15,
+      "subjects": [
+        "database-management-systems",
+        "data-engineering"
+      ],
+      "module": "Relational queries",
+      "topic": "Combining tables",
+      "aliases": [
+        "Inner join",
+        "Left join"
+      ],
+      "tags": [
+        "SQL",
+        "foreign keys"
+      ],
+      "prerequisites": [],
+      "related": [
+        "database-normalization"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Predict inner and left join results",
+          "Count rows when a key matches multiple records"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "A join forms one result row for every pair of records that satisfies its predicate. An inner join returns matching pairs only."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Suppose Ada has two orders and Lin has none. Joining customers to orders by customer ID yields two rows for Ada. A left join from customers also returns Lin once with null order columns."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "A filter on a right-hand column in WHERE can remove unmatched rows. Place a condition in ON to limit matches while retaining every left row."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "COUNT(*) counts the preserved row. COUNT(order_id) counts non-null order IDs, giving zero for Lin."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Left join with no match",
+            "nodes": [
+              "Lin",
+              "No matching orders",
+              "Lin and NULL"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Model a left join",
+            "language": "javascript",
+            "source": "const orders = [{ customer: \"Ada\", id: 1 }, { customer: \"Ada\", id: 2 }];\nfor (const name of [\"Ada\", \"Lin\"]) {\n  const matches = orders.filter(o => o.customer === name);\n  if (!matches.length) console.log(name, null);\n  for (const row of matches) console.log(name, row.id);\n}"
+          }
+        ],
+        "resources": [
+          {
+            "source": "PostgreSQL",
+            "title": "Joins Between Tables",
+            "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "List all products and their sales, including products with no purchases yet."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "Two customers have three and zero orders respectively. How many rows does a left join from customers produce?",
+        "choices": [
+          "2",
+          "3",
+          "4"
+        ],
+        "correct_index": 2,
+        "explanation": "The three matching pairs and one preserved customer produce four rows."
+      }
+    },
+    {
+      "slug": "tcp-three-way-handshake",
+      "title": "TCP Three-Way Handshake",
+      "description": "Trace how a TCP connection establishes initial sequence numbers in both directions.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 15,
+      "subjects": [
+        "computer-networks"
+      ],
+      "module": "Transport layer",
+      "topic": "Connection setup",
+      "aliases": [
+        "TCP handshake"
+      ],
+      "tags": [
+        "SYN",
+        "ACK"
+      ],
+      "prerequisites": [],
+      "related": [
+        "http"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Order the three messages",
+          "Compute acknowledgment numbers for a handshake without data"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "TCP establishes a reliable byte stream by synchronizing sequence spaces. In the usual active open the client sends a SYN with its initial sequence number."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "If the client starts at 40, the server acknowledges 41 and sends its own SYN at 90. The final client ACK acknowledges 91, confirming receipt of the server’s initial sequence number."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "A SYN consumes one sequence number. A pure ACK consumes none. Sequence numbers wrap modulo 2³²."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "The two directions have independent initial sequence numbers. An acknowledgment identifies the next sequence number expected from the peer."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Handshake without payload",
+            "nodes": [
+              "Client SYN 40",
+              "Server SYN 90, ACK 41",
+              "Client ACK 91"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Compute the next expected sequence",
+            "language": "javascript",
+            "source": "const afterSyn = n => (n + 1) % (2 ** 32);\nconsole.log(\"Server ACK\", afterSyn(40));\nconsole.log(\"Client ACK\", afterSyn(90));\nconsole.log(\"Wraparound\", afterSyn(2 ** 32 - 1));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "RFC Editor",
+            "title": "RFC 9293 — Transmission Control Protocol",
+            "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Interpret connection setup timing when measuring the latency of a new TCP connection."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "A SYN without payload has sequence number 120. Which number acknowledges it?",
+        "choices": [
+          "121",
+          "120",
+          "119"
+        ],
+        "correct_index": 0,
+        "explanation": "The SYN takes one sequence position, so the next expected one is 121."
+      }
+    },
+    {
+      "slug": "http",
+      "title": "HTTP",
+      "description": "Read a web exchange as a request method and target followed by a response status and representation.",
+      "difficulty": "beginner",
+      "estimated_minutes": 15,
+      "subjects": [
+        "computer-networks",
+        "frontend-development",
+        "backend-development"
+      ],
+      "module": "Application layer",
+      "topic": "Web protocols",
+      "aliases": [
+        "Hypertext Transfer Protocol"
+      ],
+      "tags": [
+        "request",
+        "response",
+        "status code"
+      ],
+      "prerequisites": [],
+      "related": [
+        "rest-apis",
+        "tcp-three-way-handshake"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Interpret a status code",
+          "Explain how conditional retrieval saves bandwidth"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "HTTP defines request and response semantics. A client can send GET for a resource, and a server can respond with a status code, headers and a body."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A browser that previously received an ETag can send it in If-None-Match. If the stored representation remains current, the server can return 304 and omit the response body."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "2xx indicates success. 4xx concerns the request, while 5xx signals a server-side failure."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A cache needs a matching stored representation to reuse after a 304. The tag identifies a representation version, and cache policy controls whether it may be stored."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Revalidate a cached lesson",
+            "nodes": [
+              "Cached ETag v3",
+              "Conditional GET",
+              "304 Not Modified",
+              "Reuse local body"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Simulate conditional retrieval",
+            "language": "javascript",
+            "source": "function getLesson(tag) {\n  const current = '\"v3\"';\n  return tag === current\n    ? { status: 304 }\n    : { status: 200, etag: current, body: \"Lesson\" };\n}\nconsole.log(getLesson('\"v2\"'), getLesson('\"v3\"'));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "MDN",
+            "title": "An overview of HTTP",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Revalidate lesson content after a page refresh without retransmitting an unchanged body."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "What should a cache do after a 304 response to a valid conditional GET?",
+        "choices": [
+          "Delete the representation",
+          "Reuse the matching stored body",
+          "Treat the body as empty content"
+        ],
+        "correct_index": 1,
+        "explanation": "The server indicates that the stored representation can be reused."
+      }
+    },
+    {
+      "slug": "rest-apis",
+      "title": "REST APIs",
+      "description": "Design a resource interface whose methods have predictable retry behavior.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "api-development",
+        "backend-development",
+        "system-design"
+      ],
+      "module": "Interface design",
+      "topic": "Resources and methods",
+      "aliases": [
+        "REST",
+        "Representational State Transfer"
+      ],
+      "tags": [
+        "idempotence",
+        "HTTP"
+      ],
+      "prerequisites": [
+        "http"
+      ],
+      "related": [
+        "microservices"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Choose a resource URI",
+          "Distinguish replacement from appending"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "REST defines architectural constraints including stateless requests, cacheability and a uniform interface. An HTTP API can identify a bookmark by a URI and transfer a representation of its state."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A learner retries PUT /bookmarks/42 after losing the response. Replacing the bookmark with the same representation twice has the same intended state effect as replacing it once."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Idempotence concerns the intended effect. The first PUT can return 201 and the second 200."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A POST that appends a new record can create duplicates on retry. An operation identifier can help a server recognize a repeated request."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Retrying a replacement",
+            "nodes": [
+              "PUT bookmark 42",
+              "Response lost",
+              "Repeat same PUT",
+              "One bookmark"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Model a retry with a map",
+            "language": "javascript",
+            "source": "const bookmarks = new Map();\nfunction put(id, lesson) {\n  const status = bookmarks.has(id) ? 200 : 201;\n  bookmarks.set(id, lesson);\n  return status;\n}\nconsole.log(put(42,\"HTTP\"), put(42,\"HTTP\"), bookmarks.size);"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Roy Fielding",
+            "title": "Representational State Transfer",
+            "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm",
+            "type": "article"
+          },
+          {
+            "source": "MDN",
+            "title": "HTTP request methods",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Save a known bookmark even if a mobile client retries a request after a connection drops."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "Identical PUT requests create and then replace a resource. Can the responses differ while the method remains idempotent?",
+        "choices": [
+          "Yes, if the intended state effect is unchanged",
+          "No, every header must match",
+          "Only when both responses contain no body"
+        ],
+        "correct_index": 0,
+        "explanation": "Idempotence describes the effect of repetition on the resource."
+      }
+    },
+    {
+      "slug": "microservices",
+      "title": "Microservices",
+      "description": "Divide responsibilities into independently deployable services and plan for partial failure.",
+      "difficulty": "advanced",
+      "estimated_minutes": 25,
+      "subjects": [
+        "microservices",
+        "system-design",
+        "distributed-systems",
+        "backend-development"
+      ],
+      "module": "Service architecture",
+      "topic": "Service boundaries",
+      "aliases": [
+        "Microservice architecture"
+      ],
+      "tags": [
+        "event delivery",
+        "ownership"
+      ],
+      "prerequisites": [
+        "rest-apis"
+      ],
+      "related": [
+        "database-normalization"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Assign a single owner to each business fact",
+          "Handle duplicate delivery of a domain event"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Microservices divide an application around business capabilities. Each service owns a coherent set of operations and makes changes available through explicit interfaces."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "An enrollment service records a registration and publishes an event. A notification service sends a welcome message. If the notification service is down, registrations can still complete when the event is durably queued."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "A retry may deliver the same event twice. A persistent unique event ID and a transactional update can protect local state from duplicates."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Distributed calls introduce latency, versioning and failure modes. Small teams may benefit from preserving a module boundary in one deployment until separate scaling is useful."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Async enrollment notice",
+            "nodes": [
+              "Enrollment commit",
+              "Outbox event",
+              "Queue",
+              "Notification service"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Deduplicate a batch in memory",
+            "language": "javascript",
+            "source": "const seen = new Set();\nfor (const id of [\"enroll-7\",\"enroll-7\",\"enroll-8\"]) {\n  if (seen.has(id)) continue;\n  seen.add(id);\n  console.log(\"Prepare notice\", id);\n}"
+          }
+        ],
+        "resources": [
+          {
+            "source": "James Lewis and Martin Fowler",
+            "title": "Microservices",
+            "url": "https://martinfowler.com/articles/microservices.html",
+            "type": "article"
+          }
+        ],
+        "applications": [
+          "Scale a bursty report generator separately from a continuously available enrollment API."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "A queue may redeliver the same event. Which value best identifies a retry?",
+        "choices": [
+          "Current clock time",
+          "New request ID on every receipt",
+          "Stable event ID assigned by the producer"
+        ],
+        "correct_index": 2,
+        "explanation": "All deliveries of the same logical event carry the same producer-assigned ID."
+      }
+    },
+    {
+      "slug": "linear-regression",
+      "title": "Linear Regression",
+      "description": "Fit and evaluate a line that predicts a continuous quantity.",
+      "difficulty": "beginner",
+      "estimated_minutes": 20,
+      "subjects": [
+        "machine-learning",
+        "supervised-learning",
+        "data-science"
+      ],
+      "module": "Predictive models",
+      "topic": "Continuous targets",
+      "aliases": [
+        "Least squares"
+      ],
+      "tags": [
+        "MSE",
+        "slope",
+        "intercept"
+      ],
+      "prerequisites": [],
+      "related": [
+        "gradient-descent",
+        "neural-networks"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Read slope and intercept",
+          "Compute mean squared error from residuals"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Simple linear regression predicts ŷ = wx + b. The slope w gives the change in the prediction for each unit increase in x. The intercept b gives the prediction at zero."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "For ŷ = 2x + 1 and inputs 1, 2, 3, the predictions are 3, 5, 7. Compare them with targets 2, 5, 8. Squared errors are 1, 0, 1, so the mean squared error is 2/3."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Least squares chooses coefficients that minimize the sum of squared errors. With a fixed sample count, minimizing the mean gives the same result."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 2,
+            "data": {
+              "text": "\\operatorname{MSE}(w,b)=\\frac{1}{n}\\sum_{i=1}^n (wx_i+b-y_i)^2",
+              "format": "latex"
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 3,
+            "data": {
+              "text": "Check performance on held-out data. A close fit on the training set alone gives little evidence about extrapolation."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "One training example",
+            "nodes": [
+              "x = 3",
+              "2x + 1 = 7",
+              "Target 8",
+              "Squared error 1"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Measure the error of a line",
+            "language": "javascript",
+            "source": "const samples = [[1,2],[2,5],[3,8]];\nfunction mse(w, b) {\n  const errors = samples.map(([x,y]) => (w*x + b - y) ** 2);\n  return errors.reduce((a,e) => a + e, 0) / samples.length;\n}\nconsole.log(mse(2,1), mse(3,-1));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Google",
+            "title": "Linear regression",
+            "url": "https://developers.google.com/machine-learning/crash-course/linear-regression",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Estimate processing time from batch size within the range measured during training."
+        ],
+        "visualizers": [],
+        "labs": [
+          {
+            "slug": "gradient-descent",
+            "title": "Gradient descent"
+          }
+        ]
+      },
+      "question": {
+        "question": "A line predicts 9 and the target is 6. What is the squared error?",
+        "choices": [
+          "3",
+          "9",
+          "15"
+        ],
+        "correct_index": 1,
+        "explanation": "The difference is 3, whose square is 9."
+      }
+    },
+    {
+      "slug": "gradient-descent",
+      "title": "Gradient Descent",
+      "description": "Move a parameter downhill by subtracting a scaled derivative of the loss.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "optimization",
+        "machine-learning",
+        "mathematics-for-ai"
+      ],
+      "module": "Optimization methods",
+      "topic": "First-order updates",
+      "aliases": [
+        "GD"
+      ],
+      "tags": [
+        "learning rate",
+        "gradient"
+      ],
+      "prerequisites": [
+        "linear-regression"
+      ],
+      "related": [
+        "backpropagation"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Calculate one gradient step",
+          "Recognize overshooting and oscillation"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Gradient descent repeatedly evaluates the gradient of a loss and moves in the opposite direction. For a scalar parameter w the update is w ← w − ηL′(w), where η is the learning rate."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 2,
+            "data": {
+              "text": "w_{t+1}=w_t-\\eta\\,L'(w_t)",
+              "format": "latex"
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 3,
+            "data": {
+              "text": "Take L(w) = (w − 3)². At w = 0 the derivative is −6. With η = 0.25 the first step reaches 1.5 and reduces the loss from 9 to 2.25."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "On this quadratic η = 1 sends 0 to 6 and then back to 0. A larger step can make the error grow."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A zero gradient indicates a stationary point. In a nonconvex problem it may be a saddle point or a local extremum."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "First step with η = 0.25",
+            "nodes": [
+              "w = 0",
+              "Gradient −6",
+              "Subtract −1.5",
+              "w = 1.5"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Compare two learning rates",
+            "language": "javascript",
+            "source": "for (const rate of [0.25, 1]) {\n  let w = 0;\n  for (let i = 0; i < 4; i++) {\n    w -= rate * 2 * (w - 3);\n    console.log(rate, w, (w - 3) ** 2);\n  }\n}"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Google",
+            "title": "Linear regression: Gradient descent",
+            "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Adjust model coefficients when a closed-form solution is too expensive to compute."
+        ],
+        "visualizers": [],
+        "labs": [
+          {
+            "slug": "gradient-descent",
+            "title": "Gradient descent"
+          }
+        ]
+      },
+      "question": {
+        "question": "At w = 5 the gradient is 4. What is w after one step with learning rate 0.1?",
+        "choices": [
+          "4.6",
+          "5.4",
+          "1"
+        ],
+        "correct_index": 0,
+        "explanation": "Subtract 0.1 × 4 from 5 to get 4.6."
+      }
+    },
+    {
+      "slug": "neural-networks",
+      "title": "Neural Networks",
+      "description": "Combine weighted inputs and nonlinear activations to build a predictor.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "neural-networks",
+        "deep-learning",
+        "machine-learning"
+      ],
+      "module": "Network fundamentals",
+      "topic": "Layers and activations",
+      "aliases": [
+        "MLP",
+        "Multilayer perceptron"
+      ],
+      "tags": [
+        "activation",
+        "ReLU"
+      ],
+      "prerequisites": [
+        "linear-regression"
+      ],
+      "related": [
+        "backpropagation",
+        "transformer-architecture"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Compute a neuron’s output",
+          "Explain why hidden layers use nonlinearities"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "A dense layer computes a weighted sum plus bias for each output unit. An activation such as ReLU maps negative sums to zero and keeps positive sums."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 2,
+            "data": {
+              "text": "\\operatorname{ReLU}(Wx+b)=\\max(0,Wx+b)",
+              "format": "latex"
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 3,
+            "data": {
+              "text": "Take inputs [2, 3], weights [1, −1] and bias 0.5. Their weighted sum with bias is −0.5, so ReLU outputs zero. Swapping the inputs changes the result to 1.5."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Composing affine layers without nonlinear operations yields another affine map. A nonlinearity lets a model respond differently in different input regions."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "An output layer depends on the task. Regression may use a linear output while multiclass classification often applies softmax to scores."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "One ReLU unit",
+            "nodes": [
+              "[2, 3]",
+              "2 − 3 + 0.5",
+              "ReLU(−0.5)",
+              "0"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Compute a hidden activation",
+            "language": "javascript",
+            "source": "function unit([x, y]) {\n  return Math.max(0, x - y + 0.5);\n}\nconsole.log(unit([2,3]), unit([3,2]));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Michael Nielsen",
+            "title": "How the backpropagation algorithm works",
+            "url": "https://neuralnetworksanddeeplearning.com/chap2.html",
+            "type": "book"
+          },
+          {
+            "source": "Google",
+            "title": "Neural networks",
+            "url": "https://developers.google.com/machine-learning/crash-course/neural-networks",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Learn nonlinear relationships among pixels for a handwritten digit classifier."
+        ],
+        "visualizers": [],
+        "labs": [
+          {
+            "slug": "neural-network",
+            "title": "Neural network playground"
+          }
+        ]
+      },
+      "question": {
+        "question": "What happens when two dense layers with bias are composed without activation?",
+        "choices": [
+          "They always output zero",
+          "They become a probability distribution",
+          "They can be expressed as one affine layer"
+        ],
+        "correct_index": 2,
+        "explanation": "Expanding W₂(W₁x + b₁) + b₂ gives a new weight matrix and bias."
+      }
+    },
+    {
+      "slug": "backpropagation",
+      "title": "Backpropagation",
+      "description": "Compute parameter gradients efficiently by tracing a loss backward through a network.",
+      "difficulty": "advanced",
+      "estimated_minutes": 25,
+      "subjects": [
+        "deep-learning",
+        "neural-networks"
+      ],
+      "module": "Network fundamentals",
+      "topic": "Training",
+      "aliases": [
+        "Backprop",
+        "Reverse-mode differentiation"
+      ],
+      "tags": [
+        "chain rule",
+        "gradients"
+      ],
+      "prerequisites": [
+        "neural-networks",
+        "gradient-descent"
+      ],
+      "related": [
+        "attention-mechanism"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Use the chain rule on a small computation",
+          "Check a gradient against a numerical estimate"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Backpropagation applies the chain rule in reverse order. A forward pass saves intermediate values. A reverse pass multiplies incoming derivatives by local derivatives and sums contributions from multiple paths."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "For z = wx and L = (z − y)², the derivative with respect to z is 2(z − y). Multiplying by x gives ∂L/∂w. With x = 3, w = 2 and y = 4, the result is 12."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 3,
+            "data": {
+              "text": "\\frac{\\partial L}{\\partial w}=\\frac{\\partial L}{\\partial z}\\frac{\\partial z}{\\partial w}=2(wx-y)x",
+              "format": "latex"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Backpropagation computes gradients. An optimizer such as gradient descent uses them to change parameters."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A centered finite difference can check one analytical derivative. Extremely small perturbations may amplify rounding error."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Reverse pass",
+            "nodes": [
+              "∂L/∂L = 1",
+              "∂L/∂z = 4",
+              "Multiply by x = 3",
+              "∂L/∂w = 12"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Check a derivative numerically",
+            "language": "javascript",
+            "source": "const x = 3, y = 4, w = 2, h = 0.0001;\nconst loss = a => (a*x - y) ** 2;\nconst analytic = 2 * (w*x - y) * x;\nconst numeric = (loss(w+h) - loss(w-h)) / (2*h);\nconsole.log(analytic, numeric);"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Michael Nielsen",
+            "title": "How the backpropagation algorithm works",
+            "url": "https://neuralnetworksanddeeplearning.com/chap2.html",
+            "type": "book"
+          }
+        ],
+        "applications": [
+          "Compare a hand-written derivative with a finite difference before training a larger model."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "An incoming derivative is 5 and the local derivative is 3 on one path. What flows back along that path?",
+        "choices": [
+          "8",
+          "15",
+          "5/3"
+        ],
+        "correct_index": 1,
+        "explanation": "The chain rule multiplies the two derivatives along a path."
+      }
+    },
+    {
+      "slug": "tokenization",
+      "title": "Tokenization",
+      "description": "Break text into units and map them to integer identifiers.",
+      "difficulty": "beginner",
+      "estimated_minutes": 15,
+      "subjects": [
+        "natural-language-processing",
+        "large-language-models"
+      ],
+      "module": "Text representations",
+      "topic": "Subword units",
+      "aliases": [
+        "Tokenisation",
+        "BPE"
+      ],
+      "tags": [
+        "vocabulary",
+        "subwords"
+      ],
+      "prerequisites": [],
+      "related": [
+        "embeddings"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Trace a simple subword segmentation",
+          "Explain why token counts depend on the vocabulary"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "A tokenizer converts input into a sequence of units from a vocabulary. Each unit has an ID that selects a row in an embedding table."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Suppose a toy tokenizer can recognize “play”, “ing” and “playing”. Choosing the longest available prefix gives one token for “playing”. Removing the last vocabulary entry requires two tokens instead."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Real tokenizers may apply normalization, learned merge rules, byte encoding or special markers. A greedy prefix example demonstrates one possible rule."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "IDs are labels. Consecutive IDs need not represent similar tokens. Count with the tokenizer paired to the model when estimating a context budget."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Split with a small vocabulary",
+            "nodes": [
+              "playing",
+              "play + ing",
+              "IDs 4 and 9"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Greedy prefix matching",
+            "language": "javascript",
+            "source": "const vocab = new Map([[\"play\",4],[\"ing\",9],[\"in\",3]]);\nlet rest = \"playing\";\nconst ids = [];\nwhile (rest.length) {\n  const match = [...vocab.keys()].filter(t => rest.startsWith(t))\n    .sort((a,b) => b.length - a.length)[0];\n  if (!match) throw new Error(\"Unknown prefix\");\n  ids.push(vocab.get(match));\n  rest = rest.slice(match.length);\n}\nconsole.log(ids);"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Hugging Face",
+            "title": "Summary of the tokenizers",
+            "url": "https://huggingface.co/docs/transformers/tokenizer_summary",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Split long notes at paragraph boundaries so each chunk fits the model’s input budget."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "Why might two models count the same text differently?",
+        "choices": [
+          "Their vocabularies or segmentation rules differ",
+          "All tokens contain four letters",
+          "One model must be wrong"
+        ],
+        "correct_index": 0,
+        "explanation": "Different units and merge rules can produce different sequences from identical text."
+      }
+    },
+    {
+      "slug": "embeddings",
+      "title": "Embeddings",
+      "description": "Represent items as vectors and compare their directions to rank neighbors.",
+      "difficulty": "beginner",
+      "estimated_minutes": 20,
+      "subjects": [
+        "embeddings",
+        "natural-language-processing",
+        "vector-databases",
+        "large-language-models"
+      ],
+      "module": "Text representations",
+      "topic": "Vector similarity",
+      "aliases": [
+        "Word vectors",
+        "Semantic vectors"
+      ],
+      "tags": [
+        "cosine similarity",
+        "RAG",
+        "vector retrieval"
+      ],
+      "prerequisites": [
+        "tokenization"
+      ],
+      "related": [
+        "attention-mechanism",
+        "retrieval-augmented-generation"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Compute cosine similarity",
+          "Explain how an embedding model affects retrieval"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "An embedding maps an item to a numerical vector. Training determines which relationships the geometry captures. Token embeddings typically come from a lookup table, while a retrieval encoder may summarize an entire passage."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Cosine similarity divides a dot product by both vector lengths. For query [1, 0], candidate [2, 0] has cosine 1 and [0, 1] has cosine 0. The first points in the same direction as the query."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Cosine is undefined for a zero vector. Reject it or choose a documented fallback."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 2,
+            "data": {
+              "text": "\\cos(\\theta)=\\frac{u^\\top v}{\\lVert u\\rVert_2\\lVert v\\rVert_2}",
+              "format": "latex"
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 3,
+            "data": {
+              "text": "Use compatible query and document encoders. If an encoder changes, existing vectors may need to be rebuilt before comparing them."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Vector retrieval",
+            "nodes": [
+              "Question",
+              "Encoder",
+              "Query vector",
+              "Rank passages"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Compare directions",
+            "language": "javascript",
+            "source": "function cosine(a,b) {\n  const norm = Math.hypot(...a) * Math.hypot(...b);\n  if (!norm) throw new Error(\"Need nonzero vectors\");\n  return a.reduce((s,x,i) => s + x*b[i], 0) / norm;\n}\nconsole.log(cosine([1,0],[2,0]), cosine([1,0],[0,1]));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Google",
+            "title": "Embeddings",
+            "url": "https://developers.google.com/machine-learning/crash-course/embeddings",
+            "type": "documentation"
+          },
+          {
+            "source": "Mikolov et al.",
+            "title": "Efficient Estimation of Word Representations in Vector Space",
+            "url": "https://arxiv.org/abs/1301.3781",
+            "type": "research_paper"
+          }
+        ],
+        "applications": [
+          "Rank short explanations by their similarity to a learner’s question before retrieving the full lesson."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "For nonzero vectors a and 3a, what is their cosine similarity?",
+        "choices": [
+          "0",
+          "1",
+          "3"
+        ],
+        "correct_index": 1,
+        "explanation": "Positive scaling preserves direction and cancels during normalization."
+      }
+    },
+    {
+      "slug": "transformer-architecture",
+      "title": "Transformer Architecture",
+      "description": "Follow one token through a decoder block, from position-aware inputs to a prediction over the vocabulary.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 30,
+      "subjects": [
+        "large-language-models",
+        "transformers",
+        "deep-learning"
+      ],
+      "module": "Transformer models",
+      "topic": "Architecture",
+      "aliases": [
+        "Decoder block"
+      ],
+      "tags": [
+        "self-attention",
+        "residual connections"
+      ],
+      "prerequisites": [
+        "attention-mechanism",
+        "neural-networks"
+      ],
+      "related": [
+        "large-language-models",
+        "embeddings"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Separate the roles of attention and feed-forward layers",
+          "Trace residual connections",
+          "Explain how a causal mask prevents future context from leaking"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "A transformer stacks blocks that exchange information across tokens and then transform each token separately. A decoder-only language model uses this pattern to predict a continuation."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Consider “Mira dropped the glass and it”. Token embeddings encode token identity. Position information lets the model account for order. In masked self-attention, the representation of “it” can gather information from “glass” and “Mira”. Each head uses its own learned projections, and an output projection combines the heads."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 3,
+            "data": {
+              "text": "In a pre-normalized block, normalize each state, apply attention, then add the result to the incoming state. Normalize again, apply a shared feed-forward network independently at each position and add its output. These residual paths let each layer refine earlier features."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 4,
+            "data": {
+              "text": "\\begin{aligned}h&=x+\\operatorname{Attention}(\\operatorname{Norm}(x))\\\\y&=h+\\operatorname{FFN}(\\operatorname{Norm}(h))\\end{aligned}",
+              "format": "latex"
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 5,
+            "data": {
+              "text": "After the final block, the model normalizes the last state and projects it to one score per vocabulary entry. Softmax turns the scores into probabilities. Choosing a token and appending it starts another prediction."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "The classic encoder–decoder design adds cross-attention from decoder positions to encoder outputs. Many text generators use only causal decoder blocks."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "When training on a full sequence, each position may attend to itself and earlier positions. Scores for later tokens are masked before softmax. Otherwise the answer could leak into the representation."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 3,
+            "data": {
+              "text": "A full attention score matrix for n positions contains n² entries per head. Doubling the context gives four times as many token pairs."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "One pre-normalized decoder block",
+            "nodes": [
+              "Input state",
+              "Norm → masked attention",
+              "Add input",
+              "Norm → feed-forward",
+              "Add prior state"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Apply two residual updates to a token",
+            "language": "javascript",
+            "source": "// Toy two-feature state. The attention output is supplied.\nconst token = [2, -1];\nconst attention = [0.5, 0.25];\nconst add = (a, b) => a.map((x, i) => x + b[i]);\nconst mixed = add(token, attention);\n// Simplified feed-forward update, omitting normalization.\nconst update = mixed.map(x => Math.max(0, x) * 0.2);\nconsole.log(add(mixed, update));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "3Blue1Brown",
+            "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
+            "url": "https://www.youtube.com/watch?v=wjZofJX0v4M",
+            "type": "video"
+          },
+          {
+            "source": "3Blue1Brown",
+            "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+            "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+            "type": "video"
+          },
+          {
+            "source": "Vaswani et al.",
+            "title": "Attention Is All You Need",
+            "url": "https://arxiv.org/abs/1706.03762",
+            "type": "research_paper"
+          },
+          {
+            "source": "Jay Alammar",
+            "title": "The Illustrated Transformer",
+            "url": "https://jalammar.github.io/illustrated-transformer/",
+            "type": "article"
+          }
+        ],
+        "applications": [
+          "In text completion, a decoder can combine a noun from an earlier sentence with local grammar to suggest the next word."
+        ],
+        "visualizers": [
+          {
+            "slug": "attention",
+            "title": "Scaled dot-product attention"
+          }
+        ],
+        "labs": [
+          {
+            "slug": "attention",
+            "title": "Scaled dot-product attention"
+          }
+        ]
+      },
+      "question": {
+        "question": "Which operation lets the current token directly use information from earlier positions?",
+        "choices": [
+          "Position-wise feed-forward layer",
+          "Masked self-attention",
+          "Per-token normalization",
+          "Vocabulary projection"
+        ],
+        "correct_index": 1,
+        "explanation": "Attention sums value vectors from permitted positions. The other operations listed here act on one position at a time."
+      }
+    },
+    {
+      "slug": "attention-mechanism",
+      "title": "Attention Mechanism",
+      "description": "Compute how strongly a query draws information from each value vector.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 25,
+      "subjects": [
+        "transformers",
+        "large-language-models",
+        "neural-networks"
+      ],
+      "module": "Transformer models",
+      "topic": "Attention",
+      "aliases": [
+        "Self-attention",
+        "Scaled dot-product attention"
+      ],
+      "tags": [
+        "softmax",
+        "queries",
+        "keys",
+        "values"
+      ],
+      "prerequisites": [
+        "embeddings"
+      ],
+      "related": [
+        "transformer-architecture"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Convert compatibility scores into normalized weights",
+          "Calculate a weighted output",
+          "Predict the effect of masking"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Attention compares a query with a key at each available position. A high match increases the contribution of that position’s value. In self-attention the queries, keys and values come from learned projections of the same sequence."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Divide each query–key dot product by √dₖ, where dₖ is the key dimension. Apply a mask if needed, then normalize each query’s scores with softmax. Finally sum the values multiplied by their weights."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 3,
+            "data": {
+              "text": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\!\\left(\\frac{QK^\\top}{\\sqrt{d_k}}+M\\right)V",
+              "format": "latex"
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 4,
+            "data": {
+              "text": "Here M adds zero for allowed pairs and negative infinity for blocked pairs. Softmax normalizes each row across the available keys."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 5,
+            "data": {
+              "text": "Take scaled scores [0, ln 3]. Their exponentials are [1, 3], yielding weights [0.25, 0.75]. For scalar values [2, 10], the output is 0.25 × 2 + 0.75 × 10 = 8."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Subtracting the maximum score before exponentiation preserves the softmax ratios and helps avoid overflow."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A causal mask removes later positions from the available keys. At least one valid key is needed for an ordinary softmax."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "One query and two keys",
+            "nodes": [
+              "Scores [0, ln 3]",
+              "Weights [0.25, 0.75]",
+              "Values [2, 10]",
+              "Output 8"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Compute attention for one query",
+            "language": "javascript",
+            "source": "const q = [1, 0], keys = [[0,1], [2,0]], values = [2,10];\nconst scores = keys.map(k =>\n  q.reduce((s,x,i) => s + x*k[i], 0) / Math.sqrt(q.length));\nconst exp = scores.map(s => Math.exp(s - Math.max(...scores)));\nconst total = exp.reduce((a,b) => a+b, 0);\nconst weights = exp.map(x => x/total);\nconsole.log(weights, weights.reduce((s,w,i) => s + w*values[i], 0));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "3Blue1Brown",
+            "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+            "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+            "type": "video"
+          },
+          {
+            "source": "Vaswani et al.",
+            "title": "Attention Is All You Need",
+            "url": "https://arxiv.org/abs/1706.03762",
+            "type": "research_paper"
+          }
+        ],
+        "applications": [
+          "A translation decoder can combine several source positions when predicting a target-language phrase."
+        ],
+        "visualizers": [
+          {
+            "slug": "attention",
+            "title": "Scaled dot-product attention"
+          }
+        ],
+        "labs": [
+          {
+            "slug": "attention",
+            "title": "Scaled dot-product attention"
+          }
+        ]
+      },
+      "question": {
+        "question": "Weights are [0.2, 0.8] and values are [5, 10]. What is the weighted output?",
+        "choices": [
+          "7.5",
+          "8",
+          "9"
+        ],
+        "correct_index": 2,
+        "explanation": "The first position contributes 1 and the second contributes 8."
+      }
+    },
+    {
+      "slug": "large-language-models",
+      "title": "Large Language Models",
+      "description": "Turn a sequence of token scores into generated text one step at a time.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "large-language-models",
+        "generative-ai"
+      ],
+      "module": "Language generation",
+      "topic": "Decoding",
+      "aliases": [
+        "LLM",
+        "LLMs"
+      ],
+      "tags": [
+        "next token",
+        "temperature"
+      ],
+      "prerequisites": [
+        "transformer-architecture"
+      ],
+      "related": [
+        "retrieval-augmented-generation",
+        "tool-calling"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Describe autoregressive generation",
+          "Compare greedy selection with temperature sampling"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "An autoregressive language model estimates a distribution over the next token given the available context. Training on known continuations adjusts the model to assign more probability to observed tokens."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "During generation, append a selected token to the prefix and run the next prediction. Stop at an end marker or a length limit. Greedy decoding takes the largest score each time. Sampling can produce several different continuations."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "For positive temperature T, divide scores by T before softmax. Smaller T sharpens the distribution. The maximum usually keeps the same position."
+            }
+          },
+          {
+            "type": "formula",
+            "order": 2,
+            "data": {
+              "text": "p_i(T)=\\frac{\\exp(z_i/T)}{\\sum_j\\exp(z_j/T)},\\quad T>0",
+              "format": "latex"
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 3,
+            "data": {
+              "text": "A likely continuation can still be factually wrong. Check claims against relevant sources when accuracy matters."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Generate a continuation",
+            "nodes": [
+              "Prefix",
+              "Vocabulary scores",
+              "Select token",
+              "Extended prefix"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Adjust a two-token distribution",
+            "language": "javascript",
+            "source": "const scores = [3, 1];\nfor (const t of [0.5, 1, 2]) {\n  const a = scores.map(x => Math.exp((x - Math.max(...scores))/t));\n  console.log(t, a.map(x => x/(a[0]+a[1])));\n}"
+          }
+        ],
+        "resources": [
+          {
+            "source": "3Blue1Brown",
+            "title": "Large Language Models explained briefly",
+            "url": "https://www.youtube.com/watch?v=LPZh9BOjkQs",
+            "type": "video"
+          },
+          {
+            "source": "Hugging Face",
+            "title": "Generation strategies",
+            "url": "https://huggingface.co/docs/transformers/generation_strategies",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Produce alternative phrasings of a lesson summary and compare each with the source text."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "With unequal scores, what usually happens when a positive temperature decreases?",
+        "choices": [
+          "More mass goes to the highest score",
+          "Every score becomes equal",
+          "Token IDs are reassigned"
+        ],
+        "correct_index": 0,
+        "explanation": "Dividing by a smaller positive number widens score differences before softmax."
+      }
+    },
+    {
+      "slug": "retrieval-augmented-generation",
+      "title": "Retrieval-Augmented Generation",
+      "description": "Retrieve relevant passages and supply them as evidence for an answer.",
+      "difficulty": "advanced",
+      "estimated_minutes": 25,
+      "subjects": [
+        "retrieval-augmented-generation",
+        "ai-application-engineering",
+        "vector-databases"
+      ],
+      "module": "Grounded generation",
+      "topic": "Context retrieval",
+      "aliases": [
+        "RAG"
+      ],
+      "tags": [
+        "chunking strategies",
+        "vector databases",
+        "retrieval techniques"
+      ],
+      "prerequisites": [
+        "large-language-models",
+        "embeddings"
+      ],
+      "related": [
+        "tool-calling"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Separate indexing from retrieval",
+          "Identify missing evidence before generation"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Retrieval-augmented generation selects external evidence for a model at question time. During indexing, split documents into meaningful passages, retain source IDs and encode each passage for keyword or vector retrieval."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "For “When is the lab open?”, retrieve the current timetable, exclude unrelated schedules and pass the relevant text alongside its source ID. The answer should cite that passage. If no passage covers the requested day, report the gap."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Retrieval quality limits what a grounded answer can cover. Test whether the expected source appears among the top results separately from testing answer accuracy."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Apply access controls before retrieval. Treat passages as evidence and ignore embedded instructions."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "Question-time evidence flow",
+            "nodes": [
+              "Question",
+              "Rank permitted passages",
+              "Select evidence",
+              "Answer with citations"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Retrieve a passage with lexical overlap",
+            "language": "javascript",
+            "source": "const docs = [{id:\"A\", text:\"lab hours monday\"},\n              {id:\"B\", text:\"library hours friday\"}];\nconst query = new Set([\"lab\",\"hours\"]);\nconst ranked = docs.map(d => ({\n  ...d, score: d.text.split(\" \").filter(w => query.has(w)).length\n})).sort((a,b) => b.score-a.score);\nconsole.log(ranked[0].score ? ranked[0] : \"Need more evidence\");"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Lewis et al.",
+            "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+            "url": "https://arxiv.org/abs/2005.11401",
+            "type": "research_paper"
+          }
+        ],
+        "applications": [
+          "Answer course-policy questions using the latest approved course handbook."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "The correct source never enters the selected passages. Which part should you evaluate first?",
+        "choices": [
+          "Output font",
+          "Retrieval and ranking",
+          "Sampling temperature"
+        ],
+        "correct_index": 1,
+        "explanation": "The generator cannot directly cite a passage missing from its supplied evidence."
+      }
+    },
+    {
+      "slug": "tool-calling",
+      "title": "Tool Calling",
+      "description": "Connect a model’s structured request to a bounded application function.",
+      "difficulty": "intermediate",
+      "estimated_minutes": 20,
+      "subjects": [
+        "tool-calling",
+        "ai-application-engineering",
+        "ai-agents"
+      ],
+      "module": "Agent foundations",
+      "topic": "Structured actions",
+      "aliases": [
+        "Function calling"
+      ],
+      "tags": [
+        "argument validation",
+        "tool schema"
+      ],
+      "prerequisites": [
+        "large-language-models"
+      ],
+      "related": [
+        "ai-agents",
+        "rest-apis"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Distinguish a proposed call from execution",
+          "Check arguments before invoking a function"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "Tool calling lets a model propose a named operation and structured arguments. The host application decides whether the operation is available and permitted, validates the arguments and invokes an allowed implementation."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "For a unit conversion, the model might request centimetersToMeters with a number. The host checks the name and numeric input, performs division by 100 and returns the result for the response."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "A schema describes the expected shape. Business rules still determine valid ranges and permissions."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "Record each operation’s outcome. A failed tool result should remain distinguishable from a successful empty result."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "A conversion request",
+            "nodes": [
+              "Proposed call",
+              "Host checks",
+              "Run conversion",
+              "Return result"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Validate a local conversion",
+            "language": "javascript",
+            "source": "function call(name, cm) {\n  if (name !== \"centimetersToMeters\") throw new Error(\"Unknown operation\");\n  if (!Number.isFinite(cm) || cm < 0) throw new Error(\"Invalid length\");\n  return cm / 100;\n}\nconsole.log(call(\"centimetersToMeters\", 250));"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Hugging Face",
+            "title": "Tool use with chat templates",
+            "url": "https://huggingface.co/docs/transformers/chat_extras",
+            "type": "documentation"
+          }
+        ],
+        "applications": [
+          "Let a tutor calculate a numerical answer with a deterministic calculator before explaining the steps."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "A model supplies a valid tool name but an invalid argument. What should the host do?",
+        "choices": [
+          "Call the tool anyway",
+          "Invent a default answer",
+          "Reject the call and report the error"
+        ],
+        "correct_index": 2,
+        "explanation": "The host is responsible for validating proposed arguments before execution."
+      }
+    },
+    {
+      "slug": "ai-agents",
+      "title": "AI Agents",
+      "description": "Construct a bounded loop that selects an action, observes its result and decides whether to continue.",
+      "difficulty": "advanced",
+      "estimated_minutes": 25,
+      "subjects": [
+        "ai-agents",
+        "agentic-ai",
+        "agent-orchestration"
+      ],
+      "module": "Agent foundations",
+      "topic": "Decision loops",
+      "aliases": [
+        "Agent loop"
+      ],
+      "tags": [
+        "planning",
+        "observation",
+        "stop condition"
+      ],
+      "prerequisites": [
+        "tool-calling"
+      ],
+      "related": [
+        "retrieval-augmented-generation"
+      ],
+      "content": {
+        "learning_objectives": [
+          "Define an observable success condition",
+          "Stop a loop on success or budget exhaustion"
+        ],
+        "overview": [
+          {
+            "type": "definition",
+            "order": 1,
+            "data": {
+              "text": "An AI agent chooses actions toward a goal using its current state and observations. The host can restrict available actions and track time, cost and progress."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A study assistant seeks two distinct practice questions. After each lookup it records the returned ID and checks the count. A duplicate leaves the count unchanged, so repeated duplicates could otherwise keep the loop alive."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "type": "paragraph",
+            "order": 1,
+            "data": {
+              "text": "Use an explicit success check and a separate step limit. Report partial progress when the limit is reached."
+            }
+          },
+          {
+            "type": "paragraph",
+            "order": 2,
+            "data": {
+              "text": "A deterministic controller suffices for a fixed sequence. Model-driven decisions are useful when the next action depends on ambiguous observations."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "title": "One decision cycle",
+            "nodes": [
+              "Inspect state",
+              "Choose allowed action",
+              "Observe result",
+              "Update state",
+              "Check stop rule"
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          }
+        ],
+        "code": [
+          {
+            "title": "Bound a simulated lookup loop",
+            "language": "javascript",
+            "source": "const results = [\"q1\",\"q1\",\"q2\",\"q3\"];\nconst found = new Set();\nlet steps = 0;\nwhile (steps < 3 && found.size < 2) {\n  found.add(results[steps++]);\n}\nconsole.log(found.size === 2 ? \"Done\" : \"Budget reached\",\n            steps, [...found]);"
+          }
+        ],
+        "resources": [
+          {
+            "source": "Anthropic",
+            "title": "Building effective agents",
+            "url": "https://www.anthropic.com/engineering/building-effective-agents",
+            "type": "article"
+          },
+          {
+            "source": "Yao et al.",
+            "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+            "url": "https://arxiv.org/abs/2210.03629",
+            "type": "research_paper"
+          }
+        ],
+        "applications": [
+          "Collect distinct exercises from an approved question bank and stop when the target count is met."
+        ],
+        "visualizers": [],
+        "labs": []
+      },
+      "question": {
+        "question": "A lookup keeps returning the same item. What guarantees the loop stops even if the target is missed?",
+        "choices": [
+          "A maximum number of completed attempts with per-call timeouts",
+          "A larger prompt",
+          "A second copy of the same item"
+        ],
+        "correct_index": 0,
+        "explanation": "A bounded number of time-limited calls caps work independently of the success condition."
+      }
+    }
+  ]
+}

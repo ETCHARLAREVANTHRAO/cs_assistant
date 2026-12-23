@@ -55,11 +55,13 @@ export async function sendChatMessage(
   message: string,
   sessionId?: string,
   knowledgeMode: KnowledgeMode = 'hybrid',
+  activeDocNames?: string[],
 ): Promise<ChatResponse> {
   const { data } = await api.post<ChatResponse>('/chat', {
     message,
     session_id: sessionId,
     knowledge_mode: knowledgeMode,
+    active_doc_names: activeDocNames,
   });
   return data;
 }
@@ -98,14 +100,23 @@ export async function solveDoubt(input: {
   return data;
 }
 
+export interface DocumentDetails {
+  filename: string;
+  size_bytes: number | null;
+  chunks: number | null;
+}
+
 export interface DocumentsResponse {
   documents: string[];
+  document_details?: DocumentDetails[];
   used_bytes: number;
   limit_bytes: number;
 }
 
-export async function getDocuments(): Promise<DocumentsResponse> {
-  const { data } = await api.get<DocumentsResponse>('/documents');
+export async function getDocuments(requireAuth = false): Promise<DocumentsResponse> {
+  const { data } = await api.get<DocumentsResponse>('/documents', {
+    params: requireAuth ? { require_auth: true } : undefined,
+  });
   return data;
 }
 
@@ -648,7 +659,7 @@ export async function resourcesUpdateErrorNotebook(
   const { data } = await api.patch<ResourcesSummaryResponse>(`/resources/error-notebook/${encodeURIComponent(notebookId)}`, input);
   return data;
 }
-export async function aiTutor(input: { topic: string; level?: string }): Promise<{ answer: string }> {
+export async function aiTutor(input: { topic: string; level?: string; section?: string; excerpt?: string }): Promise<{ answer: string }> {
   const { data } = await api.post<{ answer: string }>('/ai/tutor', input);
   return data;
 }
@@ -700,6 +711,7 @@ export interface AdminContentPayload {
   exam_info: any;
   mentor_sessions: Array<{ title: string; status: string }>;
   learning_overrides: Record<string, any>;
+  lesson_corrections: { lesson_id: string; note: string; reviewed: boolean }[];
 }
 
 export async function adminGetContent(): Promise<AdminContentPayload> {
@@ -829,6 +841,7 @@ export interface LearningPYQMatch {
 
 export interface LearningTopic {
   slug: string;
+  published_lesson_id?: string | null;
   title: string;
   priority: number;
   difficulty: string;

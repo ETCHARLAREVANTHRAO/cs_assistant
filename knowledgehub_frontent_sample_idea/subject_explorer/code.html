@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MyCSassistant — Subject Explorer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed-variant": "#5516be",
+            "on-secondary-container": "#c4abff",
+            "outline-variant": "#464554",
+            "surface-container-highest": "#2e3545",
+            "on-background": "#dce2f7",
+            "on-secondary": "#3c0091",
+            "primary-fixed-dim": "#c0c1ff",
+            "inverse-primary": "#494bd6",
+            "surface-dim": "#0c1322",
+            "background": "#0c1322",
+            "surface-tint": "#c0c1ff",
+            "on-tertiary-container": "#00285d",
+            "surface-bright": "#323949",
+            "tertiary-fixed-dim": "#adc6ff",
+            "on-surface-variant": "#c7c4d7",
+            "surface-container-low": "#141b2b",
+            "primary": "#c0c1ff",
+            "primary-fixed": "#e1e0ff",
+            "secondary": "#d0bcff",
+            "error-container": "#93000a",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-tertiary-fixed": "#001a42",
+            "on-primary-container": "#0d0096",
+            "primary-container": "#8083ff",
+            "on-surface": "#dce2f7",
+            "surface-container": "#191f2f",
+            "on-primary": "#1000a9",
+            "on-error-container": "#ffdad6",
+            "surface-container-high": "#232a3a",
+            "tertiary": "#adc6ff",
+            "on-error": "#690005",
+            "inverse-surface": "#dce2f7",
+            "secondary-fixed": "#e9ddff",
+            "outline": "#908fa0",
+            "error": "#ffb4ab",
+            "surface-variant": "#2e3545",
+            "tertiary-fixed": "#d8e2ff",
+            "inverse-on-surface": "#293040",
+            "secondary-container": "#571bc1",
+            "secondary-fixed-dim": "#d0bcff",
+            "surface-container-lowest": "#070e1d",
+            "on-tertiary": "#002e6a",
+            "tertiary-container": "#4d8eff",
+            "on-secondary-fixed": "#23005c",
+            "on-tertiary-fixed-variant": "#004395",
+            "on-primary-fixed": "#07006c",
+            "surface": "#0c1322"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "code-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-mono": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 w-full bg-surface-container dark:bg-surface-container shadow-md z-40">
+<div class="max-w-7xl mx-auto flex justify-between items-center w-full px-4 py-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">terminal</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-on-surface dark:text-on-surface">MyCSassistant</span>
+</div>
+<!-- Desktop Navigation Cluster -->
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-2">
+<a class="flex items-center gap-2 px-3 py-2 rounded-xl font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">home</span>
+<span>Home</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-2 rounded-xl font-label-md text-label-md bg-surface-container-high text-primary dark:text-primary font-semibold transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span>Explore</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-2 rounded-xl font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+<span>Graph</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-2 rounded-xl font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">code</span>
+<span>Studio</span>
+</a>
+</nav>
+<div class="flex items-center gap-2">
+<button aria-label="Search" class="w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 active:scale-95" onclick="document.getElementById('subject-search').focus()" type="button">
+<span class="material-symbols-outlined">search</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 pt-6 pb-28 md:pb-12">
+<!-- Page Header & Segmented Domain Switcher -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="font-label-mono text-label-mono text-tertiary uppercase tracking-wider">Knowledge Hub</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">4 Core Tracks</span>
+</div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Subject Explorer</h1>
+</div>
+<!-- Segmented Domain Switcher -->
+<div aria-label="Domain Switcher" class="inline-flex p-1 rounded-xl bg-surface-container-low border border-outline-variant/40 self-start lg:self-auto" role="tablist">
+<button aria-selected="true" class="flex items-center gap-2 px-4 py-2 rounded-lg font-label-md text-label-md bg-tertiary-container/20 text-tertiary border border-tertiary/40 transition-all duration-150" id="domain-cs" onclick="switchDomain('cs')" role="tab" type="button">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span>Computer Science</span>
+</button>
+<button aria-selected="false" class="flex items-center gap-2 px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-secondary transition-all duration-150 border border-transparent" id="domain-ai" onclick="switchDomain('ai')" role="tab" type="button">
+<span class="w-2 h-2 rounded-full bg-secondary/50"></span>
+<span>Artificial Intelligence</span>
+</button>
+</div>
+</div>
+<!-- Search, Filter Chips & View Toggle Bar -->
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-4 mb-6 flex flex-col gap-4">
+<div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+<!-- Search Input -->
+<div class="relative flex-1 max-w-xl">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg pl-10 pr-4 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all" id="subject-search" oninput="filterSubjects()" placeholder="Search subjects, modules, or concepts..." type="text"/>
+</div>
+<!-- Grid / List View Toggle -->
+<div class="flex items-center justify-between md:justify-end gap-3">
+<span class="font-label-mono text-label-mono text-on-surface-variant" id="results-count">4 subjects</span>
+<div class="inline-flex p-1 rounded-lg bg-surface-container-lowest border border-outline-variant/40">
+<button aria-label="List view" class="p-1.5 rounded bg-surface-container-high text-primary transition-all" id="btn-list-view" onclick="setView('list')" type="button">
+<span class="material-symbols-outlined text-[18px]">view_list</span>
+</button>
+<button aria-label="Grid view" class="p-1.5 rounded text-on-surface-variant hover:text-on-surface transition-all" id="btn-grid-view" onclick="setView('grid')" type="button">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Horizontal Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1">
+<button class="filter-chip px-3 py-1.5 rounded-full font-label-mono text-label-mono bg-primary-container/20 text-primary border border-primary/40 whitespace-nowrap transition-all" data-filter="All" onclick="setDifficulty('All', this)" type="button">All</button>
+<button class="filter-chip px-3 py-1.5 rounded-full font-label-mono text-label-mono bg-surface-container text-on-surface-variant border border-outline-variant/40 hover:border-outline-variant whitespace-nowrap transition-all" data-filter="Foundation" onclick="setDifficulty('Foundation', this)" type="button">Foundation</button>
+<button class="filter-chip px-3 py-1.5 rounded-full font-label-mono text-label-mono bg-surface-container text-on-surface-variant border border-outline-variant/40 hover:border-outline-variant whitespace-nowrap transition-all" data-filter="Intermediate" onclick="setDifficulty('Intermediate', this)" type="button">Intermediate</button>
+<button class="filter-chip px-3 py-1.5 rounded-full font-label-mono text-label-mono bg-surface-container text-on-surface-variant border border-outline-variant/40 hover:border-outline-variant whitespace-nowrap transition-all" data-filter="Advanced" onclick="setDifficulty('Advanced', this)" type="button">Advanced</button>
+</div>
+</div>
+<!-- Subject Cards Container -->
+<div class="flex flex-col gap-4" id="subjects-container">
+<!-- Card 1: Data Structures & Algorithms -->
+<article class="subject-card bg-surface-container border border-outline-variant/40 hover:border-tertiary/50 rounded-xl p-4 md:p-5 transition-all duration-150 flex flex-col md:flex-row md:items-center justify-between gap-4" data-difficulty="Intermediate" data-title="Data Structures &amp; Algorithms">
+<div class="flex items-start gap-4 flex-1">
+<div class="w-12 h-12 rounded-xl bg-tertiary-container/15 border border-tertiary/30 flex items-center justify-center text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[24px]">data_object</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-2 mb-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Data Structures &amp; Algorithms</h2>
+<span class="px-2 py-0.5 rounded font-label-mono text-label-mono bg-tertiary-container/15 text-tertiary border border-tertiary/30">Intermediate</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">Master asymptotic complexity, trees, graphs, dynamic programming, and algorithmic problem-solving patterns.</p>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-label-mono text-label-mono text-on-surface-variant">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">layers</span>
+                13 modules • 84 concepts
+              </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">schedule</span>
+                45h
+              </span>
+</div>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center gap-4 md:w-72 lg:w-auto shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-outline-variant/30">
+<div class="w-full sm:w-44">
+<div class="flex items-center justify-between font-label-mono text-label-mono mb-1.5">
+<span class="text-on-surface-variant">Progress</span>
+<span class="text-tertiary">68%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary rounded-full" style="width: 68%;"></div>
+</div>
+</div>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap" type="button">
+<span>Explore Subject</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</article>
+<!-- Card 2: Operating Systems -->
+<article class="subject-card bg-surface-container border border-outline-variant/40 hover:border-tertiary/50 rounded-xl p-4 md:p-5 transition-all duration-150 flex flex-col md:flex-row md:items-center justify-between gap-4" data-difficulty="Intermediate" data-title="Operating Systems">
+<div class="flex items-start gap-4 flex-1">
+<div class="w-12 h-12 rounded-xl bg-tertiary-container/15 border border-tertiary/30 flex items-center justify-center text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[24px]">memory</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-2 mb-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Operating Systems</h2>
+<span class="px-2 py-0.5 rounded font-label-mono text-label-mono bg-tertiary-container/15 text-tertiary border border-tertiary/30">Intermediate</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">Understand process scheduling, concurrency, deadlocks, virtual memory, and file system internals.</p>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-label-mono text-label-mono text-on-surface-variant">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">layers</span>
+                10 modules • 62 concepts
+              </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">schedule</span>
+                36h
+              </span>
+</div>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center gap-4 md:w-72 lg:w-auto shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-outline-variant/30">
+<div class="w-full sm:w-44">
+<div class="flex items-center justify-between font-label-mono text-label-mono mb-1.5">
+<span class="text-on-surface-variant">Progress</span>
+<span class="text-tertiary">35%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary rounded-full" style="width: 35%;"></div>
+</div>
+</div>
+<button class="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface border border-outline-variant/60 hover:border-tertiary/50 font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap" type="button">
+<span>Continue</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</article>
+<!-- Card 3: System Design -->
+<article class="subject-card bg-surface-container border border-outline-variant/40 hover:border-tertiary/50 rounded-xl p-4 md:p-5 transition-all duration-150 flex flex-col md:flex-row md:items-center justify-between gap-4" data-difficulty="Advanced" data-title="System Design">
+<div class="flex items-start gap-4 flex-1">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/20 border border-secondary/30 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[24px]">architecture</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-2 mb-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">System Design</h2>
+<span class="px-2 py-0.5 rounded font-label-mono text-label-mono bg-secondary-container/20 text-secondary border border-secondary/30">Advanced</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">Architect distributed systems, load balancing, sharding, caching strategies, and fault-tolerant microservices.</p>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-label-mono text-label-mono text-on-surface-variant">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">layers</span>
+                9 modules • 54 concepts
+              </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">schedule</span>
+                40h
+              </span>
+</div>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center gap-4 md:w-72 lg:w-auto shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-outline-variant/30">
+<div class="w-full sm:w-44">
+<div class="flex items-center justify-between font-label-mono text-label-mono mb-1.5">
+<span class="text-on-surface-variant">Progress</span>
+<span class="text-secondary">15%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 15%;"></div>
+</div>
+</div>
+<button class="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface border border-outline-variant/60 hover:border-secondary/50 font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap" type="button">
+<span>Continue</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</article>
+<!-- Card 4: Computer Networks -->
+<article class="subject-card bg-surface-container border border-outline-variant/40 hover:border-tertiary/50 rounded-xl p-4 md:p-5 transition-all duration-150 flex flex-col md:flex-row md:items-center justify-between gap-4" data-difficulty="Foundation" data-title="Computer Networks">
+<div class="flex items-start gap-4 flex-1">
+<div class="w-12 h-12 rounded-xl bg-primary-container/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">lan</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-2 mb-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Computer Networks</h2>
+<span class="px-2 py-0.5 rounded font-label-mono text-label-mono bg-primary-container/15 text-primary border border-primary/30">Foundation</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">Explore TCP/IP, HTTP/3, DNS resolution, routing protocols, TLS encryption, and socket programming.</p>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-label-mono text-label-mono text-on-surface-variant">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">layers</span>
+                8 modules • 48 concepts
+              </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">schedule</span>
+                28h
+              </span>
+</div>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center gap-4 md:w-72 lg:w-auto shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-outline-variant/30">
+<div class="w-full sm:w-44">
+<div class="flex items-center justify-between font-label-mono text-label-mono mb-1.5">
+<span class="text-on-surface-variant">Progress</span>
+<span class="text-primary">80%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 80%;"></div>
+</div>
+</div>
+<button class="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface border border-outline-variant/60 hover:border-primary/50 font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap" type="button">
+<span>Continue</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</article>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container dark:bg-surface-container shadow-[0_-4px_20px_rgba(0,0,0,0.35)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="font-label-md text-label-md mt-0.5">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-3 py-1.5 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="font-label-md text-label-md mt-0.5">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">hub</span>
+<span class="font-label-md text-label-md mt-0.5">Graph</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">code</span>
+<span class="font-label-md text-label-md mt-0.5">Studio</span>
+</a>
+</nav>
+<script>
+    let currentDifficulty = 'All';
+
+    function switchDomain(domain) {
+      const csBtn = document.getElementById('domain-cs');
+      const aiBtn = document.getElementById('domain-ai');
+      if (domain === 'cs') {
+        csBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg font-label-md text-label-md bg-tertiary-container/20 text-tertiary border border-tertiary/40 transition-all duration-150';
+        csBtn.setAttribute('aria-selected', 'true');
+        aiBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-secondary transition-all duration-150 border border-transparent';
+        aiBtn.setAttribute('aria-selected', 'false');
+      } else {
+        aiBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg font-label-md text-label-md bg-secondary-container/30 text-secondary border border-secondary/40 transition-all duration-150';
+        aiBtn.setAttribute('aria-selected', 'true');
+        csBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-tertiary transition-all duration-150 border border-transparent';
+        csBtn.setAttribute('aria-selected', 'false');
+      }
+    }
+
+    function setDifficulty(level, btn) {
+      currentDifficulty = level;
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.className = 'filter-chip px-3 py-1.5 rounded-full font-label-mono text-label-mono bg-surface-container text-on-surface-variant border border-outline-variant/40 hover:border-outline-variant whitespace-nowrap transition-all';
+      });
+      btn.className = 'filter-chip px-3 py-1.5 rounded-full font-label-mono text-label-mono bg-primary-container/20 text-primary border border-primary/40 whitespace-nowrap transition-all';
+      filterSubjects();
+    }
+
+    function filterSubjects() {
+      const query = document.getElementById('subject-search').value.toLowerCase();
+      const cards = document.querySelectorAll('.subject-card');
+      let visible = 0;
+
+      cards.forEach(card => {
+        const title = card.dataset.title.toLowerCase();
+        const diff = card.dataset.difficulty;
+        const matchesSearch = title.includes(query);
+        const matchesDiff = currentDifficulty === 'All' || diff === currentDifficulty;
+
+        if (matchesSearch && matchesDiff) {
+          card.style.display = '';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      document.getElementById('results-count').textContent = `${visible} subject${visible === 1 ? '' : 's'}`;
+    }
+
+    function setView(mode) {
+      const container = document.getElementById('subjects-container');
+      const listBtn = document.getElementById('btn-list-view');
+      const gridBtn = document.getElementById('btn-grid-view');
+
+      if (mode === 'grid') {
+        container.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+        gridBtn.className = 'p-1.5 rounded bg-surface-container-high text-primary transition-all';
+        listBtn.className = 'p-1.5 rounded text-on-surface-variant hover:text-on-surface transition-all';
+      } else {
+        container.className = 'flex flex-col gap-4';
+        listBtn.className = 'p-1.5 rounded bg-surface-container-high text-primary transition-all';
+        gridBtn.className = 'p-1.5 rounded text-on-surface-variant hover:text-on-surface transition-all';
+      }
+    }
+  </script>
+</body></html>

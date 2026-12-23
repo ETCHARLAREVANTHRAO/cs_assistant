@@ -43,6 +43,8 @@ from app.routes import (
     code_sandbox,
     audio_study,
     notes_scanner,
+    github_analyzer,
+    technology_workbench,
 )
 
 
@@ -128,7 +130,13 @@ _api_routers = [
     code_sandbox.router,
     audio_study.router,
     notes_scanner.router,
+    github_analyzer.router,
+    technology_workbench.router,
 ]
+
+from app.knowledge_hub.api import router as knowledge_hub_router
+
+app.include_router(knowledge_hub_router)
 
 for router in _api_routers:
     app.include_router(router)

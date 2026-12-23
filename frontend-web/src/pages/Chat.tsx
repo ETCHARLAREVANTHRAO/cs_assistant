@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
+import MyDocsPanel from '../components/MyDocsPanel';
 import {
+  getDocuments,
   sendChatMessage,
   sendLocalChatMessage,
   type AIEngine,
+  type DocumentDetails,
   type KnowledgeMode,
 } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -95,13 +98,18 @@ const GATE_QUICK_PROMPTS: QuickPrompt[] = [
 
 export default function Chat() {
   const { currentUser } = useAuth();
+  return <ChatWorkspace key={currentUser?.uid} userId={currentUser?.uid ?? 'anonymous'} />;
+}
+
+function ChatWorkspace({ userId }: { userId: string }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const isDesktopApp = window.location.protocol === 'file:';
   const availableEngines = isDesktopApp
     ? AI_ENGINES
     : AI_ENGINES.filter((engine) => engine.key === 'cloud');
 
-  const storageKey = `chatHistory:${currentUser?.uid ?? 'anonymous'}`;
+  const storageKey = `chatHistory:${userId}`;
+  const docsStorageKey = `chatInactiveDocs:${userId}`;
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
       const saved = localStorage.getItem(storageKey);
@@ -115,22 +123,61 @@ export default function Chat() {
   const [loading, setLoading] = useState(false);
   const [aiEngine, setAiEngine] = useState<AIEngine>('cloud');
   const [knowledgeMode, setKnowledgeMode] = useState<KnowledgeMode>('hybrid');
+  const [docsOpen, setDocsOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  const [docs, setDocs] = useState<DocumentDetails[]>([]);
+  const [docsLoading, setDocsLoading] = useState(true);
+  const [docsError, setDocsError] = useState('');
+  const [docsAttempt, setDocsAttempt] = useState(0);
+  const [inactiveNames, setInactiveNames] = useState<string[]>(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(docsStorageKey) || '[]');
+      return Array.isArray(stored) ? stored.filter((name) => typeof name === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      setMessages(saved ? JSON.parse(saved) : []);
-    } catch {
-      setMessages([]);
-    }
-  }, [storageKey]);
+  const docsToggleRef = useRef<HTMLButtonElement>(null);
+  const activeDocNames = docs.filter(({ filename }) => !inactiveNames.includes(filename)).map(({ filename }) => filename);
+  const selection = docsError ? []
+    : docs.length === 0 && knowledgeMode === 'server' ? undefined
+      : activeDocNames;
+  const generalOnly = selection?.length === 0;
 
   useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(messages));
   }, [messages, storageKey]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(docsStorageKey, JSON.stringify(inactiveNames));
+    } catch {
+      // Selection remains usable for this session if browser storage is unavailable.
+    }
+  }, [docsStorageKey, inactiveNames]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setDocsLoading(true);
+    setDocsError('');
+    getDocuments(true)
+      .then((result) => {
+        if (!cancelled) {
+          setDocs(result.document_details?.length ? result.document_details : result.documents.map((filename) => ({
+            filename, size_bytes: null, chunks: null,
+          })));
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) setDocsError(error?.response?.data?.detail || 'Could not load your documents.');
+      })
+      .finally(() => {
+        if (!cancelled) setDocsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [docsAttempt]);
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -139,6 +186,11 @@ export default function Chat() {
   useEffect(() => {
     const prompt = searchParams.get('prompt');
     if (!prompt) return;
+    const filename = searchParams.get('doc');
+    if (filename) {
+      setInactiveNames((names) => names.filter((name) => name !== filename));
+      setKnowledgeMode('local');
+    }
     setInput(prompt);
     setSearchParams({}, { replace: true });
     textareaRef.current?.focus();
@@ -146,7 +198,7 @@ export default function Chat() {
 
   const handleSend = async (customPrompt?: string) => {
     const text = (customPrompt || input).trim();
-    if (!text || loading) return;
+    if (!text || loading || (aiEngine === 'cloud' && docsLoading)) return;
 
     const userMsg: ChatMessage = {
       id: crypto.randomUUID(),
@@ -173,7 +225,7 @@ export default function Chat() {
         return;
       }
 
-      const res = await sendChatMessage(text, undefined, knowledgeMode);
+      const res = await sendChatMessage(text, undefined, knowledgeMode, selection);
       const assistantMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: 'assistant',
@@ -219,12 +271,35 @@ export default function Chat() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+<<<<<<< HEAD
   return (
     <Layout activePage="chat" title="AI Tutor & Research Assistant">
       <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100">
+=======
+  function handleDocumentUpload(doc: DocumentDetails) {
+    setDocs((previous) => [...previous.filter((item) => item.filename !== doc.filename), doc]
+      .sort((first, second) => first.filename.localeCompare(second.filename)));
+    setInactiveNames((names) => names.filter((name) => name !== doc.filename));
+  }
+
+  function handleDocumentDelete(filename: string) {
+    setDocs((previous) => previous.filter((doc) => doc.filename !== filename));
+    setInactiveNames((names) => names.filter((name) => name !== filename));
+  }
+
+  const docsStatus = aiEngine === 'desktop-local' ? 'The offline model uses its own knowledge.'
+    : generalOnly ? 'Chat uses general knowledge while no documents are active.'
+    : knowledgeMode === 'server' && docs.length > 0
+      ? 'GATE Library mode searches the shared library. Choose My Docs or Best Answer to use these files.'
+      : '';
+
+  const conversation = (
+    <div className="relative flex h-full min-w-0 flex-1 flex-col bg-[#f8fafc] text-slate-800 dark:bg-[#07080e] dark:text-slate-100">
+>>>>>>> develop
         {/* Top Control Bar: Knowledge Mode & AI Engine Selector */}
         <div className="px-3 sm:px-4 md:px-8 py-2.5 bg-white/90 dark:bg-[#0c0d18]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2 shrink-0 z-10">
           {/* Knowledge Source Mode Pills */}
+<<<<<<< HEAD
           <nav aria-label="Assistant destinations" className="flex w-full sm:w-auto max-w-full min-w-0 items-center gap-1 overflow-x-auto bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
             <NavLink to="/chat" end className={({ isActive }) => `flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${isActive ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'}`}>
               <span className="material-symbols-outlined text-[15px]">auto_awesome</span>
@@ -254,6 +329,42 @@ export default function Chat() {
               <option value="server">Answer source: GATE Library</option>
               <option value="local">Answer source: My Docs</option>
             </select>
+=======
+          <div className="flex min-w-0 flex-wrap items-center gap-1 bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
+            {KNOWLEDGE_MODES.map((mode) => {
+              const active = knowledgeMode === mode.key;
+              return (
+                <button
+                  key={mode.key}
+                  onClick={() => setKnowledgeMode(mode.key)}
+                  title={mode.desc}
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-200 ${
+                    active
+                      ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm shadow-indigo-500/10'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[15px]">{mode.icon}</span>
+                  <span>{mode.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Utilities: Engine Selector & Clear History */}
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              ref={docsToggleRef}
+              type="button"
+              aria-controls="my-docs-panel"
+              aria-expanded={docsOpen}
+              onClick={() => setDocsOpen((open) => !open)}
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
+            >
+              <span className="material-symbols-outlined text-[17px]" aria-hidden="true">folder_open</span>
+              My Docs
+            </button>
+>>>>>>> develop
             {availableEngines.length > 1 && (
               <select
                 value={aiEngine}
@@ -549,7 +660,7 @@ export default function Chat() {
                 />
                 <button
                   onClick={() => handleSend()}
-                  disabled={!input.trim() || loading}
+                  disabled={!input.trim() || loading || (aiEngine === 'cloud' && docsLoading)}
                   className="shrink-0 p-2.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95 transition-all shadow-md shadow-indigo-500/20"
                 >
                   <span className="material-symbols-outlined text-[19px]">send</span>
@@ -560,13 +671,36 @@ export default function Chat() {
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-2 pt-1 pb-0.5 border-t border-slate-100 dark:border-slate-800/60 text-[11px] text-slate-500 dark:text-slate-400">
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>Mode: {KNOWLEDGE_MODES.find((m) => m.key === knowledgeMode)?.label}</span>
+                  <span>{aiEngine === 'desktop-local' ? 'Offline model' : docsLoading ? 'Loading documents…' : generalOnly ? 'General knowledge' : KNOWLEDGE_MODES.find((m) => m.key === knowledgeMode)?.label}</span>
                 </div>
                 <span>Shift + Enter for new line</span>
               </div>
             </div>
           </div>
         </div>
+    </div>
+  );
+
+  return (
+    <Layout activePage="chat" title="AI Tutor & Research Assistant">
+      <div className="relative flex h-full">
+        {conversation}
+        <MyDocsPanel
+          open={docsOpen}
+          docs={docs}
+          inactiveNames={inactiveNames}
+          loading={docsLoading}
+          loadError={docsError}
+          status={docsStatus}
+          onRetry={() => setDocsAttempt((attempt) => attempt + 1)}
+          onClose={() => {
+            setDocsOpen(false);
+            docsToggleRef.current?.focus();
+          }}
+          onSelectionChange={setInactiveNames}
+          onUpload={handleDocumentUpload}
+          onDelete={handleDocumentDelete}
+        />
       </div>
     </Layout>
   );

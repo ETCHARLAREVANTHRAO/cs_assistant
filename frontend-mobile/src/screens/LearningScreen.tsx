@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import { Card, EmptyState, Pill, ScreenShell, theme } from '../components/MobileScaffold';
+import { Card, EmptyState, GhostButton, Pill, ScreenShell, theme } from '../components/MobileScaffold';
 import { learningApi, LearningSubjectDetail, LearningTopic } from '../services/api';
+import LessonLibrary from './LessonLibrary';
 
 const progressOptions = ['not-started', 'learning', 'revised', 'mastered'] as const;
 type TopicProgress = (typeof progressOptions)[number];
@@ -11,6 +12,7 @@ const topicTabs = ['Overview', 'Learn', 'Practice', 'Revise', 'Videos', 'AI Tuto
 type TopicTab = (typeof topicTabs)[number];
 
 export default function LearningScreen() {
+  const [library, setLibrary] = useState(false);
   const navigation = useNavigation<any>();
   const [subjects, setSubjects] = useState<LearningSubjectDetail[]>([]);
   const [subjectSlug, setSubjectSlug] = useState('');
@@ -185,8 +187,9 @@ export default function LearningScreen() {
   }
 
   return (
-    <ScreenShell title="Learning" subtitle="Subject-wise GATE CS syllabus, notes, formulas, and PYQ concepts.">
-      {loading ? (
+    <ScreenShell title="Learning" subtitle={library ? 'CS and AI courses' : 'GATE CS syllabus, notes and PYQs.'}>
+      <GhostButton label={library ? 'Return to syllabus' : 'Lesson library and downloads'} onPress={() => setLibrary(!library)} />
+      {library ? <LessonLibrary /> : loading ? (
         <View style={local.center}><ActivityIndicator color={theme.primary} /></View>
       ) : error ? (
         <View style={local.center}><Text style={local.error}>{error}</Text></View>

@@ -1,0 +1,192 @@
+{
+  "id": "networking",
+  "domain": "Networking and the Internet",
+  "title": "Follow a Request Across the Internet",
+  "description": "Trace routing decisions, stream delivery, name resolution and HTTP responses through a proxy.",
+  "modules": [
+    {
+      "id": "principles",
+      "title": "Principles",
+      "lessons": [
+        {
+          "id": "networking:routing",
+          "title": "Read a layered packet trace",
+          "description": "Determine the next hop using longest-prefix matching.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [],
+          "outcomes": [
+            "Determine the next hop using longest-prefix matching."
+          ],
+          "practice": {
+            "task": "Choose routes for 192.0.2.127 and 198.51.100.4.",
+            "hint": "Compare the first three octets before the fourth.",
+            "solution": "127 is below the /25 boundary, so the first uses A. The second misses both specific prefixes and uses C."
+          },
+          "checkpoint": {
+            "question": "Is the next router necessarily the final destination?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "A router forwards toward the destination across another link."
+          },
+          "references": [
+            {
+              "title": "Explore service status in Project Studio",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        },
+        {
+          "id": "networking:sockets",
+          "title": "Frame messages over sockets",
+          "description": "Reconstruct two application messages across arbitrary TCP reads.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "networking:routing"
+          ],
+          "outcomes": [
+            "Reconstruct two application messages across arbitrary TCP reads."
+          ],
+          "practice": {
+            "task": "Decode reads of `2hi1`, `A3s` and `un`. Give the partial state after the second read.",
+            "hint": "Consume only the declared number of bytes.",
+            "solution": "Emit hi, then A. Keep 3s after the second read, awaiting two bytes. The third read completes sun."
+          },
+          "checkpoint": {
+            "question": "Does UDP itself retry a lost datagram?",
+            "choices": [
+              "Yes",
+              "No"
+            ],
+            "correct_index": 1,
+            "explanation": "Delivery retries require additional protocol logic."
+          },
+          "references": [
+            {
+              "title": "Explore service status in Project Studio",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        },
+        {
+          "id": "networking:dns",
+          "title": "Separate DNS lookup from delivery",
+          "description": "Predict the effects of caching on a hostname change.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "networking:sockets"
+          ],
+          "outcomes": [
+            "Predict the effects of caching on a hostname change."
+          ],
+          "practice": {
+            "task": "A second resolver first queries at second 30. Compare its answer at second 50 with the first resolver's.",
+            "hint": "Track each fill time separately.",
+            "solution": "The second resolver obtains .9 at second 30 and retains it at 50. The first still returns .8 until its original entry expires."
+          },
+          "checkpoint": {
+            "question": "Does DNS expiry close an established TCP stream?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "A stream already has endpoints and can persist across later lookups."
+          },
+          "references": [
+            {
+              "title": "Explore service status in Project Studio",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        },
+        {
+          "id": "networking:http",
+          "title": "Budget time for an HTTPS response",
+          "description": "Estimate time to first byte and separate transport from application status.",
+          "level": "Applied",
+          "minutes": 10,
+          "status": "published",
+          "prerequisites": [
+            "networking:dns"
+          ],
+          "outcomes": [
+            "Estimate time to first byte and separate transport from application status."
+          ],
+          "practice": {
+            "task": "Recalculate the cold request with DNS cached and RTT 25 ms. Keep server time unchanged.",
+            "hint": "Count two setup trips and one request trip.",
+            "solution": "Three 25 ms trips plus 15 ms gives 90 ms. A warm connection would take 40 ms."
+          },
+          "checkpoint": {
+            "question": "Can an HTTPS request successfully return HTTP 404?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 1,
+            "explanation": "The service can respond over a protected connection even when the resource is missing."
+          },
+          "references": [
+            {
+              "title": "Explore service status in Project Studio",
+              "url": "/projects/deploy-status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "Capstone",
+      "lessons": [
+        {
+          "id": "networking:capstone",
+          "title": "Diagnose a slow service behind a proxy",
+          "description": "Use per-hop timings and request counts to isolate a slow backend.",
+          "level": "Applied",
+          "minutes": 20,
+          "status": "published",
+          "prerequisites": [
+            "networking:http"
+          ],
+          "outcomes": [
+            "Use per-hop timings and request counts to isolate a slow backend."
+          ],
+          "practice": {
+            "task": "Four proxy totals are 35, 115, 35 and 115 ms. A and B alternate with A first. Upstream spans are 25, 105, 25 and 105 ms. Report the mean, residuals, suspect and next test.",
+            "hint": "Pair each total with its own span.",
+            "solution": "The total is 300 ms, averaging 75 ms. Every residual is 10 ms. B accounts for the 80 ms difference. Compare B's queue and execution spans with A's on equivalent requests to localize the delay."
+          },
+          "checkpoint": {
+            "question": "Does equal request count imply equal service time?",
+            "choices": [
+              "No",
+              "Yes"
+            ],
+            "correct_index": 0,
+            "explanation": "Routing determines counts while workload and capacity affect duration."
+          },
+          "references": [
+            {
+              "title": "Explore service status in Project Studio",
+              "url": "/projects/deploy-status"
+            }
+          ],
+          "aliases": [
+            "load balancing",
+            "reverse proxy"
+          ]
+        }
+      ]
+    }
+  ]
+}

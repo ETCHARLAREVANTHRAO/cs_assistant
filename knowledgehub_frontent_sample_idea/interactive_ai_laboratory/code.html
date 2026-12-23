@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Lab: Neural Network — MyCSassistant</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed-variant": "#5516be",
+            "on-secondary-container": "#c4abff",
+            "outline-variant": "#464554",
+            "surface-container-highest": "#2e3545",
+            "on-background": "#dce2f7",
+            "on-secondary": "#3c0091",
+            "primary-fixed-dim": "#c0c1ff",
+            "inverse-primary": "#494bd6",
+            "surface-dim": "#0c1322",
+            "background": "#0c1322",
+            "surface-tint": "#c0c1ff",
+            "on-tertiary-container": "#00285d",
+            "surface-bright": "#323949",
+            "tertiary-fixed-dim": "#adc6ff",
+            "on-surface-variant": "#c7c4d7",
+            "surface-container-low": "#141b2b",
+            "primary": "#c0c1ff",
+            "primary-fixed": "#e1e0ff",
+            "secondary": "#d0bcff",
+            "error-container": "#93000a",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-tertiary-fixed": "#001a42",
+            "on-primary-container": "#0d0096",
+            "primary-container": "#8083ff",
+            "on-surface": "#dce2f7",
+            "surface-container": "#191f2f",
+            "on-primary": "#1000a9",
+            "on-error-container": "#ffdad6",
+            "surface-container-high": "#232a3a",
+            "tertiary": "#adc6ff",
+            "on-error": "#690005",
+            "inverse-surface": "#dce2f7",
+            "secondary-fixed": "#e9ddff",
+            "outline": "#908fa0",
+            "error": "#ffb4ab",
+            "surface-variant": "#2e3545",
+            "tertiary-fixed": "#d8e2ff",
+            "inverse-on-surface": "#293040",
+            "secondary-container": "#571bc1",
+            "secondary-fixed-dim": "#d0bcff",
+            "surface-container-lowest": "#070e1d",
+            "on-tertiary": "#002e6a",
+            "tertiary-container": "#4d8eff",
+            "on-secondary-fixed": "#23005c",
+            "on-tertiary-fixed-variant": "#004395",
+            "on-primary-fixed": "#07006c",
+            "surface": "#0c1322"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "code-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-mono": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+    @keyframes pulse-flow {
+      0%, 100% { stroke-opacity: 0.45; }
+      50% { stroke-opacity: 0.95; }
+    }
+    .animate-flow {
+      animation: pulse-flow 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col antialiased pb-20 md:pb-8">
+<!-- TopAppBar (Shared Component) -->
+<header class="sticky top-0 w-full z-40 bg-surface-container dark:bg-surface-container flex justify-between items-center px-4 py-3">
+<div class="flex items-center gap-3">
+<button aria-label="Terminal" class="p-1.5 rounded-lg text-primary dark:text-primary hover:bg-surface-container-high dark:hover:bg-surface-container-high transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined">terminal</span>
+</button>
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface dark:text-on-surface">MyCSassistant</span>
+</div>
+<!-- Desktop Navigation Cluster -->
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-2">
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">Home</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">Explore</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">Graph</a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-primary dark:text-primary font-semibold bg-surface-container-high dark:bg-surface-container-high transition-all duration-150" href="#">Studio</a>
+</nav>
+<div class="flex items-center gap-2">
+<button aria-label="Search" class="p-1.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined">search</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-4 md:px-6 pt-5 flex flex-col gap-4">
+<!-- AI Lab Header & Training Controls -->
+<section class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container/20 border border-primary/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">neurology</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h1 class="font-headline-sm md:font-headline-md text-headline-sm md:text-headline-md text-on-surface">AI Lab: Neural Network</h1>
+<span class="px-2 py-0.5 rounded bg-secondary-container/40 border border-secondary/30 font-label-mono text-label-mono text-secondary">PLAYGROUND</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Interactive multi-layer perceptron topology &amp; real-time decision boundary</p>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<!-- Dataset Selector -->
+<div class="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/50 rounded-lg px-3 py-1.5">
+<span class="font-label-mono text-label-mono text-on-surface-variant">DATASET</span>
+<select class="bg-transparent border-0 text-on-surface font-code-sm text-code-sm focus:ring-0 py-0 pl-1 pr-6 cursor-pointer" id="dataset-select">
+<option class="bg-surface-container text-on-surface" selected="" value="Spiral">Spiral</option>
+<option class="bg-surface-container text-on-surface" value="XOR">XOR</option>
+<option class="bg-surface-container text-on-surface" value="Gaussian">Gaussian</option>
+<option class="bg-surface-container text-on-surface" value="Circle">Circle</option>
+</select>
+</div>
+<!-- Play / Pause / Reset -->
+<div class="flex items-center gap-2">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold hover:opacity-90 active:scale-95 transition-all duration-150" id="btn-play-pause" type="button">
+<span class="material-symbols-outlined text-[18px]" id="play-pause-icon">play_arrow</span>
+<span id="play-pause-text">Play</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" id="btn-reset" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+<span>Reset</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Parameter Controls Strip -->
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Activation -->
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary text-[20px]">function</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Activation</span>
+</div>
+<select class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg px-2.5 py-1 font-code-sm text-code-sm text-primary focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer" id="activation-select">
+<option selected="" value="ReLU">ReLU</option>
+<option value="Tanh">Tanh</option>
+<option value="Sigmoid">Sigmoid</option>
+<option value="Linear">Linear</option>
+</select>
+</div>
+<!-- Learning Rate -->
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">speed</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Learning Rate</span>
+</div>
+<select class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg px-2.5 py-1 font-code-sm text-code-sm text-primary focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer" id="lr-select">
+<option selected="" value="0.03">0.03</option>
+<option value="0.01">0.01</option>
+<option value="0.1">0.1</option>
+<option value="0.003">0.003</option>
+</select>
+</div>
+<!-- Epoch -->
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[20px]">cycle</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Epoch</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-outline-variant" id="status-dot"></span>
+<span class="font-code-md text-code-md font-semibold text-on-surface" id="epoch-value">142</span>
+</div>
+</div>
+</section>
+<!-- Main 12-Column Bento Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+<!-- Interactive Node-Based Network Diagram (8 Columns on Desktop) -->
+<section class="lg:col-span-8 bg-surface-container border border-outline-variant/40 rounded-xl p-4 flex flex-col justify-between min-h-[380px]">
+<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/30">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">Network Topology</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant px-2 py-0.5 rounded bg-surface-container-high">2 → 4 → 3 → 1</span>
+</div>
+<div class="flex items-center gap-4 font-label-mono text-label-mono">
+<span class="flex items-center gap-1.5 text-secondary">
+<span class="w-3 h-0.5 bg-secondary inline-block rounded-full"></span>
+              Positive Weight
+            </span>
+<span class="flex items-center gap-1.5 text-primary">
+<span class="w-3 h-0.5 bg-primary-container inline-block rounded-full"></span>
+              Negative Weight
+            </span>
+</div>
+</div>
+<!-- SVG Neural Network Canvas -->
+<div class="relative w-full flex-1 flex items-center justify-center py-4 overflow-x-auto">
+<svg aria-label="Interactive Neural Network Diagram" class="w-full max-w-[720px] h-auto select-none" id="nn-svg" role="img" viewbox="0 0 720 300">
+<!-- Connections group -->
+<g id="nn-connections"></g>
+<!-- Nodes group -->
+<g id="nn-nodes"></g>
+</svg>
+</div>
+<!-- Layer Labels & Selected Node Inspector -->
+<div class="pt-3 border-t border-outline-variant/30 flex flex-wrap items-center justify-between gap-2">
+<div class="grid grid-cols-4 gap-2 w-full sm:w-auto sm:flex sm:gap-6 font-label-mono text-label-mono text-on-surface-variant">
+<span>INPUT (2)</span>
+<span>HIDDEN 1 (4)</span>
+<span>HIDDEN 2 (3)</span>
+<span>OUTPUT (1)</span>
+</div>
+<div class="font-code-sm text-code-sm text-primary bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-3 py-1" id="node-inspector">
+            Click any node to inspect weights
+          </div>
+</div>
+</section>
+<!-- Live Metrics Bento Column (4 Columns on Desktop) -->
+<aside class="lg:col-span-4 flex flex-col gap-4">
+<!-- Loss & Accuracy Cards -->
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-1">
+<span class="font-label-mono text-label-mono text-on-surface-variant">TRAINING LOSS</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-tertiary" id="loss-value">0.042</span>
+</div>
+<span class="font-code-sm text-code-sm text-tertiary/80">MSE ↓ -0.003</span>
+</div>
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-1">
+<span class="font-label-mono text-label-mono text-on-surface-variant">ACCURACY</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-primary" id="accuracy-value">96.4%</span>
+</div>
+<span class="font-code-sm text-code-sm text-secondary">Validation</span>
+</div>
+</div>
+<!-- Mini Live Loss Curve Chart -->
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">Live Loss Curve</span>
+<span class="font-label-mono text-label-mono text-tertiary">0.00 – 0.50</span>
+</div>
+<div class="w-full h-24 bg-surface-container-lowest border border-outline-variant/30 rounded-lg p-2">
+<svg class="w-full h-full overflow-visible" id="loss-chart" viewbox="0 0 280 72">
+<line class="text-outline-variant/30" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="280" y1="18" y2="18"></line>
+<line class="text-outline-variant/30" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="280" y1="36" y2="36"></line>
+<line class="text-outline-variant/30" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="280" y1="54" y2="54"></line>
+<path class="text-tertiary" d="M 0 10 Q 45 14, 90 32 T 180 52 T 280 62" fill="none" id="loss-path" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- 2D Decision Boundary Preview Card -->
+<div class="bg-surface-container border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-2 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">2D Decision Boundary</span>
+<span class="font-label-mono text-label-mono text-secondary" id="boundary-dataset-tag">SPIRAL</span>
+</div>
+<div class="relative w-full aspect-square max-h-[210px] mx-auto bg-surface-container-lowest border border-outline-variant/40 rounded-lg overflow-hidden">
+<canvas class="w-full h-full block" height="240" id="boundary-canvas" width="240"></canvas>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- BottomNavBar (Shared Component - Mobile Only) -->
+<nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-md text-label-md">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-md text-label-md">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-md text-label-md">Graph</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-3 py-1.5 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">code</span>
+<span class="font-label-md text-label-md">Studio</span>
+</a>
+</nav>
+<script>
+    (function () {
+      const layers = [
+        { name: 'Input', count: 2, x: 90, labels: ['X₁', 'X₂'] },
+        { name: 'Hidden 1', count: 4, x: 270, labels: ['H₁₁', 'H₁₂', 'H₁₃', 'H₁₄'] },
+        { name: 'Hidden 2', count: 3, x: 450, labels: ['H₂₁', 'H₂₂', 'H₂₃'] },
+        { name: 'Output', count: 1, x: 630, labels: ['Ŷ'] }
+      ];
+
+      const svgConnections = document.getElementById('nn-connections');
+      const svgNodes = document.getElementById('nn-nodes');
+      const nodeInspector = document.getElementById('node-inspector');
+
+      const nodePositions = [];
+      const height = 300;
+
+      layers.forEach((layer, lIdx) => {
+        const layerNodes = [];
+        const spacing = height / (layer.count + 1);
+        for (let i = 0; i < layer.count; i++) {
+          layerNodes.push({
+            id: `L${lIdx}-N${i}`,
+            layer: layer.name,
+            label: layer.labels[i],
+            x: layer.x,
+            y: spacing * (i + 1),
+            bias: ((Math.sin(lIdx * 3 + i * 7) * 0.5)).toFixed(2)
+          });
+        }
+        nodePositions.push(layerNodes);
+      });
+
+      const connectionElements = [];
+
+      // Draw weighted connections in Purple (#A855F7 / secondary) and Indigo (#6366F1 / primary-container)
+      for (let l = 0; l < nodePositions.length - 1; l++) {
+        const currentLayer = nodePositions[l];
+        const nextLayer = nodePositions[l + 1];
+        currentLayer.forEach((src, i) => {
+          nextLayer.forEach((dst, j) => {
+            const weight = Math.sin((l + 1) * 5 + i * 3 + j * 11);
+            const isPositive = weight >= 0;
+            const strokeColor = isPositive ? '#A855F7' : '#6366F1';
+            const strokeWidth = (1 + Math.abs(weight) * 2.4).toFixed(2);
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', src.x);
+            line.setAttribute('y1', src.y);
+            line.setAttribute('x2', dst.x);
+            line.setAttribute('y2', dst.y);
+            line.setAttribute('stroke', strokeColor);
+            line.setAttribute('stroke-width', strokeWidth);
+            line.setAttribute('stroke-opacity', '0.55');
+            line.setAttribute('data-src', src.id);
+            line.setAttribute('data-dst', dst.id);
+            line.classList.add('transition-all', 'duration-200');
+            svgConnections.appendChild(line);
+            connectionElements.push(line);
+          });
+        });
+      }
+
+      // Draw nodes
+      nodePositions.forEach((layer) => {
+        layer.forEach((node) => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.classList.add('cursor-pointer');
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', node.x);
+          circle.setAttribute('cy', node.y);
+          circle.setAttribute('r', '18');
+          circle.setAttribute('fill', '#141b2b');
+          circle.setAttribute('stroke', '#c0c1ff');
+          circle.setAttribute('stroke-width', '2');
+          circle.classList.add('transition-all', 'duration-150');
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', node.x);
+          text.setAttribute('y', node.y + 4);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('fill', '#dce2f7');
+          text.setAttribute('font-family', 'JetBrains Mono, monospace');
+          text.setAttribute('font-size', '11');
+          text.textContent = node.label;
+
+          g.appendChild(circle);
+          g.appendChild(text);
+
+          g.addEventListener('click', () => {
+            nodeInspector.textContent = `${node.layer} [${node.label}] • Bias: ${node.bias}`;
+            connectionElements.forEach((line) => {
+              const connected = line.getAttribute('data-src') === node.id || line.getAttribute('data-dst') === node.id;
+              line.setAttribute('stroke-opacity', connected ? '1' : '0.15');
+            });
+          });
+
+          svgNodes.appendChild(g);
+        });
+      });
+
+      // 2D Decision Boundary Canvas
+      const canvas = document.getElementById('boundary-canvas');
+      const ctx = canvas.getContext('2d');
+      const datasetSelect = document.getElementById('dataset-select');
+      const boundaryTag = document.getElementById('boundary-dataset-tag');
+
+      function drawBoundary(dataset) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const imgData = ctx.createImageData(w, h);
+        const data = imgData.data;
+
+        for (let py = 0; py < h; py++) {
+          for (let px = 0; px < w; px++) {
+            const x = (px / w) * 2 - 1;
+            const y = (py / h) * 2 - 1;
+            let val = 0;
+
+            if (dataset === 'Spiral') {
+              const r = Math.sqrt(x * x + y * y);
+              const theta = Math.atan2(y, x);
+              val = Math.sin(r * 6.5 - theta * 2);
+            } else if (dataset === 'XOR') {
+              val = x * y * 2.5;
+            } else if (dataset === 'Circle') {
+              val = 0.55 - (x * x + y * y);
+            } else {
+              val = x + y * 0.6;
+            }
+
+            const idx = (py * w + px) * 4;
+            if (val >= 0) {
+              // Indigo tint
+              data[idx] = 99;
+              data[idx + 1] = 102;
+              data[idx + 2] = 241;
+              data[idx + 3] = Math.min(180, Math.floor(60 + Math.abs(val) * 110));
+            } else {
+              // Purple tint
+              data[idx] = 168;
+              data[idx + 1] = 85;
+              data[idx + 2] = 247;
+              data[idx + 3] = Math.min(180, Math.floor(60 + Math.abs(val) * 110));
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+
+        // Draw sample data points
+        for (let i = 0; i < 48; i++) {
+          const t = i / 48;
+          let sx, sy, cls;
+          if (dataset === 'Spiral') {
+            const r = t * 0.85;
+            const a1 = t * Math.PI * 3.2;
+            sx = r * Math.cos(a1);
+            sy = r * Math.sin(a1);
+            cls = i % 2;
+            if (cls === 1) {
+              sx = -sx;
+              sy = -sy;
+            }
+          } else {
+            sx = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 1.6 - 0.8;
+            sy = ((Math.cos(i * 78.233) * 43758.5453) % 1) * 1.6 - 0.8;
+            cls = (sx * sy > 0) ? 0 : 1;
+          }
+          const cx = (sx + 1) * 0.5 * w;
+          const cy = (sy + 1) * 0.5 * h;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = cls === 0 ? '#c0c1ff' : '#d0bcff';
+          ctx.fill();
+          ctx.strokeStyle = '#070e1d';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      drawBoundary('Spiral');
+      datasetSelect.addEventListener('change', (e) => {
+        boundaryTag.textContent = e.target.value.toUpperCase();
+        drawBoundary(e.target.value);
+      });
+
+      // Play / Pause / Reset Training Simulation
+      let isPlaying = false;
+      let epoch = 142;
+      let loss = 0.042;
+      let accuracy = 96.4;
+      let timer = null;
+
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const playPauseIcon = document.getElementById('play-pause-icon');
+      const playPauseText = document.getElementById('play-pause-text');
+      const btnReset = document.getElementById('btn-reset');
+      const epochEl = document.getElementById('epoch-value');
+      const lossEl = document.getElementById('loss-value');
+      const accEl = document.getElementById('accuracy-value');
+      const statusDot = document.getElementById('status-dot');
+
+      function updateUI() {
+        epochEl.textContent = epoch;
+        lossEl.textContent = loss.toFixed(3);
+        accEl.textContent = `${accuracy.toFixed(1)}%`;
+      }
+
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          playPauseIcon.textContent = 'pause';
+          playPauseText.textContent = 'Pause';
+          statusDot.classList.remove('bg-outline-variant');
+          statusDot.classList.add('bg-tertiary', 'animate-pulse');
+          connectionElements.forEach((l) => l.classList.add('animate-flow'));
+          timer = setInterval(() => {
+            epoch += 1;
+            loss = Math.max(0.012, loss - 0.001 * Math.random());
+            accuracy = Math.min(99.8, accuracy + 0.05 * Math.random());
+            updateUI();
+          }, 450);
+        } else {
+          playPauseIcon.textContent = 'play_arrow';
+          playPauseText.textContent = 'Play';
+          statusDot.classList.remove('bg-tertiary', 'animate-pulse');
+          statusDot.classList.add('bg-outline-variant');
+          connectionElements.forEach((l) => l.classList.remove('animate-flow'));
+          clearInterval(timer);
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        isPlaying = false;
+        clearInterval(timer);
+        playPauseIcon.textContent = 'play_arrow';
+        playPauseText.textContent = 'Play';
+        statusDot.classList.remove('bg-tertiary', 'animate-pulse');
+        statusDot.classList.add('bg-outline-variant');
+        connectionElements.forEach((l) => {
+          l.classList.remove('animate-flow');
+          l.setAttribute('stroke-opacity', '0.55');
+        });
+        epoch = 142;
+        loss = 0.042;
+        accuracy = 96.4;
+        updateUI();
+        nodeInspector.textContent = 'Click any node to inspect weights';
+      });
+    })();
+  </script>
+</body></html>

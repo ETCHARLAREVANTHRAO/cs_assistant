@@ -88,6 +88,18 @@ Scan the QR code with the **Expo Go** app on your phone.
 
 ---
 
+## GitHub Analyzer
+
+Open **Labs & Research → GitHub Analyzer** in the signed-in web or Electron app. Enter a public GitHub repository URL or `owner/repo`, and optionally select a branch, tag, or commit. The report includes a reading guide, a searchable file index, a README excerpt, and recent open issues. File links point to the analyzed commit.
+
+The report works without an AI provider. The AI guide uses the backend's configured OpenRouter or Groq provider and sends selected public file excerpts with the question. Optionally set `GITHUB_ANALYZER_TOKEN` on the backend to raise the GitHub API request limit.
+
+## Project Studio and Technology Workbench
+
+Find both tools under **Labs & Research** in the signed-in web app. Project Studio includes project briefs, milestone checks, hints, and per-account progress saved in the current browser. Paste a public GitHub repository to get milestone feedback, practice interview questions, or generate a smaller project brief.
+
+Technology Workbench includes debugging cases and interactive system design and deployment exercises. It also offers concept examples, project-based career paths, and AI guides for pasted dependency manifests, documentation, and paper excerpts. The AI guides use the configured backend model.
+
 ## 🌿 Git Branching Strategy
 * **`main`**: Production-ready, stable releases.
 * **`develop`**: Primary development & feature integration branch.
