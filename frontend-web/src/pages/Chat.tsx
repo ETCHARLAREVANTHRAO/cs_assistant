@@ -28,7 +28,7 @@ const KNOWLEDGE_MODES: Array<{
 }> = [
   { key: 'hybrid', label: 'Best Answer', icon: 'auto_awesome', desc: 'Combines official GATE PYQ library + your personal notes' },
   { key: 'server', label: 'GATE Library', icon: 'verified', desc: '15+ years of verified GATE CSE questions and answer keys' },
-  { key: 'local', label: 'Personal Only', icon: 'folder_shared', desc: 'Strictly searches your uploaded PDFs, DOCX, and lecture notes' },
+  { key: 'local', label: 'My Docs', icon: 'folder_shared', desc: 'Strictly searches your uploaded PDFs, DOCX, and lecture notes' },
 ];
 
 const AI_ENGINES: Array<{
@@ -221,11 +221,11 @@ export default function Chat() {
 
   return (
     <Layout activePage="chat" title="AI Tutor & Research Assistant">
-      <div className="flex h-full min-h-0 flex-col bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100">
+      <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100">
         {/* Top Control Bar: Knowledge Mode & AI Engine Selector */}
-        <div className="px-4 md:px-8 py-2.5 bg-white/70 dark:bg-[#0c0d18]/70 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 shrink-0 z-10">
+        <div className="px-3 sm:px-4 md:px-8 py-2.5 bg-white/90 dark:bg-[#0c0d18]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2 shrink-0 z-10">
           {/* Knowledge Source Mode Pills */}
-          <nav aria-label="Assistant destinations" className="flex max-w-full items-center gap-1 overflow-x-auto bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
+          <nav aria-label="Assistant destinations" className="flex w-full sm:w-auto max-w-full min-w-0 items-center gap-1 overflow-x-auto bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
             <NavLink to="/chat" end className={({ isActive }) => `flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${isActive ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'}`}>
               <span className="material-symbols-outlined text-[15px]">auto_awesome</span>
               <span>Best Answer</span>
@@ -241,7 +241,7 @@ export default function Chat() {
           </nav>
 
           {/* Right Utilities: Engine Selector & Clear History */}
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto">
             <label className="sr-only" htmlFor="assistant-answer-source">AI answer source</label>
             <select
               id="assistant-answer-source"
@@ -282,19 +282,19 @@ export default function Chat() {
         </div>
 
         {/* Scrollable Conversation Canvas */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 md:px-8 pb-4 pt-4">
-          <div className="max-w-4xl mx-auto space-y-6">
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-3 sm:px-4 md:px-8 pb-5 pt-4">
+          <div className="w-full max-w-4xl mx-auto space-y-6">
             {/* FIRST SCREEN: Resq.io Inspired Welcome Experience */}
             {messages.length === 0 && !loading && (
-              <div className="space-y-8 py-6">
+              <div className="space-y-6 sm:space-y-8 py-2 sm:py-6">
                 {/* Hero Showcase Card with Radiant Ambient Beam */}
-                <div className="relative rounded-3xl p-6 sm:p-10 resq-hero-dark text-white shadow-2xl shadow-indigo-950/30 border border-indigo-500/20 overflow-hidden">
+                <div className="relative rounded-2xl sm:rounded-3xl p-4 sm:p-10 resq-hero-dark text-white shadow-2xl shadow-indigo-950/30 border border-indigo-500/20 overflow-hidden">
                   {/* Resq Beam Light Elements */}
                   <div className="resq-beam" />
                   <div className="resq-beam-right" />
                   <div className="absolute inset-0 resq-stardust opacity-20 pointer-events-none" />
 
-                  <div className="relative z-10 max-w-2xl space-y-4">
+                  <div className="relative z-10 min-w-0 max-w-2xl space-y-4">
                     {/* Badge */}
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-indigo-200">
                       <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
@@ -302,7 +302,7 @@ export default function Chat() {
                     </div>
 
                     {/* Main Headline */}
-                    <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight gradient-text">
+                    <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight break-words gradient-text">
                       Master Complex CS Concepts with Instant AI Clarity
                     </h1>
 
@@ -331,7 +331,7 @@ export default function Chat() {
                   </div>
 
                   {/* Floating Live Metrics Preview Card (Resq Dashboard Preview) */}
-                  <div className="mt-8 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4 relative z-10">
+                  <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-white/10 grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 relative z-10">
                     <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
                       <div className="flex items-center gap-2 text-indigo-400 text-xs font-medium">
                         <span className="material-symbols-outlined text-[16px]">library_books</span>
@@ -372,7 +372,7 @@ export default function Chat() {
 
                 {/* Subject Quick Starters (Resq Structured Cards) */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                     <div>
                       <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Suggested Study Prompts &amp; High-Yield Topics
@@ -532,8 +532,8 @@ export default function Chat() {
         </div>
 
         {/* Floating Input Dock (Resq Glass Style) */}
-        <div className="shrink-0 px-3 pb-3 pt-2 sm:px-4 sm:pb-4 md:px-6 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent dark:from-[#07080e] dark:via-[#07080e]/95 dark:to-transparent">
-          <div className="max-w-3xl mx-auto pointer-events-auto">
+        <div className="shrink-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2 sm:px-4 sm:pb-4 md:px-6 bg-[#f8fafc] dark:bg-[#07080e]">
+          <div className="w-full max-w-3xl mx-auto pointer-events-auto">
             <div className="relative rounded-2xl bg-white/95 dark:bg-[#111322]/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-xl shadow-indigo-950/10 p-2 space-y-2">
               {/* Text Input Area */}
               <div className="flex items-end gap-2 px-2 pt-1">
@@ -557,7 +557,7 @@ export default function Chat() {
               </div>
 
               {/* Bottom Badges */}
-              <div className="flex items-center justify-between px-2 pt-1 pb-0.5 border-t border-slate-100 dark:border-slate-800/60 text-[11px] text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-2 pt-1 pb-0.5 border-t border-slate-100 dark:border-slate-800/60 text-[11px] text-slate-500 dark:text-slate-400">
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   <span>Mode: {KNOWLEDGE_MODES.find((m) => m.key === knowledgeMode)?.label}</span>

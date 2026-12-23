@@ -20,6 +20,7 @@ export default function AudioStudy() {
   const [customTopicInput, setCustomTopicInput] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const spokenOffsetRef = useRef(0);
 
   // Voice Quiz State
   const [quizQuestions, setQuizQuestions] = useState<VoiceQuizQuestion[]>([]);
@@ -62,15 +63,19 @@ export default function AudioStudy() {
     }
   }, []);
 
-  const speakText = (text: string, isSarah: boolean, onDone?: () => void, rate = playbackRate) => {
+  const speakText = (text: string, isSarah: boolean, onDone?: () => void, rate = playbackRate, offset = 0) => {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(text.slice(offset));
     utterance.rate = rate;
     utterance.pitch = isSarah ? 1.25 : 0.95;
+    utterance.onboundary = (event) => {
+      if (utteranceRef.current === utterance) spokenOffsetRef.current = offset + event.charIndex;
+    };
     utterance.onend = () => {
       if (utteranceRef.current !== utterance) return;
       utteranceRef.current = null;
+      spokenOffsetRef.current = 0;
       if (onDone) onDone();
     };
     utteranceRef.current = utterance;
@@ -85,6 +90,7 @@ export default function AudioStudy() {
     }
     setActiveLineIdx(startIdx);
     const line = selectedEpisode.transcript[startIdx];
+    spokenOffsetRef.current = 0;
     speakText(line.text, line.speaker === 'Sarah', () => {
       playEpisodeSequence(startIdx + 1);
     });
@@ -97,9 +103,10 @@ export default function AudioStudy() {
     if (!line) return;
     utteranceRef.current = null;
     window.speechSynthesis.cancel();
+    const offset = spokenOffsetRef.current;
     speakText(line.text, line.speaker === 'Sarah', () => {
       playEpisodeSequence(activeLineIdx + 1);
-    }, rate);
+    }, rate, offset);
   };
 
   const togglePodcastPlayback = () => {
@@ -243,7 +250,7 @@ export default function AudioStudy() {
               </div>
 
               {/* Player Controls Bar */}
-              <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center gap-3">
                   <button
                     onClick={togglePodcastPlayback}
@@ -261,13 +268,14 @@ export default function AudioStudy() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs text-slate-400">Speed:</span>
-                  {[1.0, 1.25, 1.5].map((rate) => (
+                  {[0.75, 1.0, 1.25, 1.5, 2.0].map((rate) => (
                     <button
                       key={rate}
                       type="button"
                       aria-pressed={playbackRate === rate}
+                      aria-label={`Set playback speed to ${rate} times`}
                       onClick={() => changePlaybackRate(rate)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition ${
                         playbackRate === rate
@@ -275,7 +283,7 @@ export default function AudioStudy() {
                           : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600'
                       }`}
                     >
-                      {rate}x
+                      {rate.toFixed(rate % 1 ? 2 : 0)}x
                     </button>
                   ))}
                 </div>

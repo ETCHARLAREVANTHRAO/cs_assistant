@@ -527,14 +527,14 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
         </main>
 
         {/* Mobile Bottom Navigation Bar */}
-        <nav className="md:hidden sticky bottom-0 z-40 bg-white/95 dark:bg-[#0c0d18]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-around py-1.5 px-2">
+        <nav aria-label="Mobile navigation" className="md:hidden sticky bottom-0 z-40 bg-white/95 dark:bg-[#0c0d18]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-start overflow-x-auto py-1.5 px-2">
           {MOBILE_NAV_ITEMS.map((item) => {
             const active = item.key === activePage;
             return (
               <Link
                 key={item.key}
                 to={item.to}
-                className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium transition-colors ${
+                className={`flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium transition-colors ${
                   active
                     ? 'text-indigo-600 dark:text-indigo-400 font-bold'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'

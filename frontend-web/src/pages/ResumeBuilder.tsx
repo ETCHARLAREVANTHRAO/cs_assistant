@@ -122,7 +122,18 @@ export default function ResumeBuilder() {
     try {
       const saved = localStorage.getItem('my_assistant_resume_draft');
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved) as Partial<ResumeData>;
+        return {
+          ...INITIAL_RESUME_DATA,
+          ...parsed,
+          personalInfo: { ...INITIAL_RESUME_DATA.personalInfo, ...parsed.personalInfo },
+          experience: Array.isArray(parsed.experience) ? parsed.experience : [],
+          education: Array.isArray(parsed.education) ? parsed.education : [],
+          projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+          skills: Array.isArray(parsed.skills) ? parsed.skills : [],
+          certifications: Array.isArray(parsed.certifications) ? parsed.certifications : [],
+          achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+        };
       }
     } catch {}
     return INITIAL_RESUME_DATA;
@@ -472,7 +483,7 @@ export default function ResumeBuilder() {
         {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: 'Sorry, I encountered a temporary connection issue. Please try again.',
+          content: 'The resume AI service could not be reached. Your draft is still saved locally; check your connection and try again.',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -490,7 +501,7 @@ export default function ResumeBuilder() {
       setAtsAnalysis(res);
       setAtsScore(res.score);
     } catch {
-      // handled
+      showToast('Could not analyze resume. Check your connection and try again.');
     } finally {
       setIsAuditing(false);
     }
@@ -1079,6 +1090,7 @@ export default function ResumeBuilder() {
                     { id: 'projects', label: 'Projects', icon: 'code' },
                     { id: 'education', label: 'Education', icon: 'school' },
                     { id: 'skills', label: 'Skills', icon: 'psychology' },
+                    { id: 'certifications', label: 'Certifications', icon: 'workspace_premium' },
                     { id: 'honors', label: 'Honors', icon: 'military_tech' },
                   ].map((sec) => (
                     <button
@@ -1748,6 +1760,30 @@ export default function ResumeBuilder() {
                   </div>
                 )}
 
+                {/* Section: Certifications */}
+                {activeFormSection === 'certifications' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">Certifications</h3>
+                      <button
+                        onClick={() => setResume((prev) => ({ ...prev, certifications: [...prev.certifications, { id: `cert-${Date.now()}`, name: '', issuer: '', date: '', link: '' }] }))}
+                        className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold"
+                      >Add Certification</button>
+                    </div>
+                    {resume.certifications.map((cert) => (
+                      <div key={cert.id} className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        {(['name', 'issuer', 'date', 'link'] as const).map((field) => (
+                          <label key={field} className="text-xs text-slate-600 dark:text-slate-300 capitalize">
+                            {field}
+                            <input value={cert[field]} onChange={(e) => setResume((prev) => ({ ...prev, certifications: prev.certifications.map((item) => item.id === cert.id ? { ...item, [field]: e.target.value } : item) }))} className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-white" />
+                          </label>
+                        ))}
+                        <button onClick={() => setResume((prev) => ({ ...prev, certifications: prev.certifications.filter((item) => item.id !== cert.id) }))} className="justify-self-start text-xs text-rose-600">Remove certification</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {/* Section: Honors & Achievements */}
                 {activeFormSection === 'honors' && (
                   <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
@@ -2081,6 +2117,18 @@ export default function ResumeBuilder() {
                         </div>
                       )}
 
+                      {resume.certifications.length > 0 && (
+                        <div className="resume-section space-y-1">
+                          <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-700 border-b border-slate-200 pb-1">Certifications</h2>
+                          {resume.certifications.map((cert) => (
+                            <div key={cert.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-700">
+                              <span className="font-semibold">{cert.name}{cert.issuer ? ` — ${cert.issuer}` : ''}</span>
+                              <span className="text-slate-500">{cert.date}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
                       {/* Education */}
                       {resume.education.length > 0 && (
                         <div className="resume-section space-y-2">
@@ -2170,6 +2218,13 @@ export default function ResumeBuilder() {
                           >
                             {resume.summary}
                           </p>
+                        </div>
+                      )}
+
+                      {resume.certifications.length > 0 && (
+                        <div className="resume-section space-y-1">
+                          <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-0.5">Certifications</h2>
+                          {resume.certifications.map((cert) => <div key={cert.id} className="flex justify-between text-slate-800"><span><strong>{cert.name}</strong>{cert.issuer ? ` — ${cert.issuer}` : ''}</span><span className="text-slate-500">{cert.date}</span></div>)}
                         </div>
                       )}
 
@@ -2428,6 +2483,13 @@ export default function ResumeBuilder() {
                               <span className="text-slate-500">{edu.startDate} – {edu.endDate} | {edu.gpa}</span>
                             </div>
                           ))}
+                        </div>
+                      )}
+
+                      {resume.certifications.length > 0 && (
+                        <div className="resume-section space-y-1">
+                          <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-0.5">Certifications</h2>
+                          {resume.certifications.map((cert) => <div key={cert.id} className="flex justify-between text-slate-800"><span><strong>{cert.name}</strong>{cert.issuer ? ` ? ${cert.issuer}` : ''}</span><span className="text-slate-500">{cert.date}</span></div>)}
                         </div>
                       )}
 
