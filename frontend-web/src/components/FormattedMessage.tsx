@@ -91,6 +91,11 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
               {children}
             </em>
           ),
+          a: ({ href, children }) => (
+            <a href={href} className="break-words text-indigo-700 underline underline-offset-2 dark:text-indigo-300">
+              {children}
+            </a>
+          ),
           ul: ({ children }) => (
             <ul className="list-disc list-inside space-y-1.5 my-2 pl-1 text-[14px] text-slate-800 dark:text-slate-200">
               {children}

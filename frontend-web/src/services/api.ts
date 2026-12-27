@@ -679,6 +679,11 @@ export async function aiRevisionPlan(input: { days: number; target: string }): P
   return data;
 }
 
+export async function aiCustomTool(input: { name: string; instructions: string; input: string }): Promise<{ answer: string }> {
+  const { data } = await api.post<{ answer: string }>('/ai/custom-tool', input);
+  return data;
+}
+
 export async function getExamInfo(): Promise<any> {
   const { data } = await api.get('/exam-info');
   return data;
