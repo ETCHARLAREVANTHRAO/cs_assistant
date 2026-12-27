@@ -10,10 +10,12 @@ if "SSLKEYLOGFILE" in os.environ:
         os.environ.pop("SSLKEYLOGFILE", None)
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Response, HTTPException
+from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv, find_dotenv
+from google.api_core.exceptions import ResourceExhausted
 
 load_dotenv(find_dotenv(usecwd=True))
 
@@ -77,6 +79,16 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="my_assistant API", version="1.0.0", lifespan=lifespan)
+
+
+@app.exception_handler(ResourceExhausted)
+async def database_quota_exceeded(_request: Request, _error: ResourceExhausted):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "The database is temporarily unavailable because its usage limit was reached. Please try again later."},
+        headers={"Retry-After": "300"},
+    )
+
 
 app.add_middleware(
     CORSMiddleware,

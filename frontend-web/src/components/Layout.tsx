@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -145,6 +146,7 @@ const PROFILE_ITEMS: NavItem[] = [
 
 const headerButtonClass = 'inline-flex items-center gap-2 rounded-xl p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
 const railStorageKey = 'navigationIconRail';
+const notificationRefreshMs = 5 * 60 * 1000;
 
 interface LayoutProps {
   activePage?: PageKey;
@@ -172,6 +174,8 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
   const [panelOpen, setPanelOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationError, setNotificationError] = useState('');
+  const notificationRefresh = useRef({ userId: currentUser?.uid, inProgress: false, retryAfter: 0 });
   const [isDarkMode, setIsDarkMode] = useState(() => {
     return localStorage.getItem('darkMode') === 'true' || document.documentElement.classList.contains('dark');
   });
@@ -192,19 +196,37 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
   };
 
   async function refreshNotifications() {
-    if (!currentUser) return;
+    const refresh = notificationRefresh.current;
+    if (!currentUser || refresh.inProgress || Date.now() < refresh.retryAfter) return;
+    refresh.inProgress = true;
     try {
       const data = await notificationsList();
+      if (notificationRefresh.current !== refresh) return;
       setNotifications(data.notifications);
       setUnreadCount(data.unread_count);
-    } catch {
-      // silently handle
+      setNotificationError('');
+    } catch (error) {
+      if (notificationRefresh.current !== refresh) return;
+      if (isAxiosError(error) && [429, 503].includes(error.response?.status ?? 0)) {
+        refresh.retryAfter = Date.now() + notificationRefreshMs;
+      }
+      setNotificationError('Notifications are temporarily unavailable.');
+    } finally {
+      refresh.inProgress = false;
     }
   }
 
   useEffect(() => {
+    if (notificationRefresh.current.userId !== currentUser?.uid) {
+      notificationRefresh.current = { userId: currentUser?.uid, inProgress: false, retryAfter: 0 };
+      setNotifications([]);
+      setUnreadCount(0);
+      setNotificationError('');
+    }
     refreshNotifications();
-    const timer = window.setInterval(refreshNotifications, 60000);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refreshNotifications();
+    }, notificationRefreshMs);
     return () => window.clearInterval(timer);
   }, [currentUser?.uid]);
 
@@ -454,7 +476,7 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
                 aria-label="Notifications"
                 onClick={() => {
                   setPanelOpen((open) => !open);
-                  refreshNotifications();
+                  if (!panelOpen) refreshNotifications();
                 }}
                 className="relative p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all"
               >
@@ -485,9 +507,14 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
                       </button>
                     )}
                   </div>
+                  {notificationError && (
+                    <p role="status" className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                      {notificationError}
+                    </p>
+                  )}
                   <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/50">
                     {notifications.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-slate-400">
+                      !notificationError && <div className="py-8 text-center text-xs text-slate-400">
                         No notifications yet. You're all caught up!
                       </div>
                     ) : (
