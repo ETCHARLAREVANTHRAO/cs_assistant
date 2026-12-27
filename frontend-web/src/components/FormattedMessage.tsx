@@ -1,6 +1,9 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 
 interface FormattedMessageProps {
   content: string;
@@ -9,11 +12,42 @@ interface FormattedMessageProps {
 // Regex to detect if strong text is a metric, unit, temperature, percentage or formula parameter
 const METRIC_REGEX = /\d+(\.\d+)?\s*(°[CF]|%|m\/s|km\/h|ms|ns|s|kb|mb|gb|tb|hz|mhz|ghz|b|bytes|cycles)/i;
 
+function normalizeTutorMarkdown(content: string): string {
+  const lines = content.split(/\r?\n/);
+  const escapedMarkdown = /^\s*\\#{1,6}\s/.test(content)
+    && lines.filter((line) => /(?<!\\)\\$/.test(line)).length >= 2;
+  let fence: string | undefined;
+
+  return lines.map((line) => {
+    const cleaned = escapedMarkdown ? line.replace(/(?<!\\)\\$/, '') : line;
+    const marker = cleaned.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) {
+        fence = undefined;
+        return cleaned;
+      }
+      return line;
+    }
+    if (marker) {
+      fence = marker[1];
+      return cleaned;
+    }
+
+    const markdown = escapedMarkdown
+      ? cleaned.replace(/^(\s*)\\([#|>-])/, '$1$2').replace(/\\([*|~])/g, '$1')
+      : cleaned;
+    // remark-math expects display delimiters to be on their own lines.
+    const equation = markdown.match(/^\s*\$\$(.+?)\$\$\s*$/);
+    return equation ? ['','$$', equation[1].trim(), '$$', ''].join('\n') : markdown;
+  }).join('\n');
+}
+
 export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) => {
   return (
-    <div className="formatted-message space-y-2 selection:bg-indigo-500/20">
+    <div className="formatted-message min-w-0 space-y-2 selection:bg-indigo-500/20 [&_.katex-display]:overflow-x-auto [&_.katex-display]:py-1">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeKatex]}
         components={{
           h1: ({ children }) => (
             <h1 className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 mt-4 mb-2 flex items-center gap-2">
@@ -127,7 +161,7 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
           hr: () => <hr className="my-4 border-slate-200 dark:border-slate-800" />,
         }}
       >
-        {content}
+        {normalizeTutorMarkdown(content)}
       </ReactMarkdown>
     </div>
   );

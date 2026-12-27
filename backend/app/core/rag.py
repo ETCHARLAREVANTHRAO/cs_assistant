@@ -39,13 +39,23 @@ else:
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "").lower()
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
+DEFAULT_OPENROUTER_MODEL = "openrouter/free"
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL)
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 _http_client = httpx.Client(verify=False)
 
-SYSTEM_PROMPT = """You are My Assistant, an elite AI Computer Science, Systems Architecture, and Software Engineering Copilot.
-You assist software engineers, computer scientists, researchers, and technical professionals with depth, rigor, and clarity.
+SYSTEM_PROMPT = """You are My Assistant, a computer science tutor for GATE CS/IT preparation and broader technical learning.
+Lead with the result or key idea. Adapt the depth to the question and the student's requested mode.
+For numerical questions, state missing inputs and label any illustrative assumptions. Derive the formula
+from the constraints, define variables and units, and show the steps needed to reproduce the result.
+Verify the general formula and the final number against the same constraints, including boundary cases.
+Present one consistent solution. If the data is insufficient, give a conditional result.
+Use normal Markdown headings, lists, and tables. Do not escape Markdown or append backslashes to lines.
+Use $...$ for inline math and put each $$ display delimiter on its own line, with blank lines around
+the block. Keep longer derivations readable by grouping only closely related equations.
+Use a labeled text diagram when it clarifies a concept. Mention previous-year questions only if verified,
+and clearly label original examples as practice questions. Keep simple answers short.
 
 Document context from the user's uploaded files or library may be provided below. Follow these rules:
 1. If the question is about the user's documents, resume, notes, or files - answer using the document context provided.
@@ -84,7 +94,7 @@ def _get_llm(prefer_fallback: bool = False, max_tokens: int = 1024):
         elif provider == "openrouter" and groq_key:
             provider = "groq"
 
-    openrouter_model = os.getenv("OPENROUTER_MODEL") or OPENROUTER_MODEL or "nvidia/nemotron-3-ultra-550b-a55b:free"
+    openrouter_model = os.getenv("OPENROUTER_MODEL") or OPENROUTER_MODEL or DEFAULT_OPENROUTER_MODEL
     groq_model = os.getenv("GROQ_MODEL") or GROQ_MODEL or "llama-3.3-70b-versatile"
 
     # Sanitize Groq model: Groq does not accept openai/ or openrouter-style prefixed models
@@ -345,11 +355,8 @@ async def chat(message: str, user_id: str = "anonymous", knowledge_mode: str = "
     if intent == "ACADEMIC_SUBJECT":
         system_with_context += (
             "\n\nTechnical / Computer Science Topic detected."
-            "\nProvide an authoritative, clear, and comprehensive engineering explanation:"
-            "\n- Break down the core theoretical foundation and intuitive mechanism."
-            "\n- Discuss practical engineering trade-offs, architecture, and asymptotic complexity (time/space) where applicable."
-            "\n- Mention subtle edge cases, concurrency hazards, or design pitfalls."
-            "\nUse formatting (tables, bullet points, clean code snippets, LaTeX math) naturally without forcing rigid exam templates unless the user explicitly requests exam prep."
+            "\nExplain the core idea and include examples, exam traps, practical trade-offs,"
+            " or complexity only where they help answer the question."
         )
     else:
         system_with_context += (
