@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
 import { createCommunityPost, getCommunity } from '../services/api';
 
 export default function Community() {
+  const { currentUser } = useAuth();
   const [data, setData] = useState<any>(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -37,10 +40,15 @@ export default function Community() {
   const mentorSessions = data?.mentor_sessions ?? [];
 
   return (
-    <Layout activePage="community" title="Aspirants Community">
+    <Layout activePage="community" title="Engineers Community">
       <div className="max-w-container-max mx-auto px-4 md:px-gutter pb-16 flex flex-col gap-8">
         
-        {/* Resq.io Ambient Hero Header */}
+        <div className="flex flex-wrap items-center gap-3 pt-4 text-sm font-semibold">
+          <Link to="/home" className="rounded-xl border border-border px-4 py-2 text-primary">Home feed</Link>
+          <Link to="/messages" className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-white">
+            <span className="material-symbols-outlined text-lg">forum</span>Messages
+          </Link>
+        </div>
         <div className="relative rounded-3xl p-6 sm:p-8 resq-hero-dark text-white border border-indigo-500/20 overflow-hidden shadow-2xl">
           <div className="resq-beam" />
           <div className="resq-beam-right" />
@@ -63,7 +71,7 @@ export default function Community() {
             <div className="flex items-center gap-3">
               <div className="bg-slate-900/60 backdrop-blur-md border border-slate-700/50 rounded-2xl p-3.5 text-center min-w-[100px]">
                 <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Posts</div>
-                <div className="text-xl font-bold text-white mt-0.5">{posts.length || 12}</div>
+                <div className="text-xl font-bold text-white mt-0.5">{posts.length}</div>
               </div>
               <div className="bg-slate-900/60 backdrop-blur-md border border-slate-700/50 rounded-2xl p-3.5 text-center min-w-[100px]">
                 <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Faculty</div>
@@ -94,6 +102,7 @@ export default function Community() {
 
               <input
                 type="text"
+                maxLength={180}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Topic Title (e.g. Ambiguity in Grammar vs LR(1) Parsers)"
@@ -119,6 +128,7 @@ export default function Community() {
               </div>
 
               <textarea
+                maxLength={5000}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Describe your reasoning, paste code, or explain where you are stuck..."
@@ -149,11 +159,11 @@ export default function Community() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-2xl bg-indigo-500/10 text-primary flex items-center justify-center font-bold text-sm">
-                        {(p.author_id || 'A').charAt(0).toUpperCase()}
+                        {(p.author || 'C').charAt(0).toUpperCase()}
                       </div>
                       <div>
                         <div className="text-xs font-bold text-text-primary">
-                          {p.author_id || 'GATE Aspirant'}
+                          {p.author || 'Community member'}
                         </div>
                         <div className="text-[10px] text-text-muted">
                           {p.created_at ? new Date(p.created_at).toLocaleDateString() : 'Recently'}
@@ -173,6 +183,12 @@ export default function Community() {
                     {p.content}
                   </p>
 
+                  <div className="flex gap-4 text-xs font-semibold text-primary">
+                    <Link to={`/home?post=${encodeURIComponent(p.post_id)}`}>Discuss</Link>
+                    {p.author && p.author_id && p.author_id !== currentUser?.uid && (
+                      <Link to={`/messages?user=${encodeURIComponent(p.author_id)}`}>Message privately</Link>
+                    )}
+                  </div>
                   {p.faculty_answer && (
                     <div className="p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 text-xs flex flex-col gap-1.5 mt-1">
                       <div className="flex items-center gap-1.5 font-bold text-primary">

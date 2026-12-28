@@ -14,6 +14,8 @@ const Doubts = lazy(() => import('./pages/Doubts'));
 const RevisionPlanner = lazy(() => import('./pages/RevisionPlanner'));
 const Resources = lazy(() => import('./pages/Resources'));
 const AIFeatures = lazy(() => import('./pages/AIFeatures'));
+const Home = lazy(() => import('./pages/Home'));
+const Messages = lazy(() => import('./pages/Messages'));
 const Community = lazy(() => import('./pages/Community'));
 const ExamInfo = lazy(() => import('./pages/ExamInfo'));
 const Motivation = lazy(() => import('./pages/Motivation'));
@@ -65,6 +67,8 @@ function AppRoutes() {
         <Route path="/login" element={<Login />} />
 
         {/* Protected routes */}
+        <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+        <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
         <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
         <Route path="/documents" element={<ProtectedRoute><Documents /></ProtectedRoute>} />
         <Route path="/learning" element={<ProtectedRoute><Learning /></ProtectedRoute>} />

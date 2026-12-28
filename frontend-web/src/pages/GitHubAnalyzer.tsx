@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import {
   analyzeRepository, askRepository, repositoryError,
@@ -238,7 +238,8 @@ function downloadReport(report: RepositoryReport, answers: GuideEntry[]) {
 }
 
 export default function GitHubAnalyzer() {
-  const [repository, setRepository] = useState('');
+  const [params] = useSearchParams();
+  const [repository, setRepository] = useState(() => params.get('repo') || '');
   const [ref, setRef] = useState('');
   const [report, setReport] = useState<RepositoryReport | null>(null);
   const [tab, setTab] = useState<Tab>('Overview');

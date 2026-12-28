@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useUnreadMessages } from '../services/messages';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { isUserAdmin } from '../utils/admin';
@@ -11,6 +12,8 @@ import {
 } from '../services/api';
 
 export type PageKey =
+  | 'home'
+  | 'messages'
   | 'chat'
   | 'documents'
   | 'learning'
@@ -62,12 +65,16 @@ interface NavSection {
   items: NavItem[];
 }
 
+const MAIN_LINKS: NavItem[] = [
+  { label: 'Home', icon: 'home', to: '/home' },
+  { label: 'Chat', icon: 'smart_toy', to: '/chat' },
+];
+
 const NAV_SECTIONS: NavSection[] = [
   {
     title: 'AI Assistant',
     icon: 'smart_toy',
     items: [
-      { label: 'Assistant Home', icon: 'chat', to: '/chat' },
       { label: 'AI Study Tools', icon: 'auto_awesome', to: '/ai' },
       { label: 'Doubt Solver', icon: 'psychology_alt', to: '/doubts' },
       { label: 'Document Library', icon: 'folder_open', to: '/documents' },
@@ -125,10 +132,11 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'Community & Motivation',
+    title: 'Community',
     icon: 'groups',
     items: [
-      { label: 'Engineers Community', icon: 'forum', to: '/community' },
+      { label: 'Engineers Community', icon: 'groups', to: '/community' },
+      { label: 'Messages', icon: 'forum', to: '/messages' },
       { label: 'Speed Duel', icon: 'swords', to: '/battle' },
       { label: 'Daily Motivation', icon: 'bolt', to: '/motivation' },
     ],
@@ -158,6 +166,7 @@ interface LayoutProps {
 export default function Layout({ activePage = 'chat', children, title, searchPlaceholder }: LayoutProps) {
   const { currentUser, signOutUser } = useAuth();
   const navigate = useNavigate();
+  const unreadMessages = useUnreadMessages();
   const { pathname } = useLocation();
   const drawerRef = useRef<HTMLDialogElement>(null);
   const collapseRef = useRef<HTMLButtonElement>(null);
@@ -303,6 +312,9 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
       >
         <span className="material-symbols-outlined text-[19px]" aria-hidden="true">{item.icon}</span>
         <span className="min-w-0 flex-1">{item.label}</span>
+        {item.to === '/messages' && unreadMessages > 0 && (
+          <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-xs text-white">{unreadMessages}</span>
+        )}
         {item.badge && <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] dark:bg-slate-800">{item.badge}</span>}
       </Link>
     );
@@ -332,6 +344,7 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
           {drawerView === 'menu' ? (
             <>
               <nav aria-label="Main categories" className="flex-1 space-y-2 overflow-y-auto px-4 py-4">
+                <div className="space-y-1 pb-1">{MAIN_LINKS.map(renderLink)}</div>
                 {NAV_SECTIONS.map((category, index) => {
                   const expanded = section === category.title;
                   const items = category.items.filter((item) => !item.admin || isAdmin);
@@ -393,6 +406,13 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
 
       {showIconRail && (
         <nav aria-label="Category shortcuts" className="flex w-12 shrink-0 flex-col items-center gap-1.5 overflow-y-auto border-r border-slate-200 bg-white px-1 py-3 dark:border-slate-800 dark:bg-[#0d0f1b] sm:w-16">
+          {MAIN_LINKS.map(item => (
+            <Link key={item.to} to={item.to} title={item.label} aria-label={item.label}
+              aria-current={isActive(item.to) ? 'page' : undefined}
+              className={`${headerButtonClass} justify-center aria-[current=page]:bg-indigo-100 aria-[current=page]:text-indigo-700 dark:aria-[current=page]:bg-indigo-950`}>
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">{item.icon}</span>
+            </Link>
+          ))}
           {NAV_SECTIONS.map((category) => {
             const active = category.items.some((item) => isActive(item.to));
             return (
@@ -441,8 +461,8 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
             >
               <span className="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
             </button>
-            <Link to="/chat" aria-label="Assistant Home" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+            <Link to="/home" aria-label="Home" title="Home" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white">
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
             </Link>
             <h1 className="text-sm font-bold leading-tight text-slate-900 dark:text-white sm:text-lg">
               {title || 'My Assistant · GATE CS'}
@@ -470,6 +490,10 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
 
           {/* Right: Quick Actions, Notifications, User */}
           <div className="flex items-center gap-2.5 ml-auto">
+            <Link to="/messages" aria-label={`Messages, ${unreadMessages} unread`} title="Messages" className={`relative ${headerButtonClass}`}>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+              {unreadMessages > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-indigo-600 px-1.5 text-[10px] font-bold text-white">{unreadMessages}</span>}
+            </Link>
             {/* Notifications Bell */}
             <div className="relative" ref={bellRef}>
               <button

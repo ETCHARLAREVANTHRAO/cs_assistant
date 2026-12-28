@@ -603,15 +603,10 @@ def set_admin_content(content: dict):
     except Exception:
         pass
 
-def create_community_post(user_id: str, post_id: str, post: dict):
-    get_db().collection("community_posts").document(post_id).set(post)
-
-
 def list_community_posts() -> list[dict]:
-    docs = get_db().collection("community_posts").stream()
-    posts = [d.to_dict() | {"post_id": d.id} for d in docs]
-    posts.sort(key=lambda p: p.get("created_at", ""), reverse=True)
-    return posts[:50]
+    from app.core.social_store import recent_posts
+
+    return recent_posts()
 
 
 def practice_leaderboard() -> list[dict]:

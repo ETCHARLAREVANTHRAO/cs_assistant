@@ -643,7 +643,7 @@ function ChatWorkspace({ userId }: { userId: string }) {
   );
 
   return (
-    <Layout activePage="chat" title="AI Tutor & Research Assistant">
+    <Layout activePage="chat" title="Chat">
       <div className="relative flex h-full">
         {conversation}
         <MyDocsPanel

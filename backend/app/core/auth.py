@@ -5,7 +5,7 @@ from google.oauth2 import id_token
 import json
 import firebase_admin
 from firebase_admin import credentials, auth
-from fastapi import HTTPException, Security
+from fastapi import Depends, HTTPException, Request as APIRequest, Security
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 _initialized = False
@@ -45,7 +45,7 @@ def _verify_id_token(token: str) -> dict:
 _bearer = HTTPBearer(auto_error=False)
 _optional_bearer = HTTPBearer(auto_error=False)
 
-def verify_token(credentials: HTTPAuthorizationCredentials | None = Security(_bearer)) -> str:
+def verify_token(credentials: HTTPAuthorizationCredentials | None = Security(_bearer), request: APIRequest = None) -> str:
     if credentials is None or not credentials.credentials:
         raise HTTPException(
             status_code=401,
@@ -61,6 +61,8 @@ def verify_token(credentials: HTTPAuthorizationCredentials | None = Security(_be
                 status_code=403,
                 detail="Email verification required. Please verify your email before accessing the platform.",
             )
+        if request is not None:
+            request.state.member_name = decoded.get("name") or ""
         return decoded["uid"]
     except HTTPException:
         raise
@@ -70,6 +72,13 @@ def verify_token(credentials: HTTPAuthorizationCredentials | None = Security(_be
             detail="Invalid or expired token",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+
+def social_user(request: APIRequest, user_id: str = Depends(verify_token)) -> str:
+    from app.core.social_store import register_member
+
+    register_member(user_id, getattr(request.state, "member_name", ""))
+    return user_id
 
 
 def optional_verify_token(credentials: HTTPAuthorizationCredentials | None = Security(_optional_bearer)) -> str | None:

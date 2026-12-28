@@ -178,10 +178,10 @@ function Navbar() {
           {currentUser ? (
             <button
               type="button"
-              onClick={() => navigate('/chat')}
+              onClick={() => navigate('/home')}
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold shadow-glow-indigo hover:shadow-glow-purple active:scale-95 transition-all cursor-pointer"
             >
-              Open Dashboard →
+              Open Home →
             </button>
           ) : (
             <>
@@ -230,10 +230,10 @@ function Navbar() {
             {currentUser ? (
               <button
                 type="button"
-                onClick={() => navigate('/chat')}
+                onClick={() => navigate('/home')}
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-sm font-bold text-center cursor-pointer"
               >
-                Open Dashboard →
+                Open Home →
               </button>
             ) : (
               <>
@@ -336,11 +336,11 @@ function HeroSection() {
           {currentUser ? (
             <button
               type="button"
-              onClick={() => navigate('/chat')}
+              onClick={() => navigate('/home')}
               className="px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 cursor-pointer flex items-center gap-2"
             >
               <span className="material-symbols-outlined text-lg">dashboard</span>
-              Open Dashboard
+              Open Home
             </button>
           ) : (
             <Link
@@ -837,11 +837,11 @@ function CTASection() {
               {currentUser ? (
                 <button
                   type="button"
-                  onClick={() => navigate('/chat')}
+                  onClick={() => navigate('/home')}
                   className="px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 backdrop-blur-sm transition-all hover:scale-105 cursor-pointer flex items-center gap-2"
                 >
                   <span className="material-symbols-outlined text-lg">dashboard</span>
-                  Open Dashboard
+                  Open Home
                 </button>
               ) : (
                 <Link

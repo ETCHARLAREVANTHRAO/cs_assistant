@@ -123,7 +123,7 @@ export default function Login() {
         setResendCooldown(60);
       } else {
         await signIn(cleanEmail, password);
-        navigate('/chat');
+        navigate('/home');
       }
     } catch (e: any) {
       if (e.code === 'auth/unverified-email') {
@@ -171,7 +171,7 @@ export default function Login() {
     setInfoMessage('');
     try {
       await signInWithGoogle();
-      navigate('/chat');
+      navigate('/home');
     } catch (e: any) {
       setError(e.code ? friendlyError(e.code) : String(e.message || e));
     } finally {

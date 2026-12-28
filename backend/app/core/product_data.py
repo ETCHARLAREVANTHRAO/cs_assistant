@@ -200,10 +200,10 @@ def community(user_id: str):
     posts = []
     leaderboard = []
     try:
+        posts = firestore_service.list_community_posts()
         admin = firestore_service.get_admin_content()
         if admin.get("mentor_sessions"):
             seed["mentor_sessions"] = admin["mentor_sessions"]
-        posts = firestore_service.list_community_posts()
         leaderboard = firestore_service.practice_leaderboard()
     except Exception:
         pass

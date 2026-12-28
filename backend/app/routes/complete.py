@@ -1,7 +1,6 @@
 import asyncio
 import json
 import logging
-import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -9,7 +8,8 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core import firestore_service, product_data, pyq_analytics, rag, study_tutor, usage_service
-from app.core.auth import verify_token, optional_verify_token
+from app.core.auth import verify_token, optional_verify_token, social_user
+from app.routes.feed import PostInput, publish
 
 router = APIRouter(tags=["complete"])
 logger = logging.getLogger(__name__)
@@ -215,19 +215,6 @@ async def get_community(user_id: str | None = Depends(optional_verify_token)):
 
 
 @router.post("/community/posts")
-async def create_community_post(body: dict, user_id: str = Depends(verify_token)):
-    title = (body.get("title") or "").strip()
-    content = (body.get("content") or "").strip()
-    category = (body.get("category") or "discussion").strip()
-    if not title or not content:
-        raise HTTPException(status_code=400, detail="title and content are required.")
-    post_id = uuid.uuid4().hex
-    firestore_service.create_community_post(user_id, post_id, {
-        "title": title,
-        "content": content,
-        "category": category,
-        "author_id": user_id[:8],
-        "created_at": _now_iso(),
-        "faculty_answer": "Faculty answer pending. Use AI Doubts for instant help until faculty review is available.",
-    })
+def create_community_post(body: PostInput, user_id: str = Depends(social_user)):
+    publish(body, user_id)
     return product_data.community(user_id)
