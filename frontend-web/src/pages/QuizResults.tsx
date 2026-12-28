@@ -237,7 +237,7 @@ export default function QuizResults() {
                 </div>
                 <div className="flex-1 min-w-0 pr-4">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-mono font-bold text-text-muted">Q2 • 1 Mark (Negative: -0.33)</span>
+                    <span className="text-xs font-mono font-bold text-text-muted">Q2 • 1 Mark (Negative: -1/3)</span>
                     <span className="px-2 py-0.5 rounded-full bg-surface-container text-text-muted text-[10px] font-semibold uppercase tracking-wider">
                       Operating Systems
                     </span>

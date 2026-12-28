@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth, isAccountVerified } from '../context/AuthContext';
+import { useAuth, isJustLoggedOut, isAccountVerified } from '../context/AuthContext';
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
   const { currentUser, loading, sendVerificationEmail, reloadUser, signOutUser } = useAuth();
@@ -20,6 +20,12 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
 
+  // During or right after logout, always return to the public landing page ('/')
+  if (isJustLoggedOut()) {
+    return <Navigate to="/" replace />;
+  }
+
+  // Unauthenticated access to protected routes redirects to '/login'
   if (!currentUser) {
     return <Navigate to="/login" replace />;
   }

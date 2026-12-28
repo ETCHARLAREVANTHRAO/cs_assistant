@@ -1,6 +1,33 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth, friendlyError } from '../context/AuthContext';
+
+const iconPaths = {
+  mail: 'M3 5h18v14H3z M3 6l9 7 9-7',
+  mark_email_unread: 'M14 5H3v14h18v-9 M3 6l9 7 4-3 M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  lock: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+  visibility: 'M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  visibility_off: 'M3 3l18 18 M9 5Q17 3 22 12l-3 4 M5 8l-3 4q6 9 14 6 M10 10l4 4',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7v.4',
+  error: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 7v6 M12 17v.4',
+  check_circle: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3 3 7-7',
+  arrow_forward: 'M4 12h16m-7-7 7 7-7 7',
+  send: 'M2 3l20 9-20 9 3-9z M5 12h17',
+  code_blocks: 'M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16',
+  verified_user: 'M12 2l9 4v6q-1 7-9 10-8-3-9-10V6z M8 12l3 3 5-6',
+  terminal: 'M2 4h20v16H2z M2 8h20 M6 11l3 3-3 3 M12 17h5',
+  psychology: 'M9 22v-4a8 8 0 1 1 11-8l2 5h-3v4h-5v3 M14 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+}
+
+function LoginIcon({ name, className }: { name: keyof typeof iconPaths; className: string }) {
+  return (
+    <svg aria-hidden="true" className={'inline-block shrink-0 ' + className}
+      width="1em" height="1em" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={iconPaths[name]} />
+    </svg>
+  )
+}
 
 type Mode = 'signin' | 'signup';
 
@@ -191,9 +218,7 @@ export default function Login() {
           <div className="rounded-3xl bg-white/95 dark:bg-[#101222]/95 backdrop-blur-2xl p-6 sm:p-8 border border-white/20 dark:border-slate-800 shadow-2xl shadow-indigo-950/40 text-center space-y-5">
             {/* Visual Header */}
             <div className="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center shadow-inner">
-              <span className="material-symbols-outlined text-[32px] text-indigo-600 dark:text-indigo-400 animate-bounce">
-                mark_email_unread
-              </span>
+              <LoginIcon name="mark_email_unread" className="text-[32px] text-indigo-600 dark:text-indigo-400 animate-bounce" />
             </div>
 
             <div className="space-y-2">
@@ -208,9 +233,9 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 text-left space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 text-left space-y-1.5">
               <p className="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[15px] text-amber-500">info</span>
+                <LoginIcon name="info" className="text-[15px] text-amber-500" />
                 Next Steps:
               </p>
               <ol className="list-decimal list-inside space-y-1 pl-1">
@@ -218,7 +243,7 @@ export default function Login() {
                 <li>Click the verification link to activate your account.</li>
                 <li>Return here and log in with your credentials.</li>
               </ol>
-              <p className="pt-1 text-[10px] text-slate-400 italic">
+              <p className="pt-1 text-[10px] text-slate-600 dark:text-slate-300 italic">
                 Tip: Check your spam or promotions folder if you don't see it within 60 seconds.
               </p>
             </div>
@@ -243,10 +268,10 @@ export default function Login() {
                   setMode('signin');
                   setInfoMessage('Account created! Please log in once you have clicked the verification link.');
                 }}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 text-white font-semibold text-xs shadow-md shadow-indigo-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-purple-600 text-white font-semibold text-xs shadow-md shadow-indigo-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
               >
                 <span>Continue to Log In</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                <LoginIcon name="arrow_forward" className="text-[16px]" />
               </button>
 
               <button
@@ -255,7 +280,7 @@ export default function Login() {
                 disabled={resendCooldown > 0 || isResending}
                 className="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-transparent hover:bg-slate-50 dark:hover:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
               >
-                <span className="material-symbols-outlined text-[15px]">send</span>
+                <LoginIcon name="send" className="text-[15px]" />
                 <span>
                   {resendCooldown > 0
                     ? `Resend link in ${resendCooldown}s`
@@ -271,7 +296,7 @@ export default function Login() {
                   setVerificationPendingEmail(null);
                   setMode('signup');
                 }}
-                className="text-[11px] text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline"
+                className="text-[11px] text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-300 underline"
               >
                 Use a different email address
               </button>
@@ -291,10 +316,20 @@ export default function Login() {
 
       {/* Main Container */}
       <div className="w-full max-w-md relative z-10 space-y-6">
+        {/* Back to Home Navigation */}
+        <div className="flex items-center justify-start">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-indigo-300 hover:text-white transition-colors cursor-pointer py-1 px-2.5 rounded-lg hover:bg-white/10 backdrop-blur-sm"
+          >
+            <span>← Back to Home</span>
+          </Link>
+        </div>
+
         {/* Brand Card */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-indigo-200 text-xs font-semibold shadow-lg">
-            <span className="material-symbols-outlined text-[17px] text-indigo-400">code_blocks</span>
+            <LoginIcon name="code_blocks" className="text-[17px] text-indigo-400" />
             <span>Computer Science & AI Platform</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight gradient-text">
@@ -311,7 +346,7 @@ export default function Login() {
         <div className="rounded-3xl bg-white/95 dark:bg-[#101222]/95 backdrop-blur-2xl p-6 sm:p-8 border border-white/20 dark:border-slate-800 shadow-2xl shadow-indigo-950/40 space-y-5">
           {infoMessage && (
             <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
-              <span className="material-symbols-outlined text-[16px]">check_circle</span>
+              <LoginIcon name="check_circle" className="text-[16px]" />
               <span>{infoMessage}</span>
             </div>
           )}
@@ -319,7 +354,7 @@ export default function Login() {
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs space-y-2">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[16px] shrink-0">error</span>
+                <LoginIcon name="error" className="text-[16px]" />
                 <span>{error}</span>
               </div>
 
@@ -342,21 +377,20 @@ export default function Login() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Address */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label htmlFor="auth-email" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Email Address
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
-                  mail
-                </span>
+                <LoginIcon name="mail" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-300 text-[18px]" />
                 <input
+                  id="auth-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@university.edu"
                   required
                   autoComplete="email"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all"
                 />
               </div>
             </div>
@@ -364,18 +398,17 @@ export default function Login() {
             {/* Password */}
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="auth-password" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Password
                 </label>
                 {mode === 'signup' && (
-                  <span className="text-[10px] text-slate-400">Min 8 chars, letters & numbers</span>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-300">Min 8 chars, letters & numbers</span>
                 )}
               </div>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
-                  lock
-                </span>
+                <LoginIcon name="lock" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-300 text-[18px]" />
                 <input
+                  id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -383,16 +416,15 @@ export default function Login() {
                   required
                   minLength={mode === 'signup' ? 8 : 6}
                   autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all"
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-200"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
-                    {showPassword ? 'visibility_off' : 'visibility'}
-                  </span>
+                  <LoginIcon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[18px]" />
                 </button>
               </div>
             </div>
@@ -400,14 +432,13 @@ export default function Login() {
             {/* Confirm Password (Signup only) */}
             {mode === 'signup' && (
               <div className="space-y-1 animate-fadeIn">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="auth-confirmation" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
-                    lock_reset
-                  </span>
+                  <LoginIcon name="lock" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-300 text-[18px]" />
                   <input
+                    id="auth-confirmation"
                     type={showPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -415,7 +446,7 @@ export default function Login() {
                     required
                     minLength={8}
                     autoComplete="new-password"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all"
                   />
                 </div>
               </div>
@@ -424,7 +455,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 text-white font-semibold text-xs shadow-md shadow-indigo-500/25 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-purple-600 text-white font-semibold text-xs shadow-md shadow-indigo-500/25 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 transition-all flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
@@ -434,7 +465,7 @@ export default function Login() {
               ) : (
                 <>
                   <span>{mode === 'signin' ? 'Sign In to Dashboard' : 'Create Verified Account'}</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  <LoginIcon name="arrow_forward" className="text-[16px]" />
                 </>
               )}
             </button>
@@ -444,7 +475,7 @@ export default function Login() {
             <>
               <div className="relative flex items-center justify-center my-4">
                 <div className="w-full border-t border-slate-200 dark:border-slate-800" />
-                <span className="px-3 bg-white dark:bg-[#101222] text-[10px] font-bold uppercase tracking-wider text-slate-400 absolute">
+                <span className="px-3 bg-white dark:bg-[#101222] text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 absolute">
                   Instant Verified Sign-In
                 </span>
               </div>
@@ -478,7 +509,7 @@ export default function Login() {
             </>
           )}
 
-          <div className="pt-2 text-center text-xs text-slate-500">
+          <div className="pt-2 text-center text-xs text-slate-600 dark:text-slate-300">
             <span>{mode === 'signin' ? "Don't have an account?" : 'Already have a verified account?'}</span>{' '}
             <button
               type="button"
@@ -498,15 +529,15 @@ export default function Login() {
         {/* Platform Trust Badges */}
         <div className="grid grid-cols-3 gap-2 text-center text-slate-400 text-[11px] pt-2">
           <div className="flex flex-col items-center gap-1">
-            <span className="material-symbols-outlined text-[18px] text-indigo-400">verified_user</span>
+            <LoginIcon name="verified_user" className="text-[18px] text-indigo-400" />
             <span>Verified Auth</span>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <span className="material-symbols-outlined text-[18px] text-purple-400">terminal</span>
+            <LoginIcon name="terminal" className="text-[18px] text-purple-400" />
             <span>Interactive Labs</span>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <span className="material-symbols-outlined text-[18px] text-cyan-400">psychology</span>
+            <LoginIcon name="psychology" className="text-[18px] text-cyan-400" />
             <span>AI Copilot</span>
           </div>
         </div>

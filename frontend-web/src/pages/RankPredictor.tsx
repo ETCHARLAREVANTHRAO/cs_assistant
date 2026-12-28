@@ -216,7 +216,7 @@ export default function RankPredictor() {
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 activeTab === 'all'
                   ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-white'
               }`}
             >
               All Programs ({safeList.length + targetList.length + dreamList.length})
@@ -226,7 +226,7 @@ export default function RankPredictor() {
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 activeTab === 'safe'
                   ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-white'
               }`}
             >
               Safe Calls ({safeList.length})
@@ -236,7 +236,7 @@ export default function RankPredictor() {
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 activeTab === 'target'
                   ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-amber-700 dark:hover:text-white'
               }`}
             >
               Target ({targetList.length})
@@ -246,7 +246,7 @@ export default function RankPredictor() {
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 activeTab === 'dream'
                   ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-purple-50 dark:hover:bg-slate-800 hover:text-purple-700 dark:hover:text-white'
               }`}
             >
               Dream ({dreamList.length})

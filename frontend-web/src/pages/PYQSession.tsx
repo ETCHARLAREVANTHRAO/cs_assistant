@@ -260,7 +260,7 @@ function PYQSessionInner({ attempt }: { attempt: PYQAttemptStartResponse }) {
               </span>
               {currentQ.negative_marking > 0 && (
                 <span className="px-2 py-1 rounded bg-error-container text-on-error-container font-label-sm text-label-sm border border-error-container">
-                  -{currentQ.negative_marking} Marks
+                  -{currentQ.question_type === 'MCQ' ? currentQ.marks + '/3' : currentQ.negative_marking} Marks
                 </span>
               )}
             </div>

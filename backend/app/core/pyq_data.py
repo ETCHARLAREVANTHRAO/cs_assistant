@@ -1,3 +1,4 @@
+from fractions import Fraction
 import json
 import os
 
@@ -121,9 +122,17 @@ def _load_raw(paper_id: str) -> list[dict]:
     return _cache[paper_id]
 
 
+def wrong_answer_penalty(question: dict) -> Fraction:
+    """Paper JSON contains truncated MCQ penalties. Only round after summing."""
+    if question["question_type"] == "MCQ":
+        return Fraction(str(question["marks"])) / 3
+    return Fraction(str(question["negative_marking"]))
+
+
 def _with_resolved_assets(paper_id: str, question: dict) -> dict:
     meta = PAPERS[paper_id]
     q = dict(question)
+    q["negative_marking"] = float(wrong_answer_penalty(q))
     q["image_url"] = _resolve_asset(meta["asset_folder"], q.get("image_url"))
     if q.get("options"):
         q["options"] = {k: _resolve_asset(meta["asset_folder"], v) for k, v in q["options"].items()}

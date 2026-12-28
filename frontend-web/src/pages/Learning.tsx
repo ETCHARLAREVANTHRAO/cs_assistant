@@ -38,7 +38,11 @@ function Syllabus({ initialSearch }: { initialSearch: string }) {
   const [activeTopicSlug, setActiveTopicSlug] = useState('');
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
-  const [language, setLanguage] = useState<'en' | 'hi'>('en');
+  const [language, setLanguage] = useState<'en' | 'hi'>(() => localStorage.getItem('learning-language') === 'hi' ? 'hi' : 'en');
+
+  useEffect(() => {
+    localStorage.setItem('learning-language', language);
+  }, [language]);
   const [progress, setProgress] = useState<Record<string, TopicProgress>>({});
   const [bookmarks, setBookmarks] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
@@ -617,8 +621,8 @@ function TopicPanel({
 }) {
   const [activeTab, setActiveTab] = useState<TopicTab>('Overview');
   const firstVideo = topic.video_lectures.find((lecture) => lecture.embed_url);
-  const writtenNotes = topic.notes_by_language[language] || topic.written_notes;
-  const revisionNotes = topic.revision_by_language[language] || topic.revision_summary;
+  const writtenNotes = language === 'hi' ? (topic.notes_by_language?.hi || 'इस विषय के लिए हिंदी नोट्स उपलब्ध नहीं हैं।') : (topic.notes_by_language?.en || topic.written_notes);
+  const revisionNotes = language === 'hi' ? (topic.revision_by_language?.hi || 'इस विषय के लिए हिंदी पुनरावृत्ति सारांश उपलब्ध नहीं है।') : (topic.revision_by_language?.en || topic.revision_summary);
 
   useEffect(() => {
     setActiveTab('Overview');
@@ -631,10 +635,10 @@ function TopicPanel({
       `Difficulty: ${topic.difficulty}`,
       `Estimated study time: ${topic.estimated_study_minutes} minutes`,
       '',
-      '## Written Notes',
+      language === 'hi' ? '## लिखित नोट्स' : '## Written Notes',
       writtenNotes,
       '',
-      '## Revision Summary',
+      language === 'hi' ? '## पुनरावृत्ति सारांश' : '## Revision Summary',
       revisionNotes,
       '',
       '## Formula Sheet',
@@ -766,7 +770,7 @@ function TopicPanel({
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <DiagramBlock topic={topic} />
-            <TextBlock icon="notes" title="Written Notes" text={writtenNotes} />
+            <TextBlock icon="notes" title={language === 'hi' ? 'लिखित नोट्स' : 'Written Notes'} text={writtenNotes} />
             <ResourceBlock icon="functions" title="Formula Sheet" items={topic.formula_sheet.length ? topic.formula_sheet : topic.concepts.slice(0, 4)} />
             <ResourceBlock icon="account_tree" title="Mind Map" items={topic.mind_map} />
             <ResourceBlock icon="menu_book" title="Reading Pointers" items={topic.reading_pointers} />
@@ -795,7 +799,7 @@ function TopicPanel({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <FocusTimer topic={topic} />
             <ConfidenceMeter topic={topic} />
-            <TextBlock icon="summarize" title="Revision Notes" text={revisionNotes} />
+            <TextBlock icon="summarize" title={language === 'hi' ? 'पुनरावृत्ति नोट्स' : 'Revision Notes'} text={revisionNotes} />
             <ResourceBlock icon="warning" title="Common Mistakes" items={topic.common_mistakes} />
           </div>
           <FlashcardDeck topic={topic} />
@@ -826,7 +830,7 @@ function TopicPanel({
         </div>
       )}
 
-      {activeTab === 'AI Tutor' && <AITutorBlock topic={topic} />}
+      {activeTab === 'AI Tutor' && <AITutorBlock topic={topic} language={language} />}
       {activeTab === 'Code Runner' && <CodeRunnerBlock topic={topic} />}
     </div>
   );
@@ -988,9 +992,9 @@ function ReferenceLinksBlock({ topic }: { topic: LearningTopic }) {
   );
 }
 
-function AITutorBlock({ topic }: { topic: LearningTopic }) {
+function AITutorBlock({ topic, language }: { topic: LearningTopic; language: 'en' | 'hi' }) {
   const navigate = useNavigate();
-  const actions = [
+  const englishActions = [
     `Explain ${topic.title} simpler`,
     `Give one worked example on ${topic.concepts[0] ?? topic.title}`,
     `Generate 5 questions from ${topic.title}`,
@@ -998,6 +1002,18 @@ function AITutorBlock({ topic }: { topic: LearningTopic }) {
     `Summarize this topic for revision`,
     `Teach me interactively`,
   ];
+  const hindiActions = [
+    `${topic.title} को सरल भाषा में समझाइए`,
+    `${topic.concepts[0] ?? topic.title} का एक हल किया हुआ उदाहरण दीजिए`,
+    `${topic.title} पर 5 प्रश्न बनाइए`,
+    `इससे जुड़े GATE PYQ पैटर्न दिखाइए`,
+    `इस विषय का पुनरावृत्ति सारांश दीजिए`,
+    `मुझे संवादात्मक तरीके से पढ़ाइए`,
+  ];
+  const actions = language === 'hi' ? hindiActions : englishActions;
+  const localizedPrompt = (action: string) => language === 'hi'
+    ? `${action}\n\nकृपया पूरा उत्तर स्पष्ट और स्वाभाविक हिंदी में दें। तकनीकी शब्दों के अंग्रेज़ी नाम कोष्ठक में रख सकते हैं।`
+    : action;
 
   return (
     <div className="bg-surface rounded-lg border border-border shadow-soft p-5">
@@ -1009,7 +1025,7 @@ function AITutorBlock({ topic }: { topic: LearningTopic }) {
         {actions.map((action) => (
           <button
             key={action}
-            onClick={() => navigate(`/chat?prompt=${encodeURIComponent(action)}`)}
+            onClick={() => navigate(`/chat?prompt=${encodeURIComponent(localizedPrompt(action))}`)}
             className="rounded-lg border border-border bg-surface-container-lowest px-4 py-3 text-left font-label-md text-label-md text-text-primary hover:border-primary/40"
           >
             {action}

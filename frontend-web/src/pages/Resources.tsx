@@ -404,7 +404,7 @@ function ErrorCard({
       <div className="flex flex-wrap items-center gap-2">
         <Badge label={`Your Answer: ${formatAnswer(item.given_answer)}`} tone="error" />
         <Badge label={`Correct Answer: ${formatAnswer(item.correct_answer)}`} tone="success" />
-        <Badge label={`${item.marks_awarded} marks`} />
+        <Badge label={`${Number(item.marks_awarded.toFixed(2))} marks`} />
         {item.difficulty && <Badge label={item.difficulty} />}
       </div>
       {expanded && <SolutionBlock item={item} />}

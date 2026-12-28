@@ -1,7 +1,9 @@
+from fractions import Fraction
+
 from app.core import pyq_data
 
 # GATE marking scheme:
-# MCQ: +marks if selected option matches, negative_marking if wrong, 0 if unattempted.
+# MCQ: +marks if selected option matches, -marks/3 if wrong, 0 if unattempted.
 # MSQ: +marks only for the exact selected set; no negative marking unless encoded in JSON.
 # NAT: +marks if numeric answer is within the accepted range; no negative marking unless encoded.
 
@@ -26,11 +28,11 @@ def _nat_answer_matches(correct_answer: str, given_val: float) -> bool:
     return False
 
 
-def grade_question(question: dict, given) -> tuple[str, float]:
+def grade_question(question: dict, given) -> tuple[str, Fraction]:
     """Returns (status, marks_awarded), where status is correct/incorrect/unattempted."""
     qtype = question["question_type"]
-    marks = float(question["marks"])
-    negative = float(question["negative_marking"])
+    marks = Fraction(str(question["marks"]))
+    negative = pyq_data.wrong_answer_penalty(question)
     correct_answer = question["correct_answer"]
 
     if isinstance(correct_answer, str) and correct_answer.strip().upper() == "MTA":
@@ -38,19 +40,19 @@ def grade_question(question: dict, given) -> tuple[str, float]:
 
     if qtype == "MCQ":
         if not given:
-            return "unattempted", 0.0
+            return "unattempted", Fraction(0)
         return ("correct", marks) if given == correct_answer else ("incorrect", -negative)
 
     if qtype == "MSQ":
         if not given:
-            return "unattempted", 0.0
+            return "unattempted", Fraction(0)
         given_set = set(given) if isinstance(given, list) else {given}
         correct_set = set(correct_answer) if isinstance(correct_answer, list) else {correct_answer}
         return ("correct", marks) if given_set == correct_set else ("incorrect", -negative)
 
     if qtype == "NAT":
         if given is None or given == "":
-            return "unattempted", 0.0
+            return "unattempted", Fraction(0)
         try:
             given_val = float(given)
         except (TypeError, ValueError):
@@ -74,7 +76,7 @@ def score_questions(questions: list[dict], answers: dict, time_spent_seconds: di
     section_stats: dict[str, dict] = {}
     question_results = []
     correct = incorrect = unattempted = 0
-    total_scored = 0.0
+    total_scored = Fraction(0)
     max_marks = 0.0
 
     for q in questions:
@@ -103,7 +105,7 @@ def score_questions(questions: list[dict], answers: dict, time_spent_seconds: di
                 "incorrect": 0,
                 "unattempted": 0,
                 "max_marks": 0.0,
-                "marks_scored": 0.0,
+                "marks_scored": Fraction(0),
             }
             section_order.append(section)
         st = section_stats[section]
@@ -125,11 +127,11 @@ def score_questions(questions: list[dict], answers: dict, time_spent_seconds: di
             "chapter": q.get("chapter"),
             "question_type": q["question_type"],
             "marks": q["marks"],
-            "negative_marking": q["negative_marking"],
+            "negative_marking": float(pyq_data.wrong_answer_penalty(q)),
             "given_answer": given,
             "correct_answer": q["correct_answer"],
             "status": status,
-            "marks_awarded": round(awarded, 2),
+            "marks_awarded": float(awarded),
             "time_spent_seconds": q_time,
             "question": q["question"],
             "options": q.get("options"),
@@ -144,13 +146,13 @@ def score_questions(questions: list[dict], answers: dict, time_spent_seconds: di
         {
             **section_stats[s],
             "max_marks": round(section_stats[s]["max_marks"], 2),
-            "marks_scored": round(section_stats[s]["marks_scored"], 2),
+            "marks_scored": float(round(section_stats[s]["marks_scored"], 2)),
         }
         for s in section_order
     ]
 
     return {
-        "total_marks": round(total_scored, 2),
+        "total_marks": float(round(total_scored, 2)),
         "max_marks": round(max_marks, 2),
         "correct": correct,
         "incorrect": incorrect,

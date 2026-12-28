@@ -776,8 +776,8 @@ export default function AlgorithmVisualizer() {
                 )}
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400 space-y-1">
-                <div className="font-semibold text-slate-200">Order of Visit:</div>
+              <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                <div className="font-semibold text-slate-800 dark:text-slate-200">Order of Visit:</div>
                 <div className="font-mono text-indigo-400 font-bold">
                   {visitedNodes.length > 0 ? visitedNodes.join(' → ') : 'None yet'}
                 </div>
@@ -844,7 +844,7 @@ export default function AlgorithmVisualizer() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
                 <div className="text-[10px] text-slate-400 uppercase font-semibold">Total Requests</div>
-                <div className="text-lg font-black text-white font-mono">{pages.length}</div>
+                <div className="text-lg font-black text-slate-900 dark:text-white font-mono">{pages.length}</div>
               </div>
               <div className="bg-rose-500/10 p-3 rounded-xl border border-rose-500/20">
                 <div className="text-[10px] text-rose-400 uppercase font-semibold">Page Faults</div>
@@ -868,7 +868,7 @@ export default function AlgorithmVisualizer() {
             <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
               <table className="w-full text-xs font-mono">
                 <thead>
-                  <tr className="bg-slate-100 dark:bg-slate-800/70 text-slate-400 text-center border-b border-slate-200 dark:border-slate-800">
+                  <tr className="bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400 text-center border-b border-slate-200 dark:border-slate-800">
                     <th className="p-2 text-left">Ref Page</th>
                     {Array.from({ length: frameCount }).map((_, i) => (
                       <th key={i} className="p-2">Frame {i + 1}</th>
@@ -960,7 +960,7 @@ export default function AlgorithmVisualizer() {
             <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
               <table className="w-full text-xs font-mono">
                 <thead>
-                  <tr className="bg-slate-100 dark:bg-slate-800/70 text-slate-400 text-center border-b border-slate-200 dark:border-slate-800">
+                  <tr className="bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400 text-center border-b border-slate-200 dark:border-slate-800">
                     <th className="p-2.5 text-left">Item \ Cap</th>
                     {Array.from({ length: knapsackCapacity + 1 }).map((_, w) => (
                       <th key={w} className="p-2.5">w={w}</th>

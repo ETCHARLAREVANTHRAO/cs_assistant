@@ -1,0 +1,545 @@
+.cs-chat {
+  --base: #f8f7fc;
+  --panel: #fff;
+  --ink: #232031;
+  --muted: #676476;
+  --edge: #27143b1a;
+  --accent: #7141c7;
+  --mint: #087d69;
+  --peach: #b14d1d;
+  --blue: #2666ba;
+  container: chat / inline-size;
+  isolation: isolate;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  background: var(--base);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+}
+.dark .cs-chat {
+  --base: #0d0d12;
+  --panel: #19191f;
+  --ink: #f5f4fa;
+  --muted: #a4a4b2;
+  --edge: #ffffff1b;
+  --accent: #bb9afa;
+  --mint: #69d6bf;
+  --peach: #ffa374;
+  --blue: #78adff;
+  color-scheme: dark;
+}
+.cs-wave,
+.cs-chat:before {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(330px, 55dvh, 600px);
+  z-index: -2;
+  mask-image: linear-gradient(transparent, #000 16%, #000 61%, transparent 98%);
+  transition: opacity 0.65s;
+}
+.cs-chat:before {
+  content: '';
+  background:
+    radial-gradient(ellipse at 0 43%, #464bdf40, transparent 43%),
+    radial-gradient(ellipse at 48% 51%, #8741d532, transparent 55%),
+    radial-gradient(ellipse at 100% 44%, #f589a730, transparent 42%);
+}
+.cs-wave {
+  mask-image: radial-gradient(ellipse 62% 65% at 50% 41%, #0002 7%, #000 80%);
+  opacity: 0.87;
+}
+.cs-tools,
+.cs-controls,
+.cs-shortcuts,
+.cs-mode,
+.cs-learning > div:first-child,
+.cs-status,
+.cs-subject > div {
+  display: flex;
+  align-items: center;
+}
+.cs-tools {
+  flex: none;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 12px 18px;
+  flex-wrap: wrap;
+  min-height: 54px;
+}
+.cs-tools > button,
+.cs-tools > select {
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--panel) 75%, transparent);
+  max-width: 100%;
+}
+.cs-tools > button:hover,
+.cs-attach:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.cs-greeting {
+  text-align: center;
+  padding: clamp(34px, 10dvh, 124px) 14px 34px;
+  animation: cs-enter 0.7s both;
+}
+.cs-welcome h1 {
+  font:
+    400 clamp(40px, 6.25cqw, 76px)/1.1 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.047em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.cs-welcome em {
+  color: var(--accent);
+  font-weight: 400;
+}
+.cs-welcome p {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: clamp(15px, 1.7cqw, 19px);
+  letter-spacing: -0.02em;
+}
+.cs-composer,
+.cs-dashboard {
+  width: min(830px, 90%);
+  margin-inline: auto;
+  position: relative;
+}
+.cs-composer {
+  flex: none;
+  z-index: 1;
+}
+.cs-box {
+  border-radius: 26px;
+  background: var(--panel);
+  border: 1px solid #9966f778;
+  padding: 21px 19px 15px;
+  box-shadow:
+    0 0 30px #9454ff13,
+    0 9px 32px #10082f0a;
+  transition:
+    border-color 0.22s,
+    box-shadow 0.22s,
+    background-color 0.35s;
+}
+.cs-box:focus-within {
+  border-color: #a078f4;
+  box-shadow:
+    0 0 0 3px #9867f511,
+    0 0 32px #9867f523;
+}
+.cs-box textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+  padding: 0 4px;
+  background: none;
+  color: inherit;
+  border: 0;
+  resize: none;
+  min-height: 52px;
+  max-height: min(24dvh, 190px);
+  outline: none;
+  box-shadow: none;
+}
+.cs-box textarea::placeholder {
+  color: var(--muted);
+}
+.cs-controls {
+  gap: 10px;
+  margin-top: 10px;
+}
+.cs-attach,
+.cs-send,
+.cs-mode,
+.cs-shortcuts > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 99px;
+  border: 1px solid var(--edge);
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.cs-attach {
+  width: 38px;
+  height: 38px;
+  color: var(--muted);
+}
+.cs-mode {
+  font-size: 13px;
+  color: var(--accent);
+  position: relative;
+  height: 38px;
+}
+.cs-mode svg {
+  pointer-events: none;
+  position: absolute;
+  left: 12px;
+}
+.cs-mode svg:last-child {
+  left: auto;
+  right: 12px;
+}
+.cs-mode select {
+  border: 0;
+  border-radius: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  appearance: none;
+  font: inherit;
+  height: 100%;
+  padding: 0 32px 0 36px;
+}
+.cs-mode option {
+  background: var(--panel);
+  color: var(--ink);
+}
+.cs-send {
+  margin-left: auto;
+  width: 43px;
+  height: 43px;
+  color: white;
+  background: linear-gradient(145deg, #ad80ff, #8952ec);
+  box-shadow: 0 3px 14px #9761fd38;
+}
+.cs-send:enabled:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px #956afa65;
+}
+.cs-send:disabled {
+  cursor: default;
+  opacity: 0.78;
+}
+.cs-status {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 7px 12px 0;
+  gap: 8px;
+}
+.cs-status span:first-child:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--mint);
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.cs-shortcuts {
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 22px 0 clamp(34px, 6dvh, 66px);
+}
+.cs-shortcuts > * {
+  --tone: var(--accent);
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  padding: 11px 17px;
+  font-size: 13px;
+  font-weight: 500;
+  animation: cs-enter 0.48s backwards;
+}
+.cs-shortcuts > :nth-child(2) {
+  --tone: var(--mint);
+  animation-delay: 60ms;
+}
+.cs-shortcuts > :nth-child(3) {
+  --tone: var(--peach);
+  animation-delay: 120ms;
+}
+.cs-shortcuts > :nth-child(4) {
+  --tone: var(--blue);
+  animation-delay: 180ms;
+}
+.cs-shortcuts svg {
+  color: var(--tone);
+}
+.cs-shortcuts > *:hover,
+.cs-subject:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--tone) 10%, transparent);
+}
+.cs-learning > div:first-child {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.cs-learning h2 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.cs-learning > p,
+.cs-extras {
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--panel) 65%, transparent);
+  color: var(--muted);
+  font-size: 14px;
+  padding: 20px;
+}
+.cs-learning > div:first-child a,
+.cs-learning > p :is(a, button) {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cs-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.cs-subject {
+  --tone: var(--accent);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 19px;
+  border: 1px solid var(--edge);
+  background:
+    linear-gradient(
+      120deg,
+      transparent,
+      color-mix(in srgb, var(--tone) 10%, transparent)
+    ),
+    var(--panel);
+  animation: cs-enter 0.55s 0.1s backwards;
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.cs-kind-1 {
+  --tone: var(--mint);
+}
+.cs-kind-2 {
+  --tone: var(--peach);
+}
+.cs-subject:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.cs-subject:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.cs-subject svg {
+  color: var(--tone);
+}
+.cs-subject > svg:nth-child(2) {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+}
+.cs-geometry {
+  position: absolute;
+  right: -10px;
+  top: -3px;
+  width: 41%;
+  opacity: 0.67;
+  z-index: -1;
+}
+.cs-subject h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 20px 0 5px;
+  letter-spacing: -0.03em;
+}
+.cs-subject p {
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--muted);
+}
+.cs-subject > div {
+  gap: 14px;
+  font-size: 12px;
+  color: var(--tone);
+  margin-top: 18px;
+}
+.cs-subject span {
+  flex: 1;
+  background: var(--edge);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.cs-subject i {
+  height: 4px;
+  display: block;
+  border-radius: 9px;
+  background: currentColor;
+  transform-origin: left;
+  animation: cs-fill 0.9s 0.32s backwards;
+}
+.cs-extras {
+  margin: 22px 0 48px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.cs-extras summary {
+  cursor: pointer;
+  font-size: 13px;
+  padding: 12px 0;
+}
+.cs-info {
+  margin-top: 24px;
+  background: #19172c;
+  color: white;
+  padding: 24px;
+  border-radius: 20px;
+}
+.cs-reading {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cs-reading .cs-wave,
+.cs-reading:before {
+  opacity: 0.17;
+}
+.cs-reading .cs-greeting {
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+  animation: cs-exit 0.32s both;
+}
+.cs-feed {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 5% 30px;
+  overflow-wrap: anywhere;
+}
+.cs-feed > div > div {
+  animation: cs-enter 0.35s backwards;
+}
+.cs-answer {
+  background: var(--panel);
+  border-color: var(--edge);
+  overflow-x: auto;
+}
+.cs-question {
+  background: #7742d1;
+}
+.cs-thinking {
+  background: #9966f7;
+  animation: cs-beat 0.95s ease-in-out infinite alternate;
+}
+.cs-reading .cs-composer {
+  width: min(768px, 90%);
+  padding: 6px 0 max(12px, env(safe-area-inset-bottom));
+}
+.cs-reading textarea {
+  min-height: 26px;
+}
+.cs-reading .cs-box {
+  padding: 14px 16px;
+}
+@keyframes cs-enter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes cs-exit {
+  to {
+    opacity: 0;
+    translate: 0 -16px;
+    visibility: hidden;
+  }
+}
+@keyframes cs-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes cs-beat {
+  to {
+    opacity: 0.28;
+    scale: 0.75;
+  }
+}
+@container chat (max-width:700px) {
+  .cs-shortcuts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .cs-shortcuts > * {
+    font-size: 12px;
+    padding: 11px 4px;
+    gap: 5px;
+  }
+  .cs-cards {
+    grid-template-columns: 1fr;
+  }
+  .cs-geometry {
+    max-width: 125px;
+  }
+  .cs-welcome h1 {
+    font-size: clamp(31px, 9cqw, 42px);
+  }
+  .cs-greeting {
+    padding: 7dvh 12px 28px;
+  }
+  .cs-box {
+    padding: 16px 13px 12px;
+    border-radius: 22px;
+  }
+  .cs-tools {
+    padding: 9px;
+    gap: 4px;
+  }
+  .cs-tools button {
+    padding: 6px 9px;
+  }
+  .cs-status {
+    font-size: 10px;
+    padding-inline: 2px;
+  }
+  .cs-learning h2 {
+    font-size: 17px;
+  }
+  .cs-shortcuts svg {
+    width: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-chat * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cs-reading .cs-greeting {
+    display: none;
+  }
+}

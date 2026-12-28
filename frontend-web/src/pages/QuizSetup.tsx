@@ -401,7 +401,7 @@ export default function QuizSetup() {
                 <StatRow label="Official Subjects" value={taxonomy.subjects.length} icon="menu_book" />
                 <StatRow label="Syllabus Chapters" value={taxonomy.chapters.length} icon="folder_open" />
                 <StatRow label="Target Topics" value={taxonomy.topics.length} icon="grain" />
-                <StatRow label="Marking Scheme" value="Negative Marking (-0.33 / -0.66)" icon="balance" isText />
+                <StatRow label="Marking Scheme" value="Negative Marking (-1/3 / -2/3)" icon="balance" isText />
               </div>
             </div>
 
@@ -447,7 +447,7 @@ export default function QuizSetup() {
               <div>
                 <p className="font-bold text-text-primary mb-1">GATE Exam Simulator Rules</p>
                 <p className="leading-relaxed">
-                  Real GATE rules apply during tests: 1-mark MCQs deduct 0.33, 2-mark MCQs deduct 0.66.
+                  Real GATE rules apply during tests: 1-mark MCQs deduct 1/3 of a mark, and 2-mark MCQs deduct 2/3.
                   MSQ (Multiple Select) and NAT (Numerical) questions carry zero negative penalty.
                 </p>
               </div>

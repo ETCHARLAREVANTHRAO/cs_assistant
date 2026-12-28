@@ -114,7 +114,6 @@ function AppRoutes() {
         <Route path="/projects/:projectId?" element={<ProtectedRoute><ProjectStudio /></ProtectedRoute>} />
         <Route path="/technology-workbench" element={<ProtectedRoute><TechnologyWorkbench /></ProtectedRoute>} />
         <Route path="/usage" element={<ProtectedRoute><UsageDashboard /></ProtectedRoute>} />
-
         {/* Admin only routes */}
         <Route path="/admin/drive-sync" element={<AdminRoute><AdminDriveSync /></AdminRoute>} />
         <Route path="/admin/content" element={<AdminRoute><AdminContent /></AdminRoute>} />
