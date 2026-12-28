@@ -196,11 +196,15 @@ def revision(user_id: str):
 
 
 def community(user_id: str):
+    from app.core.social_safety import blocked_members
+
     seed = dict(COMMUNITY_SEED)
     posts = []
     leaderboard = []
     try:
-        posts = firestore_service.list_community_posts()
+        blocked = blocked_members(user_id)
+        posts = [post for post in firestore_service.list_community_posts()
+                 if post.get("author_id") not in blocked]
         admin = firestore_service.get_admin_content()
         if admin.get("mentor_sessions"):
             seed["mentor_sessions"] = admin["mentor_sessions"]

@@ -20,6 +20,10 @@ def _local_path() -> Path | None:
     return Path(os.getenv("SOCIAL_DB_PATH") or Path.home() / ".mycsassistant" / "social.sqlite3")
 
 
+def using_local_storage() -> bool:
+    return _local_path() is not None
+
+
 @contextmanager
 def _connection(tx=None):
     if tx is not None:
@@ -88,15 +92,15 @@ def list_for_posts(ids: list[str]) -> list[dict]:
         result = []
         for start in range(0, len(ids), 30):
             condition = FieldFilter("post_id", "in", ids[start:start + 30])
-            result.extend(doc.to_dict() for doc in collection.where(filter=condition).stream())
+            result.extend(doc.to_dict() | {"id": doc.id} for doc in collection.where(filter=condition).stream())
         return result
     with _connection() as conn:
         rows = conn.execute(
-            "SELECT data FROM social_docs WHERE collection='feed_activity' "
+            "SELECT data, key FROM social_docs WHERE collection='feed_activity' "
             "AND json_extract(data, '$.post_id') IN (SELECT value FROM json_each(?))",
             (json.dumps(ids),),
         )
-        return [json.loads(row[0]) for row in rows]
+        return [json.loads(row[0]) | {"id": row[1]} for row in rows]
 
 
 def recent_posts(limit=50):
@@ -124,14 +128,18 @@ def list_by(collection: str, field: str, value, *, contains=False) -> list[dict]
     if _local_path() is None:
         condition = FieldFilter(field, "array_contains" if contains else "==", value)
         query = get_db().collection(collection).where(filter=condition)
+        if collection == "feed_activity":
+            return [doc.to_dict() | {"id": doc.id} for doc in query.stream()]
         return [doc.to_dict() for doc in query.stream()]
     with _connection() as conn:
         condition = ("EXISTS (SELECT 1 FROM json_each(data, ?) WHERE value=?)"
                      if contains else "json_extract(data, ?)=?")
         rows = conn.execute(
-            "SELECT data FROM social_docs WHERE collection=? AND " + condition,
+            "SELECT data, key FROM social_docs WHERE collection=? AND " + condition,
             (collection, "$." + field, value),
         )
+        if collection == "feed_activity":
+            return [json.loads(row[0]) | {"id": row[1]} for row in rows]
         return [json.loads(row[0]) for row in rows]
 
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminGetDashboard, type AdminDashboardResponse, type AdminDashboardUser } from '../services/api';
+import ReportQueue from '../components/ReportQueue';
 import { useAuth } from '../context/AuthContext';
 
 export default function AdminDashboard() {
@@ -54,6 +55,7 @@ export default function AdminDashboard() {
           </button>
         </header>
 
+        <ReportQueue />
         {error && (
           <div className="rounded-xl border border-error/40 bg-error-container/20 p-5 text-on-surface space-y-3">
             <div className="flex items-start gap-3">

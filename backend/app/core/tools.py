@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from langchain_core.tools import tool
 
+from app.core.python_runner import run_python
 from . import vectorstore, config
 
 CALENDAR_FILE = Path("./calendar.json")
@@ -46,14 +47,10 @@ def execute_code(code: str, language: str = "c") -> str:
                     data = resp.json()
                     out = data.get("program_output") or data.get("compiler_error") or "Program finished with no output."
                     return f"Execution Output:\n{out.strip()}"
-            # Python fallback / execution
-            elif language.lower() in ["python", "py"]:
-                payload = {"source_code": code, "language_id": 71}
-                resp = client.post(f"{config.JUDGE0_API_URL}/submissions?wait=true", json=payload)
-                if resp.status_code in [200, 201]:
-                    data = resp.json()
-                    out = data.get("stdout") or data.get("stderr") or data.get("compile_output") or "Finished with no output."
-                    return f"Execution Output:\n{out.strip()}"
+            if language.lower() in ("python", "py"):
+                output, success = run_python(code)
+                label = "Execution Output" if success else "Python execution failed"
+                return f"{label}:\n{output.strip()}"
             return f"Unsupported language '{language}'. Please use 'c', 'cpp', or 'python'."
     except Exception as e:
         return f"Code execution failed: {type(e).__name__}: {e}"

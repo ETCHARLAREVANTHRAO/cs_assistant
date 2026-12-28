@@ -84,7 +84,18 @@ export function useUnreadMessages() {
 }
 
 export function useInbox() {
-  return useInboxData<{ threads: Thread[] }>('/messages/threads', 7000);
+  return useInboxData<{ threads: Thread[]; blocked: Member[] }>('/messages/threads', 7000);
+}
+
+export async function setMemberBlocked(memberId: string, enabled: boolean) {
+  const url = '/messages/members/' + encodeURIComponent(memberId) + '/block';
+  if (enabled) await api.post(url);
+  else await api.delete(url);
+  refreshInbox();
+}
+
+export async function reportMessage(threadId: string, messageId: string, reason: string) {
+  await api.post(`/messages/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(messageId)}/report`, { reason });
 }
 
 export async function findMembers(query: string, signal: AbortSignal) {

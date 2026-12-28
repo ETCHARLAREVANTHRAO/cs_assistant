@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { isAxiosError } from 'axios';
 import { Link, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import {
+  deleteComment, deletePost, editComment, editPost, followThread, reportPost, reportComment,
   fetchFeed, followMember, publishPost, reactToPost, replyToPost, voteInPoll,
   type Feed, type FeedComment, type FeedPost, type PostInput,
 } from '../services/feed';
@@ -29,7 +31,7 @@ function Icon({ name }: { name: string }) {
   return <span className="material-symbols-outlined text-[19px] leading-none" aria-hidden="true">{name}</span>;
 }
 
-function PostAuthor({ member }: { member: FeedComment }) {
+function PostAuthor({ member }: { member: Pick<FeedComment, 'author_id' | 'author' | 'created_at' | 'edited_at'> }) {
   const { currentUser } = useAuth();
   const name = member.author || 'Community member';
   const date = new Date(member.created_at);
@@ -50,6 +52,7 @@ function PostAuthor({ member }: { member: FeedComment }) {
         </div>
         <time className="block text-xs text-text-muted" title={date.toLocaleString()}>
           {date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+          {member.edited_at && ' (edited)'}
         </time>
       </div>
     </div>
@@ -170,14 +173,22 @@ function Modal({ title, close, children }: { title: string; close: () => void; c
   );
 }
 
-function Composer({ busy, publish, topic }: { busy: boolean; publish: (post: PostInput) => void; topic: string }) {
-  const [category, setCategory] = useState<PostInput['category']>('discussion');
+function Composer({ busy, publish, topic, post }: {
+  busy: boolean;
+  publish: (post: PostInput) => void;
+  topic: string;
+  post?: FeedPost;
+}) {
+  const [category, setCategory] = useState<PostInput['category']>(post?.category || 'discussion');
   const resource = ['paper', 'repo', 'news'].includes(category);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const read = (name: string) => String(form.get(name) || '').trim();
     const title = read('title'), content = read('content');
+    const body = event.currentTarget.querySelector('textarea')!;
+    body.setCustomValidity(content ? '' : 'Add some text to this post.');
+    if (!body.reportValidity()) return;
     if (title && content) publish({ title, content, category, url: read('url'), topic: read('topic') });
   }
   return (
@@ -190,15 +201,85 @@ function Composer({ busy, publish, topic }: { busy: boolean; publish: (post: Pos
           {Array.from(new Set([...topics, topic].filter(Boolean))).map(name => <option key={name}>{name}</option>)}
         </select>
       </div>
-      <input required maxLength={180} pattern=".*\S.*" className={field} name="title" aria-label="Title" placeholder={resource ? 'Source title' : 'Title'} />
-      {resource && <input required maxLength={500} className={field} name="url" type="url" pattern="https?://.+" aria-label="Source link" placeholder={category === 'repo' ? 'https://github.com/owner/repository' : 'https://…'} />}
-      <textarea required rows={5} maxLength={5000} className={field} name="content" aria-label="Post content" placeholder="Share your thoughts or ask a question…" />
-      <button className={primary} disabled={busy}>{busy ? 'Publishing…' : 'Publish post'}</button>
+      <input required maxLength={180} pattern=".*\S.*" className={field} name="title" defaultValue={post?.title} aria-label="Title" placeholder={resource ? 'Source title' : 'Title'} />
+      {resource && <input required maxLength={500} className={field} name="url" defaultValue={post?.url} type="url" pattern="https?://.+" aria-label="Source link" placeholder={category === 'repo' ? 'https://github.com/owner/repository' : 'https://…'} />}
+      <textarea required rows={5} maxLength={5000} className={field} name="content" onChange={e => e.currentTarget.setCustomValidity('')} defaultValue={post?.content} aria-label="Post content" placeholder="Share your thoughts or ask a question…" />
+      <button className={primary} disabled={busy}>{post ? 'Save changes' : 'Publish post'}</button>
     </form>
   );
 }
 
-function Thread({ post, busy, reply }: { post: FeedPost; busy: boolean; reply: (content: string) => Promise<boolean> }) {
+type PostAction =
+  | { kind: 'Edit post' | 'Delete post' | 'Report post'; post: FeedPost }
+  | { kind: 'Edit comment' | 'Delete comment' | 'Report comment'; post: FeedPost; comment: FeedComment & { id: string } };
+
+function PostTools({ post, open, busy }: { post: FeedPost; open: (action: PostAction) => void; busy: boolean }) {
+  const { currentUser } = useAuth();
+  if (post.author_id && post.author_id === currentUser?.uid) {
+    return (
+      <>
+        <button aria-label="Edit post" title="Edit post" disabled={busy} onClick={() => open({ kind: 'Edit post', post })}><Icon name="edit" /></button>
+        <button aria-label="Delete post" title="Delete post" disabled={busy} onClick={() => open({ kind: 'Delete post', post })}><Icon name="delete" /></button>
+      </>
+    );
+  }
+  return (
+    <button disabled={busy || post.reported} title={post.reported ? 'Reported' : 'Report post'} aria-label={post.reported ? 'Reported' : 'Report post'}
+      onClick={() => open({ kind: 'Report post', post })}><Icon name="flag" />{post.reported && 'Reported'}</button>
+  );
+}
+
+function PostActionForm({ action, busy, submit, cancel }: {
+  action: PostAction;
+  busy: boolean;
+  submit: (save: () => Promise<Feed>) => void;
+  cancel: () => void;
+}) {
+  const { post, kind } = action;
+  const [content, setContent] = useState(action.kind === 'Edit comment' ? action.comment.content : '');
+  if (kind === 'Edit post') {
+    return <Composer busy={busy} topic={post.topic} post={post} publish={input => submit(() => editPost(post.id, input))} />;
+  }
+  const report = kind === 'Report post' || kind === 'Report comment';
+  const deleting = kind === 'Delete comment' || kind === 'Delete post';
+  function confirm(event: FormEvent) {
+    event.preventDefault();
+    switch (action.kind) {
+      case 'Delete post': return submit(() => deletePost(post.id));
+      case 'Delete comment': return submit(() => deleteComment(post.id, action.comment.id));
+      case 'Report comment': return submit(() => reportComment(post.id, action.comment.id, content.trim()));
+      case 'Report post': return submit(() => reportPost(post.id, content.trim()));
+      case 'Edit comment': return submit(() => editComment(post.id, action.comment.id, content.trim()));
+    }
+  }
+  return (
+    <form onSubmit={confirm} className="grid gap-4 [overflow-wrap:anywhere]">
+      {deleting ? (
+        <p className="text-sm">Permanently delete {kind === 'Delete post' ? 'this post and its replies' : 'this comment'}?</p>
+      ) : (
+        <label className="grid gap-2 text-sm font-semibold">
+          {report ? 'Why are you reporting this?' : 'Your comment'}
+          <textarea required rows={4} maxLength={report ? 500 : 2000} value={content} className={field}
+            onChange={e => setContent(e.target.value)} />
+        </label>
+      )}
+      <div className="flex justify-end gap-4 text-sm">
+        <button type="button" onClick={cancel} disabled={busy}>Cancel</button>
+        <button className={deleting ? 'rounded-xl bg-rose-700 px-4 py-2.5 font-semibold text-white' : primary}
+          disabled={busy || (!deleting && !content.trim())}>{deleting ? kind : report ? 'Send report' : 'Save changes'}</button>
+      </div>
+    </form>
+  );
+}
+
+function Thread({ post, busy, reply, open, follow }: {
+  post: FeedPost;
+  busy: boolean;
+  reply: (content: string) => Promise<boolean>;
+  open: (action: PostAction) => void;
+  follow: () => void;
+}) {
+  const { currentUser } = useAuth();
   const [message, setMessage] = useState('');
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -206,6 +287,14 @@ function Thread({ post, busy, reply }: { post: FeedPost; busy: boolean; reply: (
   }
   return (
     <div className="[overflow-wrap:anywhere]">
+      <div className="feed-actions mb-4 flex flex-wrap items-center gap-3 text-xs text-text-muted">
+        <PostAuthor member={post} />
+        <button aria-pressed={post.following_thread} className="ml-auto" disabled={busy} onClick={follow}>
+          <Icon name={post.following_thread ? 'notifications_active' : 'notifications_none'} />
+          {post.following_thread ? 'Unfollow discussion' : 'Follow discussion'}
+        </button>
+        <PostTools post={post} open={open} busy={busy} />
+      </div>
       <h3 className="font-bold">{post.title}</h3>
       <p className="my-2 whitespace-pre-wrap text-sm">{post.content}</p>
       <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -213,8 +302,25 @@ function Thread({ post, busy, reply }: { post: FeedPost; busy: boolean; reply: (
         <StudyAction post={post} />
       </div>
       {post.comments.map((comment, index) => (
-        <div key={index} className="mt-4 border-t border-border pt-4">
-          <PostAuthor member={comment} />
+        <div key={comment.id || index} className="mt-4 border-t border-border pt-4">
+          <div className="feed-actions flex items-center gap-3 text-xs">
+            <PostAuthor member={comment} />
+            {comment.id && comment.author_id === currentUser?.uid && (
+              <>
+                <button className="ml-auto" aria-label="Edit comment" title="Edit comment" disabled={busy}
+                  onClick={() => open({ kind: 'Edit comment', post, comment: { ...comment, id: comment.id! } })}><Icon name="edit" /></button>
+                <button aria-label="Delete comment" title="Delete comment" disabled={busy}
+                  onClick={() => open({ kind: 'Delete comment', post, comment: { ...comment, id: comment.id! } })}><Icon name="delete" /></button>
+              </>
+            )}
+            {comment.id && comment.author_id !== currentUser?.uid && (
+              <button className="ml-auto" disabled={busy || comment.reported}
+                aria-label={comment.reported ? 'Reported' : 'Report comment'} title={comment.reported ? 'Reported' : 'Report comment'}
+                onClick={() => open({ kind: 'Report comment', post, comment: { ...comment, id: comment.id! } })}>
+                <Icon name="flag" />{comment.reported && 'Reported'}
+              </button>
+            )}
+          </div>
           <p className="ml-12 mt-1 whitespace-pre-wrap text-sm">{comment.content}</p>
         </div>
       ))}
@@ -245,31 +351,43 @@ export default function Home() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [compose, setCompose] = useState(false);
+  const [action, setAction] = useState<PostAction>();
   const [view, setView] = useState(views[0]);
   const [filter, setFilter] = useState(filters[0]);
   const [topic, setTopic] = useState('');
   const [search, setSearch] = useState('');
   const [refresh, setRefresh] = useState(0);
+  const postId = params.get('post') || undefined;
+  const [loadedPost, setLoadedPost] = useState<string>();
+  const request = useRef(0);
 
   useEffect(() => {
-    let active = true;
-    fetchFeed().then(result => {
-      if (active) setFeed(result);
+    const version = ++request.current;
+    fetchFeed(postId).then(result => {
+      if (version !== request.current) return;
+      setFeed(result);
+      setLoadedPost(postId);
+      setError('');
     }).catch(() => {
-      if (active) setError('Could not load your feed.');
+      if (version === request.current) setError('Could not load your feed.');
     });
-    return () => { active = false; };
-  }, [refresh]);
+    return () => { request.current++; };
+  }, [refresh, postId]);
 
-  async function change(action: () => Promise<Feed>) {
+  async function change(save: () => Promise<Feed>) {
     if (busy) return false;
+    const version = ++request.current;
     setBusy(true);
     setError('');
     try {
-      setFeed(await action());
+      const result = await save();
+      if (request.current !== version) return false;
+      setFeed(result);
       return true;
-    } catch {
-      setError('Could not save this change. Please try again.');
+    } catch (err) {
+      if (request.current !== version) return false;
+      const detail = isAxiosError(err) && err.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Could not save this change. Please try again.');
       return false;
     } finally {
       setBusy(false);
@@ -288,17 +406,27 @@ export default function Home() {
     setParams({ post: id });
   }
 
+  function openAction(next: PostAction) {
+    setError('');
+    setAction(next);
+  }
+
+  function cancelAction() {
+    setError('');
+    setAction(undefined);
+  }
+
   function close() {
     setError('');
     setCompose(false);
     if (params.has('post')) setParams({}, { replace: true });
   }
 
-  const selected = feed?.posts.find(p => p.id === params.get('post'));
+  const selected = feed?.posts.find(p => p.id === postId);
   const filtered = feed?.posts.filter(post => {
     if (post.archived && view === views[0]) return false;
     if (view === 'Saved' && !post.saved) return false;
-    if (view === 'My discussions' && post.author_id !== currentUser?.uid &&
+    if (view === 'My discussions' && !post.following_thread && post.author_id !== currentUser?.uid &&
         !post.comments.some(comment => comment.author_id === currentUser?.uid)) return false;
     if (topic && post.topic !== topic) return false;
     if (!matches(post, filter, feed.following)) return false;
@@ -309,7 +437,7 @@ export default function Home() {
   const dialogOpen = compose || params.has('post');
   const errorMessage = error && <div className="mb-3 flex items-center gap-3 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300" role="alert">
     {error}
-    {!feed && <button className="font-bold" onClick={() => { setError(''); setRefresh(x => x + 1); }}>Retry</button>}
+    {(!feed || (postId && !selected)) && <button className="font-bold" onClick={() => { setError(''); setRefresh(x => x + 1); }}>Retry</button>}
   </div>;
 
   return (
@@ -343,7 +471,7 @@ export default function Home() {
           <div className="feed-tabs mb-4 flex gap-5 overflow-auto border-b border-border sm:gap-6">
             {filters.map(name => <button key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>)}
           </div>
-          {!dialogOpen && errorMessage}
+          {!dialogOpen && !action && errorMessage}
           {!feed && !error && <div role="status" className="p-8 text-center text-sm text-text-muted">Loading your feed…</div>}
           {feed && !filtered.length && (
             <div className={`${panel} p-8 text-center`}>
@@ -377,14 +505,17 @@ export default function Home() {
                   {post.topic && <button onClick={() => reset(views[0], filters[0], post.topic)} className={`font-semibold ${accent}`}>#{post.topic.replaceAll(' ', '')}</button>}
                   <StudyAction post={post} />
                 </div>
-                <div className="feed-actions flex items-center gap-4 border-t border-border pt-3 text-sm text-text-muted">
+                <div className="feed-actions flex flex-wrap items-center gap-4 border-t border-border pt-3 text-sm text-text-muted">
                   <button disabled={busy} aria-pressed={post.liked} aria-label={`Like (${post.likes})`} onClick={() => change(() => reactToPost(post.id, 'like', !post.liked))}>
                     <Icon name="favorite" />{post.likes}
                   </button>
                   <button onClick={() => openThread(post.id)} aria-label={`Discuss (${post.comments.length})`}>
                     <Icon name="chat_bubble" />{post.comments.length}
                   </button>
-                  <button className="ml-auto" aria-pressed={post.saved} disabled={busy} onClick={() => change(() => reactToPost(post.id, 'save', !post.saved))}>
+                  <span className="ml-auto flex items-center gap-1">
+                    <PostTools post={post} open={openAction} busy={busy} />
+                  </span>
+                  <button aria-pressed={post.saved} disabled={busy} onClick={() => change(() => reactToPost(post.id, 'save', !post.saved))}>
                     <Icon name="bookmark" />{post.saved ? 'Saved' : 'Save'}
                   </button>
                 </div>
@@ -404,7 +535,7 @@ export default function Home() {
       </div>
       {dialogOpen && (
         <Modal title={compose ? 'Create a post' : 'Discussion'} close={close}>
-          {errorMessage}
+          {!action && errorMessage}
           {compose ? (
             <Composer topic={topic} busy={busy} publish={async post => {
               if (await change(() => publishPost(post))) {
@@ -413,8 +544,21 @@ export default function Home() {
               }
             }} />
           ) : selected ? (
-            <Thread key={selected.id} post={selected} busy={busy} reply={message => change(() => replyToPost(selected.id, message))} />
-          ) : <p>{feed ? 'This post is unavailable.' : 'Loading post…'}</p>}
+            <Thread key={selected.id} post={selected} busy={busy} open={openAction}
+              follow={() => change(() => followThread(selected.id, !selected.following_thread))}
+              reply={message => change(() => replyToPost(selected.id, message))} />
+          ) : <p>{feed && loadedPost === postId ? 'This post is unavailable.' : 'Loading post…'}</p>}
+        </Modal>
+      )}
+      {action && (
+        <Modal title={action.kind} close={cancelAction}>
+          {errorMessage}
+          <PostActionForm action={action} busy={busy} cancel={cancelAction} submit={async save => {
+            if (await change(save)) {
+              cancelAction();
+              if (action.kind === 'Delete post') close();
+            }
+          }} />
         </Modal>
       )}
     </Layout>

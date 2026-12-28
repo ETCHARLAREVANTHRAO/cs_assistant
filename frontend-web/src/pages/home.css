@@ -1,4 +1,4 @@
-﻿.home-feed {
+.home-feed {
   display: grid;
   align-items: start;
   gap: 26px;
@@ -48,6 +48,19 @@
 }
 .feed-menu button:nth-of-type(3n+3) .material-symbols-outlined {
   color: #0c987e;
+}
+.feed-actions button {
+  justify-content: center;
+  min-width: 30px;
+  min-height: 32px;
+  border-radius: 8px;
+}
+.feed-actions button:disabled {
+  opacity: .65;
+  cursor: default;
+}
+.feed-actions button:not(:disabled):hover {
+  background: rgb(108 83 242 / 8%);
 }
 .feed-tabs button {
   padding: 16px 0 13px;

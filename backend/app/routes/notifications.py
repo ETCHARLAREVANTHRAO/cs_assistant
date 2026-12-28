@@ -5,6 +5,8 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core import firestore_service, product_data, pyq_analytics
+from app.core import social_notifications
+from app.core.social_store import using_local_storage
 from app.core.auth import verify_admin_token, verify_token, optional_verify_token
 from app.models import (
     AdminAnnouncement,
@@ -162,12 +164,17 @@ def _build_notifications(user_id: str) -> tuple[list[dict], dict]:
 
 
 def _response(user_id: str) -> NotificationsResponse:
-    items, prefs = _build_notifications(user_id)
-    firestore_service.upsert_notification_history(user_id, items)
-    history = firestore_service.list_notification_history(user_id)
-    read_ids = firestore_service.list_read_notification_ids(user_id)
-    for item in history:
-        item["read"] = item["notification_id"] in read_ids
+    history = []
+    prefs = {}
+    if not using_local_storage():
+        items, prefs = _build_notifications(user_id)
+        firestore_service.upsert_notification_history(user_id, items)
+        history = firestore_service.list_notification_history(user_id)
+        read_ids = firestore_service.list_read_notification_ids(user_id)
+        for item in history:
+            item["read"] = item["notification_id"] in read_ids
+    # Reply previews are resolved on demand so edits, deletions and blocks take effect.
+    history.extend(social_notifications.reply_notifications(user_id))
     history.sort(key=lambda item: item["created_at"], reverse=True)
     history.sort(key=lambda item: item["read"])
     notifications = [NotificationItem(**item) for item in history[:50]]
@@ -180,7 +187,7 @@ def _response(user_id: str) -> NotificationsResponse:
 
 
 @router.get("", response_model=NotificationsResponse)
-async def list_notifications(user_id: str | None = Depends(optional_verify_token)):
+def list_notifications(user_id: str | None = Depends(optional_verify_token)):
     if not user_id:
         return NotificationsResponse(notifications=[], unread_count=0, preferences=NotificationPreferences())
     return _response(user_id)
@@ -190,7 +197,7 @@ async def list_notifications(user_id: str | None = Depends(optional_verify_token
 @router.get("/count")
 @router.get("/summary")
 @router.get("/unread")
-async def unread_count(user_id: str | None = Depends(optional_verify_token)):
+def unread_count(user_id: str | None = Depends(optional_verify_token)):
     if not user_id:
         return {"unread_count": 0}
     return {"unread_count": _response(user_id).unread_count}
@@ -199,31 +206,36 @@ async def unread_count(user_id: str | None = Depends(optional_verify_token)):
 @router.get("/all", response_model=NotificationsResponse)
 @router.get("/list", response_model=NotificationsResponse)
 @router.get("/items", response_model=NotificationsResponse)
-async def list_notifications_alias(user_id: str | None = Depends(optional_verify_token)):
+def list_notifications_alias(user_id: str | None = Depends(optional_verify_token)):
     if not user_id:
         return NotificationsResponse(notifications=[], unread_count=0, preferences=NotificationPreferences())
     return _response(user_id)
 
 
 @router.get("/read-all", response_model=NotificationsResponse)
-async def mark_all_read_get(user_id: str | None = Depends(optional_verify_token)):
+def mark_all_read_get(user_id: str | None = Depends(optional_verify_token)):
     if not user_id:
         return NotificationsResponse(notifications=[], unread_count=0, preferences=NotificationPreferences())
-    return await mark_all_read(user_id)
+    return mark_all_read(user_id)
 
 
 @router.post("/{notification_id}/read", response_model=NotificationsResponse)
-async def mark_read(notification_id: str, user_id: str = Depends(verify_token)):
-    firestore_service.mark_notification_read(user_id, notification_id)
+def mark_read(notification_id: str, user_id: str = Depends(verify_token)):
+    if notification_id.startswith("reply-"):
+        social_notifications.mark_reply_read(user_id, notification_id)
+    elif not using_local_storage():
+        firestore_service.mark_notification_read(user_id, notification_id)
     return _response(user_id)
 
 
 @router.post("/read-all", response_model=NotificationsResponse)
-async def mark_all_read(user_id: str = Depends(verify_token)):
-    items, _prefs = _build_notifications(user_id)
-    history = firestore_service.list_notification_history(user_id)
-    ids = {item["notification_id"] for item in items} | {item["notification_id"] for item in history}
-    firestore_service.mark_notifications_read(user_id, sorted(ids))
+def mark_all_read(user_id: str = Depends(verify_token)):
+    if not using_local_storage():
+        items, _prefs = _build_notifications(user_id)
+        history = firestore_service.list_notification_history(user_id)
+        ids = {item["notification_id"] for item in items} | {item["notification_id"] for item in history}
+        firestore_service.mark_notifications_read(user_id, sorted(ids))
+    social_notifications.mark_all_replies_read(user_id)
     return _response(user_id)
 
 

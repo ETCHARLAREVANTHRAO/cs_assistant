@@ -3,6 +3,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import PlainTextResponse, Response
 
+from app.core.python_runner import run_python
 from app.core import firestore_service, learning_data, learning_library, pyq_data, config
 from app.core.simple_pdf import text_to_pdf_bytes
 from app.core.auth import verify_token, optional_verify_token
@@ -223,7 +224,7 @@ async def download_learning_cheat_sheet_pdf(subject_slug: str, _user_id: str = D
 
 
 @router.post("/execute-code", response_model=CodeExecutionResponse)
-async def execute_code_snippet(body: CodeExecutionRequest, _user_id: str = Depends(verify_token)):
+def execute_code_snippet(body: CodeExecutionRequest, _user_id: str = Depends(verify_token)):
     """Execute a C, C++, or Python snippet using Wandbox or Judge0 for live verification."""
     client_kwargs = {"timeout": 12.0, "verify": False, "follow_redirects": True}
     lang = body.language.lower().strip()
@@ -242,15 +243,10 @@ async def execute_code_snippet(body: CodeExecutionRequest, _user_id: str = Depen
                     return CodeExecutionResponse(output=out, language=lang, elapsed_ms=elapsed, success=success)
                 return CodeExecutionResponse(output=f"Execution error: {resp.status_code}", language=lang, elapsed_ms=elapsed, success=False)
 
-            elif lang in ["python", "py"]:
-                resp = client.post(f"{config.JUDGE0_API_URL}/submissions?wait=true", json={"source_code": body.code, "language_id": 71})
+            if lang in ("python", "py"):
+                output, success = run_python(body.code)
                 elapsed = int((time.time() - t0) * 1000)
-                if resp.status_code in [200, 201]:
-                    data = resp.json()
-                    out = data.get("stdout") or data.get("stderr") or data.get("compile_output") or "Finished with no output."
-                    success = bool(data.get("stdout")) and not bool(data.get("stderr"))
-                    return CodeExecutionResponse(output=out, language=lang, elapsed_ms=elapsed, success=success)
-                return CodeExecutionResponse(output=f"Execution error: {resp.status_code}", language=lang, elapsed_ms=elapsed, success=False)
+                return CodeExecutionResponse(output=output, language=lang, elapsed_ms=elapsed, success=success)
 
             else:
                 raise HTTPException(status_code=400, detail=f"Language '{body.language}' is not supported. Use 'c', 'cpp', or 'python'.")

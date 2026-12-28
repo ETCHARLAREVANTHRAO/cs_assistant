@@ -1,11 +1,11 @@
-﻿import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import {
   findMembers, getHistory, getMember, markThreadRead, refreshInbox,
-  respondToRequest, sendMessage, useInbox,
+  reportMessage, respondToRequest, sendMessage, setMemberBlocked, useInbox,
   type HistoryPage, type Member, type Message, type Thread,
 } from '../services/messages';
 
@@ -81,6 +81,7 @@ function Inbox() {
   const userId = params.get('user');
   const [searching, setSearching] = useState(false);
   const [requests, setRequests] = useState(false);
+  const [unblockError, setUnblockError] = useState('');
   const inbox = useInbox();
   const threads = inbox?.data?.threads;
   const active = threads?.find(thread => thread.member.id === userId);
@@ -95,6 +96,15 @@ function Inbox() {
 
   function back() {
     setParams({});
+  }
+
+  async function unblock(id: string) {
+    setUnblockError('');
+    try {
+      await setMemberBlocked(id, false);
+    } catch {
+      setUnblockError('Could not unblock this member. Please try again.');
+    }
   }
 
   return (
@@ -141,6 +151,18 @@ function Inbox() {
                 {!threads ? 'Loading messages…' : requests ? 'No pending requests.' : 'No conversations yet. Start a new message to connect with a member.'}
               </p>}
             </div>
+            {!!inbox?.data?.blocked?.length && (
+              <details className="max-h-48 overflow-y-auto border-t border-slate-200 p-4 dark:border-slate-800">
+                <summary className="cursor-pointer font-semibold">Blocked members ({inbox.data.blocked.length})</summary>
+                {unblockError && <p role="alert" className="text-rose-600">{unblockError}</p>}
+                {inbox.data.blocked.map(member => (
+                  <div key={member.id} className="flex items-center justify-between gap-2 pt-2">
+                    <span className="truncate">{member.name}</span>
+                    <button className={secondary} onClick={() => unblock(member.id)}>Unblock</button>
+                  </div>
+                ))}
+              </details>
+            )}
           </>}
         </section>
         {!userId ? (
@@ -177,6 +199,36 @@ interface ConversationProps {
   summary?: Thread;
   back: () => void;
   onDecision: (accepted: boolean) => void;
+}
+
+function ReportMessage({ threadId, messageId }: { threadId: string; messageId: string }) {
+  const [state, setState] = useState<'idle' | 'open' | 'sending' | 'sent' | 'failed'>('idle');
+  const [reason, setReason] = useState('');
+
+  async function submit() {
+    setState('sending');
+    try {
+      await reportMessage(threadId, messageId, reason.trim());
+      setState('sent');
+    } catch {
+      setState('failed');
+    }
+  }
+
+  if (state === 'idle') return <button className="px-1 text-xs hover:underline" onClick={() => setState('open')}>Report</button>;
+  if (state === 'sent') return <span role="status" className="text-xs">Reported</span>;
+  return (
+    <form className="mt-2 max-w-xs space-y-2 rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700"
+      onSubmit={e => { e.preventDefault(); void submit(); }}>
+      <p>Share this message and your reason with moderators.</p>
+      <textarea autoFocus aria-label="Reason for reporting" value={reason} onChange={e => setReason(e.target.value)}
+        maxLength={500} placeholder="What happened?" required
+        className="block w-full rounded-lg border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-900" />
+      {state === 'failed' && <p role="alert" className="text-rose-600">Could not send your report. Please retry.</p>}
+      <button disabled={state === 'sending' || !reason.trim()} className={primary}>Submit report</button>
+      <button type="button" className={secondary} disabled={state === 'sending'} onClick={() => setState('idle')}>Cancel</button>
+    </form>
+  );
 }
 
 function Conversation({ userId, summary, back, onDecision }: ConversationProps) {
@@ -216,8 +268,16 @@ function Conversation({ userId, summary, back, onDecision }: ConversationProps) 
           if (!signal.aborted) setRecipient(person);
         }
         if (!signal.aborted) setLoadError('');
-      } catch {
-        if (!signal.aborted) setLoadError('Could not load this conversation.');
+      } catch (error) {
+        if (signal.aborted) return;
+        if (isAxiosError(error) && error.response?.status === 404) {
+          setHistory(undefined);
+          setOlder([]);
+          setRecipient(undefined);
+          setLoadError('This conversation is unavailable.');
+        } else {
+          setLoadError('Could not load this conversation.');
+        }
       }
     }
     void load();
@@ -253,11 +313,17 @@ function Conversation({ userId, summary, back, onDecision }: ConversationProps) 
     }
   }
 
-  async function act(action: 'send' | 'accept' | 'decline') {
+  async function act(action: 'send' | 'accept' | 'decline' | 'block') {
     if (busy) return;
     setBusy(true);
     setActionError('');
     try {
+      if (action === 'block') {
+        if (!window.confirm('Block this member? This hides the conversation and prevents either of you from messaging the other until you unblock them.')) return;
+        await setMemberBlocked(userId, true);
+        back();
+        return;
+      }
       if (action === 'send') {
         if (!draft.trim()) return;
         const sent = await sendMessage(userId, draft.trim());
@@ -294,6 +360,7 @@ function Conversation({ userId, summary, back, onDecision }: ConversationProps) 
               <span className="material-symbols-outlined text-sm" aria-hidden="true">lock</span>Private conversation
             </span>
           </div>
+          <button disabled={busy} className="ml-auto shrink-0 rounded-lg p-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950" onClick={() => act('block')}>Block</button>
         </>}
       </div>
       {loadError && <div role="status" className="px-4 text-rose-600">{loadError}
@@ -314,14 +381,17 @@ function Conversation({ userId, summary, back, onDecision }: ConversationProps) 
         {member && !thread && <div className="mx-auto flex max-w-xs flex-col items-center gap-3 pt-10 text-center">
           <Avatar name={member.name} />
           <h3 className="max-w-full break-words text-lg font-semibold">{member.name}</h3>
-          <p className={muted}>Your first message is a request. You can send more once they accept.</p>
+          <p className={muted}>If this member follows you, your message goes to their inbox. Otherwise, they?ll need to accept your request before you can send more.</p>
         </div>}
         {[...older, ...(history?.messages ?? [])].map(message => (
           <div key={message.id} className={`flex flex-col gap-1 ${message.mine ? 'items-end' : 'items-start'}`}>
             <p className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 leading-relaxed [overflow-wrap:anywhere] md:max-w-[72%] ${message.mine ? 'rounded-br-sm bg-indigo-600 text-white' : 'rounded-bl-sm border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800'}`}>
               {message.text}
             </p>
-            <time className={`text-[11px] ${muted}`} dateTime={message.created_at}>{timestamp(message.created_at)}</time>
+            <div className={`flex flex-wrap items-baseline gap-2 text-[11px] ${muted}`}>
+              <time dateTime={message.created_at}>{timestamp(message.created_at)}</time>
+              {!message.mine && threadId && <ReportMessage threadId={threadId} messageId={message.id} />}
+            </div>
           </div>
         ))}
       </div>

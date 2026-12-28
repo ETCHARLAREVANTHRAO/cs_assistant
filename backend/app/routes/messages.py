@@ -3,12 +3,15 @@
 import json
 from datetime import UTC, datetime
 from hashlib import sha256
+from threading import Lock
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from google.api_core.exceptions import Aborted
 from pydantic import BaseModel, Field, field_validator
 
 from app.core import social_store as store
 from app.core.auth import social_user
+from app.core.social_safety import BLOCKS, blocked_members, is_blocked, report, set_block
 
 
 def _no_cache(response: Response):
@@ -33,6 +36,28 @@ class SendMessage(BaseModel):
         return value.strip()
 
 
+class MessageReport(BaseModel):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+# Limit local contention without keeping a lock for every thread forever.
+_THREAD_LOCKS = tuple(Lock() for _ in range(256))
+
+
+def _write_thread(thread_id, callback):
+    # Firestore still provides atomicity across servers and may retry the callback.
+    with _THREAD_LOCKS[hash(thread_id) % len(_THREAD_LOCKS)]:
+        try:
+            return store.run_transaction(callback)
+        except (Aborted, ValueError) as exc:
+            # The Firestore SDK wraps exhausted commit retries in ValueError.
+            if not isinstance(exc, Aborted) and not isinstance(exc.__cause__, Aborted):
+                raise
+            raise HTTPException(
+                503, "Conversation busy. Please try again.", headers={"Retry-After": "1"}
+            ) from exc
+
+
 def _thread_id(user_id, peer):
     pair = json.dumps(sorted([user_id, peer]))
     return sha256(pair.encode()).hexdigest()
@@ -42,7 +67,7 @@ def _thread(thread_id, user_id, tx=None):
     if len(thread_id) != 64:
         raise HTTPException(404, "Conversation not found.")
     thread = store.get(THREADS, thread_id, tx=tx)
-    if not thread or user_id not in thread["participants"]:
+    if not thread or user_id not in thread["participants"] or is_blocked(user_id, _peer(thread, user_id), tx):
         raise HTTPException(404, "Conversation not found.")
     return thread
 
@@ -71,9 +96,10 @@ def _summary(thread, uid, peer):
 @router.get("/members")
 def search_members(q: str = Query("", max_length=80), uid: str = Depends(social_user)):
     query = q.strip().casefold()
+    hidden = blocked_members(uid) | {uid}
     members = [
         person for person in store.list_docs("social_members")
-        if person["id"] != uid and query in person["name"].casefold()
+        if person["id"] not in hidden and query in person["name"].casefold()
     ]
     members.sort(key=lambda person: person["name"].casefold())
     return {"members": members[:25]}
@@ -82,13 +108,29 @@ def search_members(q: str = Query("", max_length=80), uid: str = Depends(social_
 @router.get("/members/{member_id}")
 def get_member(member_id: str, uid: str = Depends(social_user)):
     person = store.member(member_id)
-    if not person or member_id == uid:
+    if not person or member_id == uid or is_blocked(uid, member_id):
         raise HTTPException(404, "Member not found.")
     return person
 
 
 def _inbox(uid):
-    return store.list_by(THREADS, "participants", uid, contains=True)
+    hidden = blocked_members(uid)
+    return [thread for thread in store.list_by(THREADS, "participants", uid, contains=True)
+            if _peer(thread, uid) not in hidden]
+
+
+@router.post("/members/{member_id}/block")
+def block(member_id: str, uid: str = Depends(social_user)):
+    if uid == member_id or not store.member(member_id):
+        raise HTTPException(404, "Member not found.")
+    set_block(uid, member_id, True)
+    return {"ok": True}
+
+
+@router.delete("/members/{member_id}/block")
+def unblock(member_id: str, uid: str = Depends(social_user)):
+    set_block(uid, member_id, False)
+    return {"ok": True}
 
 
 @router.get("/unread")
@@ -102,7 +144,9 @@ def list_threads(uid: str = Depends(social_user)):
     peers = store.get_many("social_members", [_peer(thread, uid) for thread in threads])
     by_id = {peer["id"]: peer for peer in peers}
     summaries = [_summary(thread, uid, by_id[_peer(thread, uid)]) for thread in threads]
-    return {"threads": summaries, "unread": sum(item["unread"] for item in summaries)}
+    blocked = store.list_by(BLOCKS, "blocker", uid)
+    return {"threads": summaries, "unread": sum(item["unread"] for item in summaries),
+            "blocked": store.get_many("social_members", [row["blocked"] for row in blocked])}
 
 
 def _sequence(last_id, thread):
@@ -140,6 +184,8 @@ def send(body: SendMessage, uid: str = Depends(social_user)):
     thread_id = _thread_id(uid, recipient)
 
     def append(tx):
+        if is_blocked(uid, recipient, tx):
+            raise HTTPException(404, "Member not found.")
         thread = store.get(THREADS, thread_id, tx=tx)
         if thread is None:
             preferences = store.get("feed_preferences", recipient, tx=tx) or {}
@@ -164,7 +210,18 @@ def send(body: SendMessage, uid: str = Depends(social_user)):
         store.set_doc(THREADS, thread_id, thread, tx=tx)
         return {"thread": _summary(thread, uid, peer)}
 
-    return store.run_transaction(append)
+    return _write_thread(thread_id, append)
+
+
+@router.post("/threads/{thread_id}/messages/{message_id}/report")
+def report_message(thread_id: str, message_id: str, body: MessageReport, uid: str = Depends(social_user)):
+    thread = _thread(thread_id, uid)
+    key = f"{thread_id}_{_sequence(message_id, thread)}"
+    message = store.get(MESSAGES, key)
+    if not message or message["sender"] != _peer(thread, uid):
+        raise HTTPException(404, "Received message not found.")
+    snapshot = {field: message[field] for field in ("sender", "text", "created_at")}
+    return report(uid, "message", key, body.reason, snapshot | {"thread_id": thread_id})
 
 
 def _respond(thread_id, uid, status):
@@ -180,7 +237,7 @@ def _respond(thread_id, uid, status):
         store.set_doc(THREADS, thread_id, thread, tx=tx)
         return {"ok": True}
 
-    return store.run_transaction(update)
+    return _write_thread(thread_id, update)
 
 
 @router.post("/threads/{thread_id}/accept")
@@ -207,4 +264,4 @@ def mark_read(thread_id: str, last_id: str | None = None, uid: str = Depends(soc
             store.set_doc(THREADS, thread_id, thread, tx=tx)
         return {"ok": True}
 
-    return store.run_transaction(update)
+    return _write_thread(thread_id, update)

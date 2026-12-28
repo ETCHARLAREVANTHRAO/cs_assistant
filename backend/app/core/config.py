@@ -10,6 +10,7 @@ from typing import Optional
 # ------------------------------------------------------------------------------
 # Wandbox & Judge0: Open code execution engines (C, C++, Python, etc.)
 WANDBOX_API_URL: str = os.getenv("WANDBOX_API_URL", "https://wandbox.org/api/compile.json")
+WANDBOX_PYTHON_COMPILER = os.getenv("WANDBOX_PYTHON_COMPILER", "cpython-3.13.18")
 JUDGE0_API_URL: str = os.getenv("JUDGE0_API_URL", "https://ce.judge0.com")
 JUDGE0_API_KEY: Optional[str] = os.getenv("JUDGE0_API_KEY")
 PISTON_API_URL: str = os.getenv("PISTON_API_URL", "https://emkc.org/api/v2/piston")

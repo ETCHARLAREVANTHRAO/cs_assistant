@@ -519,7 +519,7 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
                     <div className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-indigo-500 text-[18px]">notifications_active</span>
                       <span className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                        Study Notifications
+                        Notifications
                       </span>
                     </div>
                     {unreadCount > 0 && (
@@ -552,7 +552,7 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
                         >
                           <div className="flex items-start gap-2.5">
                             <span className="material-symbols-outlined text-[17px] text-indigo-500 mt-0.5">
-                              {item.type === 'alert' ? 'warning' : item.type === 'success' ? 'check_circle' : 'info'}
+                              {item.type === 'community' ? 'forum' : item.type === 'alert' ? 'warning' : item.type === 'success' ? 'check_circle' : 'info'}
                             </span>
                             <div className="flex-1 min-w-0">
                               <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
