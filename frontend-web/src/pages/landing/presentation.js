@@ -97,14 +97,14 @@ export function mountLanding(root, navigate, signedIn) {
       "AI Tutor",
       "#fcdfaf",
       "AI Chat Assistant",
-      "Ask any GATE CS question and get instant, accurate explanations. Powered by Gemini and your personal document vault via pgvector RAG.",
+      "Ask about a tricky line of code, a formula in your notes or a question from a past paper. Request a smaller example whenever you need one.",
       "Follow an explanation based on the sample note.",
     ],
     [
       "Visuals",
       "#bbefd9",
       "Learning Hub",
-      "Structured GATE CS syllabus map covering all 10 core subjects. Mark topics, track mastery, download cheat sheets, and run code snippets.",
+      "Explore core CS subjects, run code snippets and use visual examples to see how an algorithm works.",
       "Watch the search range shrink at each comparison.",
     ],
     [
@@ -125,7 +125,7 @@ export function mountLanding(root, navigate, signedIn) {
       "Review",
       "#cfd9ff",
       "Progress Analytics",
-      "Monitor subject accuracy, percentile prediction, weak topics, and time management across all attempts.",
+      "Review your accuracy and time spent on each subject. Pick a topic to revisit while the question is still fresh.",
       "Review your result and decide what to revisit.",
     ],
   ];
@@ -265,31 +265,31 @@ export function mountLanding(root, navigate, signedIn) {
     if (step === 2) done[1] = true;
     refresh();
   }
-  const chat = `<div class="chat"><center>🔒　 my-assistant.app/chat</center><div class="row"><b><img src="${logo}" width="25" alt=""> My Assistant</b><span>AI Chat</span>Learning　 PYQ Practice　 Documents　 Analytics</div><article><div class="ask">Explain the Banker's Algorithm with an example　 <b>S</b></div><div class="answer">✦　In Banker's Algorithm, a state is safe if there exists a sequence in which all processes can finish. For P1 → P3 → P2 → P4, the need matrix satisfies...</div><div class="chips"><em>GATE Library</em><em>My Docs</em><em>★ Best Answer</em></div><div class="prompt">Ask anything about GATE CS... <b>↑</b></div></article></div>`;
+  const chat = `<div class="chat"><center>🔒　 my-assistant.app/chat</center><div class="row"><b><img src="${logo}" width="25" alt=""> My Assistant</b><span>AI Chat</span>Learning　 PYQ Practice　 Documents　 Analytics</div><article><div class="ask">Why can two programs get stuck waiting for each other?　 <b>S</b></div><div class="answer">✦　Imagine one program holds a file lock and needs a printer. Another holds the printer and needs that same lock. Each waits for the other to let go. That’s a deadlock.</div><div class="chips"><em>CS Library</em><em>My Docs</em><em>★ Best Answer</em></div><div class="prompt">Ask a computer science question... <b>↑</b></div></article></div>`;
   const about = [
     [
-      "Built for GATE CS. Powered by AI.",
-      "My Assistant is an AI-powered preparation platform built specifically for GATE Computer Science and Information Technology aspirants. It combines an intelligent tutor, a comprehensive PYQ practice engine, structured syllabus coverage, and smart revision tools — all backed by real GATE papers.",
+      "Where theory meets a real project.",
+      "You learn about queues in class. Then you build a messaging app and wonder what happens when two messages arrive at once. My Assistant helps you work through both questions.",
     ],
     [
-      "Gemini-Powered Tutor",
-      "Ask any GATE CS concept and receive mathematically-verified, step-by-step explanations drawn from official GATE papers, standard textbooks, and your own uploaded study material.",
+      "AI Tutor",
+      "Ask why a database query slowed down. Then ask what an index changes, when it helps and how to check the difference in your own app.",
     ],
   ];
   const features = [
-    [data[2][2], data[2][3], "pgvector RAG|GATE Library|My Docs"],
+    [data[2][2], data[2][3], "CS Concepts|Examples|My Docs"],
     [data[0][2], data[0][3], "Upload PDFs|Auto-Index|Vector Search"],
     [data[3][2], data[3][3], "10 Subjects|Code Runner|Progress Tracking"],
     [
-      "Doubt Solving",
-      "Paste a problem, upload an image, or type a concept you are stuck on. Get verified, step-by-step AI tutor explanations with OCR support.",
-      "Step-by-Step|OCR Image Upload|AI Tutor",
+      "Project Studio",
+      "Bring in a GitHub repository, work through project milestones and record what you tested at each step.",
+      "GitHub|Milestones|Notes",
     ],
     [data[1][2], data[1][3], "Spaced Repetition|Study Streak|Weekly Goals"],
     [
-      "Resources Hub",
-      "Access formula sheets, error notebooks, solved PYQ solutions, cheat sheets, and curated references from standard GATE textbooks.",
-      "Formula Sheets|Standard Books|Cheat Sheets",
+      "Mock Interviews",
+      "Choose a target role, answer technical questions by voice or text and review feedback on your responses.",
+      "Role Practice|Voice|Feedback",
     ],
     [
       data[5][2],
@@ -298,10 +298,10 @@ export function mountLanding(root, navigate, signedIn) {
     ],
     [
       "AI Research Suite",
-      "Discover and synthesize research papers, explore computer science topics in depth, and generate literature reviews using live AI summarization.",
-      "Paper Discovery|AI Synthesis|Literature Review",
+      "Read a paper section by section. Examine its equations and benchmark tables to see what the authors measured.",
+      "Papers|Equations|Benchmarks",
     ],
-    [data[6][2], data[6][3], "Live Analytics Dashboard"],
+    [data[6][2], data[6][3], "Interview feedback"],
   ];
   const onboarding = [
     [
@@ -310,42 +310,42 @@ export function mountLanding(root, navigate, signedIn) {
     ],
     [
       "Explore Your Dashboard",
-      "Access your personalized GATE CS preparation hub with subjects, topics, and AI tools ready to go.",
+      "Pick a lesson, explore a community discussion or open a project you want to work on.",
     ],
     [
       "Upload Study Material",
       "Add your own notes and PDFs. The AI reads and indexes your documents to include them in answers.",
     ],
     [
-      "Learn, Practice & Revise",
-      "Work through the syllabus, solve PYQs, ask the AI tutor tough questions, and run weekly mock tests.",
+      "Put an idea to work",
+      "Run a code example, plan a project milestone or practise explaining a solution in an interview.",
     ],
-    ["Track Your Progress", data[6][3]],
+    ["Review your practice", data[6][3]],
   ];
   const benefits = [
     [
-      "Gemini-Powered AI Tutor",
-      "Instant, deeply accurate explanations for any GATE CS concept, algorithm, or previous-year question.",
+      "A tutor for follow-ups",
+      "Ask for a simpler example, a diagram or a walkthrough of the step you missed.",
     ],
     [
-      "pgvector RAG Architecture",
-      "Retrieval-Augmented Generation pulls verified answers from GATE papers and your own uploaded notes.",
+      "Your own notes",
+      "Upload your lecture notes and ask about the notation your professor used.",
     ],
     [
-      "1,280+ Official Questions",
-      "Complete PYQ bank from 2012 to 2026 with section-wise breakdown, accuracy tracking, and official keys.",
+      "A closer look at code",
+      "Explore a GitHub repository and turn a large project into smaller milestones.",
     ],
     [
-      "Live Analytics Dashboard",
-      "Subject accuracy, improvement trend, time management breakdown, and AIR percentile predictions.",
+      "Interview feedback",
+      "Practise describing a project and review how clearly you explained your technical choices.",
     ],
     [
-      "Smart Spaced Repetition",
-      "Scientifically designed revision planner ensures you review topics at their optimal forgetting-curve intervals.",
+      "Revision that fits",
+      "Schedule another look at a topic and use flashcards to test what you remember.",
     ],
     [
-      "Cross-Platform Companion",
-      "Web, Windows desktop app, and Android APK. Study at your desk or revise on your phone between classes.",
+      "A CS community",
+      "Share a question, follow the replies and see how others approached the same problem.",
     ],
   ];
   const chips = (s) =>
@@ -365,7 +365,7 @@ export function mountLanding(root, navigate, signedIn) {
     ),
   ];
   slides.push(
-    `<div class="sheet"><div><strong>About the Platform</strong><h2>${about[0][0]}</h2></div><div><p>${about[0][1]}</p><p>Unlike generic AI tools, My Assistant understands GATE CS deeply. It retrieves answers from a pgvector database of official GATE questions and standard textbooks using Retrieval-Augmented Generation — so every explanation is grounded in verified content.</p>${chips("GATE-Specific Answers|Instant AI Responses|Secure & Private|Web + Mobile + Desktop")}</div></div>`,
+    `<div class="sheet"><div><strong>About the Platform</strong><h2>${about[0][0]}</h2></div><div><p>${about[0][1]}</p><p>Try the idea in code, look at how a GitHub project handles it, then practise explaining your choice in a mock interview.</p>${chips("AI Tutoring|Projects|Research|Interview Practice")}</div></div>`,
     `<div class="sheet"><div><strong>About the Platform</strong><h2>${about[1][0]}</h2><p>${about[1][1]}</p></div>${$(".stats").outerHTML.replace("PYQ Coverage", "PYQ Paper Coverage")}</div>`,
   );
   function group(label, title, desc, items, n) {
@@ -384,22 +384,22 @@ export function mountLanding(root, navigate, signedIn) {
   }
   const suite = group(
     "Complete Feature Suite",
-    "Everything for Your GATE CS Journey",
-    "Nine powerful modules working together to cover every aspect of GATE Computer Science preparation — from conceptual learning to timed exam simulation.",
+    "What are you working on today?",
+    "Choose a tool for your next lecture, project, research paper, GATE practice session or interview.",
     features,
     features.length,
   );
   const how = group(
     "Simple Onboarding",
-    "Start Preparing in Minutes",
-    "Getting started is straightforward. Sign in and your intelligent preparation companion is ready within seconds.",
+    "Start with one question",
+    "Bring a problem from class, a PDF or a repository you want to understand.",
     onboarding,
     onboarding.length,
   );
   const why = group(
-    "Competitive Advantage",
-    "Why Aspirants Choose My Assistant",
-    "Purpose-built for GATE Computer Science, not a generic AI assistant with a GATE theme.",
+    "Why Choose Us",
+    "Why use My Assistant?",
+    "Follow a topic from your notes to a working example, then see how well you can explain it.",
     benefits,
     benefits.length,
   );
@@ -414,7 +414,7 @@ export function mountLanding(root, navigate, signedIn) {
     <div class="orbit-inner" role="contentinfo">
       <div class="orbit-cta">
         <canvas aria-hidden="true"></canvas>
-        <h2><span>Ready for GATE CS?</span><i>Start for Free.</i></h2>
+        <h2><span>What will you explore?</span><i>Start for Free.</i></h2>
         <div class="orbit-actions">
           <a href="/login">Get Started Free ${arrow}</a>
           ${signedIn ? '<a href="/home">Open Home</a>' : '<a href="/login">Sign In</a>'}
@@ -438,11 +438,11 @@ export function mountLanding(root, navigate, signedIn) {
         <div><b>Powered by</b><span>Gemini 2.5 Flash</span><span>pgvector RAG</span><span>Firebase Auth</span></div>
         <div>
           <div class="orbit-brand"><img width="36" height="36" src="${logo}" alt="">My Assistant</div>
-          An AI-powered GATE Computer Science preparation platform combining intelligent tutoring, PYQ practice, spaced revision, and document-indexed RAG answers.
+          An AI companion for studying computer science, building projects, exploring research and preparing for GATE CS and technical interviews.
         </div>
       </div>
       <div class="orbit-credits">
-        <span>&copy; ${new Date().getFullYear()} My Assistant &ndash; GATE CS Aspirant. All rights reserved.</span>
+        <span>&copy; ${new Date().getFullYear()} My Assistant. All rights reserved.</span>
         <span>Done by Etcherala Revanth Rao and Vandana</span>
         <button data-action="home" aria-label="Back to top">${arrow}</button>
       </div>
@@ -453,7 +453,7 @@ export function mountLanding(root, navigate, signedIn) {
     "AI Chat",
     "Study tour",
     "About the Platform",
-    "Gemini-Powered Tutor",
+    "AI Tutor",
     "Features",
     "How it Works",
     "Why Choose Us",
