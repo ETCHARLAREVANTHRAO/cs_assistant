@@ -177,7 +177,7 @@ export default function ExamPlayer({ attempt, onSubmitted }: Props) {
         <Text style={styles.infoText}>Question Type: {currentQ.question_type}</Text>
         <Text style={styles.infoText}>
           <Text style={{ color: c.answered, fontWeight: '700' }}>+{currentQ.marks}</Text>
-          {currentQ.negative_marking > 0 && <Text style={{ color: c.notAnswered, fontWeight: '700' }}> / -{currentQ.negative_marking}</Text>}
+          {currentQ.negative_marking > 0 && <Text style={{ color: c.notAnswered, fontWeight: '700' }}> / -{currentQ.question_type === 'MCQ' ? currentQ.marks + '/3' : currentQ.negative_marking}</Text>}
         </Text>
       </View>
 

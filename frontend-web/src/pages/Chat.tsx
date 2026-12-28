@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, NavLink, useSearchParams } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import MyDocsPanel from '../components/MyDocsPanel';
 import {
@@ -13,6 +13,11 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { FormattedMessage } from '../components/FormattedMessage';
 import { RoadmapCard } from '../components/RoadmapCard';
+
+import { Composer } from './chat/Composer';
+import { LearningCards, QuickActions, Welcome } from './chat/Dashboard';
+import { Wave } from './chat/Wave';
+import './chat/chat.css';
 
 interface ChatMessage {
   id: string;
@@ -29,9 +34,24 @@ const KNOWLEDGE_MODES: Array<{
   icon: string;
   desc: string;
 }> = [
-  { key: 'hybrid', label: 'Best Answer', icon: 'auto_awesome', desc: 'Combines official GATE PYQ library + your personal notes' },
-  { key: 'server', label: 'GATE Library', icon: 'verified', desc: '15+ years of verified GATE CSE questions and answer keys' },
-  { key: 'local', label: 'My Docs', icon: 'folder_shared', desc: 'Strictly searches your uploaded PDFs, DOCX, and lecture notes' },
+  {
+    key: 'hybrid',
+    label: 'Best Answer',
+    icon: 'auto_awesome',
+    desc: 'Combines official GATE PYQ library + your personal notes',
+  },
+  {
+    key: 'server',
+    label: 'GATE Library',
+    icon: 'verified',
+    desc: '15+ years of verified GATE CSE questions and answer keys',
+  },
+  {
+    key: 'local',
+    label: 'My Docs',
+    icon: 'folder_shared',
+    desc: 'Strictly searches your uploaded PDFs, DOCX, and lecture notes',
+  },
 ];
 
 const AI_ENGINES: Array<{
@@ -64,35 +84,40 @@ const GATE_QUICK_PROMPTS: QuickPrompt[] = [
     icon: 'memory',
     tag: 'Virtual Memory & Deadlocks',
     color: 'from-purple-500/10 to-pink-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400',
-    prompt: 'How does Multi-level Paging reduce page table size? Calculate physical address translation for a 32-bit system.',
+    prompt:
+      'How does Multi-level Paging reduce page table size? Calculate physical address translation for a 32-bit system.',
   },
   {
     subject: 'Computer Networks',
     icon: 'lan',
     tag: 'TCP/IP & Routing',
     color: 'from-emerald-500/10 to-teal-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
-    prompt: 'Compare Slow Start and Congestion Avoidance algorithms in TCP Reno with sliding window diagram explanations.',
+    prompt:
+      'Compare Slow Start and Congestion Avoidance algorithms in TCP Reno with sliding window diagram explanations.',
   },
   {
     subject: 'DBMS',
     icon: 'database',
     tag: 'Normalization & SQL',
     color: 'from-amber-500/10 to-orange-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400',
-    prompt: 'Given relation R(A,B,C,D,E) with FDs, test whether it is in 3NF or BCNF and explain lossless join decomposition.',
+    prompt:
+      'Given relation R(A,B,C,D,E) with FDs, test whether it is in 3NF or BCNF and explain lossless join decomposition.',
   },
   {
     subject: 'Theory of Computation',
     icon: 'auto_graph',
     tag: 'DFA, NFA & Decidability',
     color: 'from-cyan-500/10 to-sky-500/10 border-cyan-500/20 text-cyan-600 dark:text-cyan-400',
-    prompt: 'Give the step-by-step procedure to minimize a DFA using Myhill-Nerode table filling method with an example.',
+    prompt:
+      'Give the step-by-step procedure to minimize a DFA using Myhill-Nerode table filling method with an example.',
   },
   {
     subject: 'Computer Organization',
     icon: 'developer_board',
     tag: 'Pipelines & Cache',
     color: 'from-rose-500/10 to-red-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400',
-    prompt: 'Calculate CPI and speedup of a 5-stage instruction pipeline considering branch penalties and data hazards.',
+    prompt:
+      'Calculate CPI and speedup of a 5-stage instruction pipeline considering branch penalties and data hazards.',
   },
 ];
 
@@ -102,11 +127,11 @@ export default function Chat() {
 }
 
 function ChatWorkspace({ userId }: { userId: string }) {
+  const { currentUser } = useAuth();
+  const [startIndex, setStartIndex] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
   const isDesktopApp = window.location.protocol === 'file:';
-  const availableEngines = isDesktopApp
-    ? AI_ENGINES
-    : AI_ENGINES.filter((engine) => engine.key === 'cloud');
+  const availableEngines = isDesktopApp ? AI_ENGINES : AI_ENGINES.filter((engine) => engine.key === 'cloud');
 
   const storageKey = `chatHistory:${userId}`;
   const docsStorageKey = `chatInactiveDocs:${userId}`;
@@ -140,10 +165,10 @@ function ChatWorkspace({ userId }: { userId: string }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const docsToggleRef = useRef<HTMLButtonElement>(null);
-  const activeDocNames = docs.filter(({ filename }) => !inactiveNames.includes(filename)).map(({ filename }) => filename);
-  const selection = docsError ? []
-    : docs.length === 0 && knowledgeMode === 'server' ? undefined
-      : activeDocNames;
+  const activeDocNames = docs
+    .filter(({ filename }) => !inactiveNames.includes(filename))
+    .map(({ filename }) => filename);
+  const selection = docsError ? [] : docs.length === 0 && knowledgeMode === 'server' ? undefined : activeDocNames;
   const generalOnly = selection?.length === 0;
 
   useEffect(() => {
@@ -165,9 +190,15 @@ function ChatWorkspace({ userId }: { userId: string }) {
     getDocuments(true)
       .then((result) => {
         if (!cancelled) {
-          setDocs(result.document_details?.length ? result.document_details : result.documents.map((filename) => ({
-            filename, size_bytes: null, chunks: null,
-          })));
+          setDocs(
+            result.document_details?.length
+              ? result.document_details
+              : result.documents.map((filename) => ({
+                  filename,
+                  size_bytes: null,
+                  chunks: null,
+                })),
+          );
         }
       })
       .catch((error) => {
@@ -176,12 +207,15 @@ function ChatWorkspace({ userId }: { userId: string }) {
       .finally(() => {
         if (!cancelled) setDocsLoading(false);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [docsAttempt]);
 
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, loading]);
+    const feed = scrollRef.current;
+    if (feed) feed.scrollTop = feed.scrollHeight;
+  }, [messages, loading, startIndex]);
 
   useEffect(() => {
     const prompt = searchParams.get('prompt');
@@ -236,7 +270,8 @@ function ChatWorkspace({ userId }: { userId: string }) {
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err: any) {
-      const detail = err?.response?.data?.detail || 'Could not complete AI retrieval. Please verify your connection or retry.';
+      const detail =
+        err?.response?.data?.detail || 'Could not complete AI retrieval. Please verify your connection or retry.';
       setMessages((prev) => [
         ...prev,
         {
@@ -252,7 +287,7 @@ function ChatWorkspace({ userId }: { userId: string }) {
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (!e.nativeEvent.isComposing && e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
@@ -260,6 +295,7 @@ function ChatWorkspace({ userId }: { userId: string }) {
 
   const clearChat = () => {
     if (window.confirm('Clear all conversation history?')) {
+      setStartIndex(0);
       setMessages([]);
       localStorage.removeItem(storageKey);
     }
@@ -271,14 +307,12 @@ function ChatWorkspace({ userId }: { userId: string }) {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-<<<<<<< HEAD
-  return (
-    <Layout activePage="chat" title="AI Tutor & Research Assistant">
-      <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100">
-=======
   function handleDocumentUpload(doc: DocumentDetails) {
-    setDocs((previous) => [...previous.filter((item) => item.filename !== doc.filename), doc]
-      .sort((first, second) => first.filename.localeCompare(second.filename)));
+    setDocs((previous) =>
+      [...previous.filter((item) => item.filename !== doc.filename), doc].sort((first, second) =>
+        first.filename.localeCompare(second.filename),
+      ),
+    );
     setInactiveNames((names) => names.filter((name) => name !== doc.filename));
   }
 
@@ -287,254 +321,126 @@ function ChatWorkspace({ userId }: { userId: string }) {
     setInactiveNames((names) => names.filter((name) => name !== filename));
   }
 
-  const docsStatus = aiEngine === 'desktop-local' ? 'The offline model uses its own knowledge.'
-    : generalOnly ? 'Chat uses general knowledge while no documents are active.'
-    : knowledgeMode === 'server' && docs.length > 0
-      ? 'GATE Library mode searches the shared library. Choose My Docs or Best Answer to use these files.'
-      : '';
+  const docsStatus =
+    aiEngine === 'desktop-local'
+      ? 'The offline model uses its own knowledge.'
+      : generalOnly
+        ? 'Chat uses general knowledge while no documents are active.'
+        : knowledgeMode === 'server' && docs.length > 0
+          ? 'GATE Library mode searches the shared library. Choose My Docs or Best Answer to use these files.'
+          : '';
+
+  const reading = messages.length > startIndex || loading;
+  const workspace = useRef<HTMLDivElement>(null);
+  const previous = useRef<DOMRect | null>(null);
+
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const root = workspace.current;
+    if (!viewport || !root) return;
+    const fit = () => {
+      if (viewport.scale !== 1) return;
+      const available = viewport.height + viewport.offsetTop - root.getBoundingClientRect().top;
+      root.style.maxHeight = Math.max(180, available) + 'px';
+    };
+    fit();
+    viewport.addEventListener('resize', fit);
+    viewport.addEventListener('scroll', fit);
+    return () => {
+      viewport.removeEventListener('resize', fit);
+      viewport.removeEventListener('scroll', fit);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const root = workspace.current;
+    if (!root) return;
+    const composer = root.querySelector<HTMLElement>('.cs-composer')!;
+    const update = () => {
+      previous.current = composer.getBoundingClientRect();
+    };
+    const old = previous.current;
+    update();
+    if (old && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const dy = old.top - composer.getBoundingClientRect().top;
+      composer.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], {
+        duration: 420,
+        easing: 'cubic-bezier(.2,.75,.2,1)',
+      });
+    }
+    const resize = new ResizeObserver(update);
+    resize.observe(root);
+    resize.observe(composer);
+    root.addEventListener('scroll', update);
+    return () => {
+      resize.disconnect();
+      root.removeEventListener('scroll', update);
+    };
+  }, [reading]);
 
   const conversation = (
-    <div className="relative flex h-full min-w-0 flex-1 flex-col bg-[#f8fafc] text-slate-800 dark:bg-[#07080e] dark:text-slate-100">
->>>>>>> develop
-        {/* Top Control Bar: Knowledge Mode & AI Engine Selector */}
-        <div className="px-3 sm:px-4 md:px-8 py-2.5 bg-white/90 dark:bg-[#0c0d18]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2 shrink-0 z-10">
-          {/* Knowledge Source Mode Pills */}
-<<<<<<< HEAD
-          <nav aria-label="Assistant destinations" className="flex w-full sm:w-auto max-w-full min-w-0 items-center gap-1 overflow-x-auto bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
-            <NavLink to="/chat" end className={({ isActive }) => `flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${isActive ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-              <span className="material-symbols-outlined text-[15px]">auto_awesome</span>
-              <span>Best Answer</span>
-            </NavLink>
-            <NavLink to="/pyq" className={({ isActive }) => `flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${isActive ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-              <span className="material-symbols-outlined text-[15px]">verified</span>
-              <span>GATE Library</span>
-            </NavLink>
-            <NavLink to="/documents" className={({ isActive }) => `flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${isActive ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-              <span className="material-symbols-outlined text-[15px]">folder_shared</span>
-              <span>My Docs</span>
-            </NavLink>
-          </nav>
+    <div ref={workspace} className={'cs-chat ' + (reading ? 'cs-reading' : 'cs-home')}>
+      <Wave reading={reading} />
+      <div className="cs-tools">
+        <button
+          onClick={() => setDocsOpen((open) => !open)}
+          aria-expanded={docsOpen}
+          aria-controls="my-docs-panel"
+        >
+          My Docs
+        </button>
+        {availableEngines.length > 1 && (
+          <select
+            value={aiEngine}
+            onChange={(e) => setAiEngine(e.target.value as AIEngine)}
+            className="text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          >
+            {availableEngines.map((e) => (
+              <option key={e.key} value={e.key}>
+                {e.label}
+              </option>
+            ))}
+          </select>
+        )}
 
-          {/* Right Utilities: Engine Selector & Clear History */}
-          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto">
-            <label className="sr-only" htmlFor="assistant-answer-source">AI answer source</label>
-            <select
-              id="assistant-answer-source"
-              value={knowledgeMode}
-              onChange={(e) => setKnowledgeMode(e.target.value as KnowledgeMode)}
-              title={KNOWLEDGE_MODES.find((mode) => mode.key === knowledgeMode)?.desc}
-              className="max-w-[11rem] text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            >
-              <option value="hybrid">Answer source: Best Answer</option>
-              <option value="server">Answer source: GATE Library</option>
-              <option value="local">Answer source: My Docs</option>
-            </select>
-=======
-          <div className="flex min-w-0 flex-wrap items-center gap-1 bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
-            {KNOWLEDGE_MODES.map((mode) => {
-              const active = knowledgeMode === mode.key;
-              return (
-                <button
-                  key={mode.key}
-                  onClick={() => setKnowledgeMode(mode.key)}
-                  title={mode.desc}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-200 ${
-                    active
-                      ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm shadow-indigo-500/10'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[15px]">{mode.icon}</span>
-                  <span>{mode.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right Utilities: Engine Selector & Clear History */}
-          <div className="flex items-center gap-2 ml-auto">
-            <button
-              ref={docsToggleRef}
-              type="button"
-              aria-controls="my-docs-panel"
-              aria-expanded={docsOpen}
-              onClick={() => setDocsOpen((open) => !open)}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
-            >
-              <span className="material-symbols-outlined text-[17px]" aria-hidden="true">folder_open</span>
-              My Docs
-            </button>
->>>>>>> develop
-            {availableEngines.length > 1 && (
-              <select
-                value={aiEngine}
-                onChange={(e) => setAiEngine(e.target.value as AIEngine)}
-                className="text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              >
-                {availableEngines.map((e) => (
-                  <option key={e.key} value={e.key}>
-                    {e.label}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {messages.length > 0 && (
-              <button
-                onClick={clearChat}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
-                title="Clear current session"
-              >
-                <span className="material-symbols-outlined text-[15px]">delete_sweep</span>
-                <span className="hidden sm:inline">Clear Chat</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Scrollable Conversation Canvas */}
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-3 sm:px-4 md:px-8 pb-5 pt-4">
-          <div className="w-full max-w-4xl mx-auto space-y-6">
-            {/* FIRST SCREEN: Resq.io Inspired Welcome Experience */}
-            {messages.length === 0 && !loading && (
-              <div className="space-y-6 sm:space-y-8 py-2 sm:py-6">
-                {/* Hero Showcase Card with Radiant Ambient Beam */}
-                <div className="relative rounded-2xl sm:rounded-3xl p-4 sm:p-10 resq-hero-dark text-white shadow-2xl shadow-indigo-950/30 border border-indigo-500/20 overflow-hidden">
-                  {/* Resq Beam Light Elements */}
-                  <div className="resq-beam" />
-                  <div className="resq-beam-right" />
-                  <div className="absolute inset-0 resq-stardust opacity-20 pointer-events-none" />
-
-                  <div className="relative z-10 min-w-0 max-w-2xl space-y-4">
-                    {/* Badge */}
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-indigo-200">
-                      <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
-                      <span>GATE Computer Science 2026 AI Assistant</span>
-                    </div>
-
-                    {/* Main Headline */}
-                    <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight break-words gradient-text">
-                      Master Complex CS Concepts with Instant AI Clarity
-                    </h1>
-
-                    {/* Subtitle */}
-                    <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-                      Ask anything across 15+ years of verified GATE CS papers, standardized university lecture notes, or your personal uploaded documents.
-                    </p>
-
-                    {/* Quick CTA Actions */}
-                    <div className="pt-2 flex flex-wrap items-center gap-3">
-                      <Link
-                        to="/learning"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 text-white font-semibold text-xs shadow-lg shadow-indigo-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
-                      >
-                        <span className="material-symbols-outlined text-[17px]">school</span>
-                        <span>Explore Full Syllabus</span>
-                      </Link>
-                      <Link
-                        to="/pyq"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 text-white font-semibold text-xs transition-all"
-                      >
-                        <span className="material-symbols-outlined text-[17px]">history_edu</span>
-                        <span>Solve PYQs (2012–2026)</span>
-                      </Link>
-                    </div>
-                  </div>
-
-                  {/* Floating Live Metrics Preview Card (Resq Dashboard Preview) */}
-                  <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-white/10 grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 relative z-10">
-                    <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
-                      <div className="flex items-center gap-2 text-indigo-400 text-xs font-medium">
-                        <span className="material-symbols-outlined text-[16px]">library_books</span>
-                        <span>GATE Library</span>
-                      </div>
-                      <p className="text-lg font-bold text-white mt-1">1,280+ Qs</p>
-                      <p className="text-[10px] text-slate-400">Verified official keys</p>
-                    </div>
-
-                    <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
-                      <div className="flex items-center gap-2 text-emerald-400 text-xs font-medium">
-                        <span className="material-symbols-outlined text-[16px]">psychology</span>
-                        <span>RAG Engine</span>
-                      </div>
-                      <p className="text-lg font-bold text-white mt-1">Supabase pgvector</p>
-                      <p className="text-[10px] text-slate-400">FastEmbed ONNX 384d</p>
-                    </div>
-
-                    <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
-                      <div className="flex items-center gap-2 text-purple-400 text-xs font-medium">
-                        <span className="material-symbols-outlined text-[16px]">layers</span>
-                        <span>Subjects Covered</span>
-                      </div>
-                      <p className="text-lg font-bold text-white mt-1">10 Core Subjects</p>
-                      <p className="text-[10px] text-slate-400">Algorithms to TOC</p>
-                    </div>
-
-                    <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
-                      <div className="flex items-center gap-2 text-cyan-400 text-xs font-medium">
-                        <span className="material-symbols-outlined text-[16px]">speed</span>
-                        <span>Inference</span>
-                      </div>
-                      <p className="text-lg font-bold text-white mt-1">&lt; 1.5s Response</p>
-                      <p className="text-[10px] text-slate-400">Ultra-low latency</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Subject Quick Starters (Resq Structured Cards) */}
-                <div className="space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <div>
-                      <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Suggested Study Prompts &amp; High-Yield Topics
-                      </h2>
-                      <p className="text-xs text-slate-400 dark:text-slate-500">
-                        Click any prompt to instantly query the GATE AI Knowledge Base
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {GATE_QUICK_PROMPTS.map((item, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => handleSend(item.prompt)}
-                        className="group text-left p-4 rounded-2xl bg-white dark:bg-[#0f111e] border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-500/50 dark:hover:border-indigo-500/50 shadow-sm hover:shadow-md hover:shadow-indigo-500/5 transition-all duration-200 relative overflow-hidden"
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                          <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-[18px] text-indigo-500">
-                              {item.icon}
-                            </span>
-                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                              {item.subject}
-                            </span>
-                          </div>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-                            {item.tag}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2 group-hover:text-slate-900 dark:group-hover:text-slate-100 transition-colors">
-                          {item.prompt}
-                        </p>
-                        <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <span>Run prompt</span>
-                          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
+        {reading && (
+          <button
+            disabled={loading}
+            onClick={() => {
+              setStartIndex(messages.length);
+              setInput('');
+            }}
+          >
+            New chat
+          </button>
+        )}
+        {startIndex > 0 && <button onClick={() => setStartIndex(0)}>Show history</button>}
+        {messages.length > 0 && (
+          <button
+            onClick={clearChat}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+            title="Clear current session"
+          >
+            <span className="material-symbols-outlined text-[15px]">delete_sweep</span>
+            <span className="hidden sm:inline">Clear Chat</span>
+          </button>
+        )}
+      </div>
+      <div className="cs-greeting" aria-hidden={reading}>
+        <Welcome
+          name={currentUser?.displayName?.trim().split(/\s+/)[0] || currentUser?.email?.split('@')[0] || ''}
+        />
+      </div>
+      {reading && (
+        <div className="cs-feed" ref={scrollRef} role="log" aria-label="Conversation">
+          <div className="w-full max-w-3xl mx-auto space-y-6">
             {/* Conversation Messages */}
-            {messages.map((msg) => {
+            {messages.slice(startIndex).map((msg) => {
               if (msg.role === 'user') {
                 return (
                   <div key={msg.id} className="flex justify-end w-full group">
                     <div className="max-w-[85%] sm:max-w-[75%] space-y-1">
-                      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-3xl rounded-tr-md px-5 py-3.5 shadow-md shadow-indigo-500/15">
+                      <div className="cs-question text-white rounded-3xl rounded-tr-md px-5 py-3.5 shadow-md shadow-indigo-500/15">
                         <p className="text-[14px] leading-relaxed whitespace-pre-wrap font-medium">
                           {msg.content}
                         </p>
@@ -565,7 +471,7 @@ function ChatWorkspace({ userId }: { userId: string }) {
                 <div key={msg.id} className="flex justify-start w-full group">
                   <div className="max-w-[95%] sm:max-w-[88%] space-y-2">
                     {/* Assistant Card with Subtle Border and Glow */}
-                    <div className="bg-white dark:bg-[#101220] rounded-3xl rounded-tl-md border border-slate-200/90 dark:border-slate-800/90 shadow-sm p-5 sm:p-6 space-y-4">
+                    <div className="cs-answer rounded-3xl rounded-tl-md border border-slate-200/90 dark:border-slate-800/90 shadow-sm p-5 sm:p-6 space-y-4">
                       {/* Top Header with Model Info & Actions */}
                       <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/60">
                         <div className="flex items-center gap-2">
@@ -593,7 +499,9 @@ function ChatWorkspace({ userId }: { userId: string }) {
                       {msg.sources && msg.sources.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/60">
                           <span className="material-symbols-outlined text-[14px] text-indigo-500">menu_book</span>
-                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Sources:</span>
+                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            Sources:
+                          </span>
                           {msg.sources.map((src, idx) => (
                             <span
                               key={idx}
@@ -610,17 +518,12 @@ function ChatWorkspace({ userId }: { userId: string }) {
 
                       {/* Concept Roadmap for Academic Subjects */}
                       {msg.roadmap && (
-                        <RoadmapCard
-                          roadmap={msg.roadmap}
-                          onSelectPrompt={(prompt) => handleSend(prompt)}
-                        />
+                        <RoadmapCard roadmap={msg.roadmap} onSelectPrompt={(prompt) => handleSend(prompt)} />
                       )}
 
                       {/* Timestamp */}
                       {msg.timestamp && (
-                        <div className="text-[10px] text-slate-400 pt-1">
-                          Generated at {msg.timestamp}
-                        </div>
+                        <div className="text-[10px] text-slate-400 pt-1">Generated at {msg.timestamp}</div>
                       )}
                     </div>
                   </div>
@@ -632,52 +535,198 @@ function ChatWorkspace({ userId }: { userId: string }) {
             {loading && (
               <div className="flex justify-start">
                 <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900 shadow-md text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                  <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+                  <span className="w-2 h-2 rounded-full bg-indigo-500 cs-thinking" />
                   <span>Synthesizing answer from knowledge base...</span>
                 </div>
               </div>
             )}
-
-            <div ref={scrollRef} />
           </div>
         </div>
-
-        {/* Floating Input Dock (Resq Glass Style) */}
-        <div className="shrink-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2 sm:px-4 sm:pb-4 md:px-6 bg-[#f8fafc] dark:bg-[#07080e]">
-          <div className="w-full max-w-3xl mx-auto pointer-events-auto">
-            <div className="relative rounded-2xl bg-white/95 dark:bg-[#111322]/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-xl shadow-indigo-950/10 p-2 space-y-2">
-              {/* Text Input Area */}
-              <div className="flex items-end gap-2 px-2 pt-1">
-                <textarea
-                  ref={textareaRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  rows={2}
-                  placeholder="Ask any GATE CS doubt, theorem, recurrence, or search your notes... (Press Enter to send)"
-                  aria-label="Ask the GATE CS assistant"
-                  className="w-full min-w-0 resize-none bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none max-h-32 leading-relaxed"
-                />
-                <button
-                  onClick={() => handleSend()}
-                  disabled={!input.trim() || loading || (aiEngine === 'cloud' && docsLoading)}
-                  className="shrink-0 p-2.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95 transition-all shadow-md shadow-indigo-500/20"
-                >
-                  <span className="material-symbols-outlined text-[19px]">send</span>
-                </button>
+      )}
+      <Composer
+        field={textareaRef}
+        input={input}
+        change={setInput}
+        onKeyDown={handleKeyDown}
+        send={() => handleSend()}
+        disabled={!input.trim() || loading || (aiEngine === 'cloud' && docsLoading)}
+        mode={knowledgeMode}
+        modes={KNOWLEDGE_MODES}
+        select={setKnowledgeMode}
+        status={
+          aiEngine === 'desktop-local'
+            ? 'Offline model'
+            : docsLoading
+              ? 'Loading documents…'
+              : generalOnly
+                ? 'General knowledge'
+                : (KNOWLEDGE_MODES.find((m) => m.key === knowledgeMode)?.label ?? '')
+        }
+        tools={
+          <button
+            className="cs-attach"
+            ref={docsToggleRef}
+            type="button"
+            aria-label="Attach files via My Docs"
+            title="Upload files in My Docs"
+            aria-controls="my-docs-panel"
+            aria-expanded={docsOpen}
+            onClick={() => {
+              setDocsOpen(true);
+              if (!docsLoading && !docsError)
+                workspace.current?.parentElement
+                  ?.querySelector<HTMLInputElement>('#my-docs-panel input[type=file]')
+                  ?.click();
+            }}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M21 11 12 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8" />
+            </svg>
+          </button>
+        }
+      />
+      {!reading && (
+        <div className="cs-dashboard">
+          <QuickActions
+            explain={() => {
+              if (!input.trim()) setInput('Explain ');
+              textareaRef.current?.focus();
+            }}
+          />
+          <LearningCards />
+          <details className="cs-extras">
+            <summary>Suggested Study Prompts &amp; High-Yield Topics</summary>
+            {/* Subject Quick Starters (Resq Structured Cards) */}
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                <div>
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Suggested Study Prompts &amp; High-Yield Topics
+                  </h2>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">
+                    Click any prompt to instantly query the GATE AI Knowledge Base
+                  </p>
+                </div>
               </div>
 
-              {/* Bottom Badges */}
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-2 pt-1 pb-0.5 border-t border-slate-100 dark:border-slate-800/60 text-[11px] text-slate-500 dark:text-slate-400">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>{aiEngine === 'desktop-local' ? 'Offline model' : docsLoading ? 'Loading documents…' : generalOnly ? 'General knowledge' : KNOWLEDGE_MODES.find((m) => m.key === knowledgeMode)?.label}</span>
-                </div>
-                <span>Shift + Enter for new line</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {GATE_QUICK_PROMPTS.map((item, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleSend(item.prompt)}
+                    className="group text-left p-4 rounded-2xl bg-white dark:bg-[#0f111e] border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-500/50 dark:hover:border-indigo-500/50 shadow-sm hover:shadow-md hover:shadow-indigo-500/5 transition-all duration-200 relative overflow-hidden"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[18px] text-indigo-500">{item.icon}</span>
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          {item.subject}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2 group-hover:text-slate-900 dark:group-hover:text-slate-100 transition-colors">
+                      {item.prompt}
+                    </p>
+                    <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span>Run prompt</span>
+                      <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    </div>
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
+
+            <div className="cs-info">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-indigo-200">
+                  <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
+                  <span>GATE Computer Science 2026 AI Assistant</span>
+                </div>
+
+                {/* Main Headline */}
+                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight break-words gradient-text">
+                  Master Complex CS Concepts with Instant AI Clarity
+                </h1>
+
+                {/* Subtitle */}
+                <p className="text-sm sm:text-base text-inherit leading-relaxed font-normal">
+                  Ask anything across 15+ years of verified GATE CS papers, standardized university lecture notes,
+                  or your personal uploaded documents.
+                </p>
+
+                {/* Quick CTA Actions */}
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/learning"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 text-inherit font-semibold text-xs shadow-lg shadow-indigo-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                  >
+                    <span className="material-symbols-outlined text-[17px]">school</span>
+                    <span>Explore Full Syllabus</span>
+                  </Link>
+                  <Link
+                    to="/pyq"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 text-inherit font-semibold text-xs transition-all"
+                  >
+                    <span className="material-symbols-outlined text-[17px]">history_edu</span>
+                    <span>Solve PYQs (2012–2026)</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Floating Live Metrics Preview Card (Resq Dashboard Preview) */}
+              <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-white/10 grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 relative z-10">
+                <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+                  <div className="flex items-center gap-2 text-indigo-400 text-xs font-medium">
+                    <span className="material-symbols-outlined text-[16px]">library_books</span>
+                    <span>GATE Library</span>
+                  </div>
+                  <p className="text-lg font-bold text-inherit mt-1">1,280+ Qs</p>
+                  <p className="text-[10px] text-slate-400">Verified official keys</p>
+                </div>
+
+                <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+                  <div className="flex items-center gap-2 text-emerald-400 text-xs font-medium">
+                    <span className="material-symbols-outlined text-[16px]">psychology</span>
+                    <span>RAG Engine</span>
+                  </div>
+                  <p className="text-lg font-bold text-inherit mt-1">Supabase pgvector</p>
+                  <p className="text-[10px] text-slate-400">FastEmbed ONNX 384d</p>
+                </div>
+
+                <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+                  <div className="flex items-center gap-2 text-purple-400 text-xs font-medium">
+                    <span className="material-symbols-outlined text-[16px]">layers</span>
+                    <span>Subjects Covered</span>
+                  </div>
+                  <p className="text-lg font-bold text-inherit mt-1">10 Core Subjects</p>
+                  <p className="text-[10px] text-slate-400">Algorithms to TOC</p>
+                </div>
+
+                <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+                  <div className="flex items-center gap-2 text-cyan-400 text-xs font-medium">
+                    <span className="material-symbols-outlined text-[16px]">speed</span>
+                    <span>Inference</span>
+                  </div>
+                  <p className="text-lg font-bold text-inherit mt-1">&lt; 1.5s Response</p>
+                  <p className="text-[10px] text-slate-400">Ultra-low latency</p>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
+      )}
     </div>
   );
 

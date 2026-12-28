@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: './',
+  // Web history routes resolve assets from the deployment root. Electron overrides this with --base=./.
+  base: '/',
   plugins: [react()],
   server: {
     port: 3000,

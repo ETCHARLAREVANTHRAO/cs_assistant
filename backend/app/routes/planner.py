@@ -147,7 +147,10 @@ async def update_task(task_id: str, body: StudyPlanTaskUpdate, user_id: str = De
     now = _now_iso()
     if updates.get("completed") is True and not existing.get("completed"):
         updates["completed_at"] = now
-        firestore_service.update_study_streak_on_completion(user_id, existing.get("planned_date") or _today_key())
+        # Match the local calendar used by date.today() in the planner summary.
+        # Derive it from the recorded instant so midnight cannot split the writes.
+        completed_day = datetime.fromisoformat(now).astimezone().date()
+        firestore_service.update_study_streak_on_completion(user_id, completed_day.isoformat())
     elif updates.get("completed") is False:
         updates["completed_at"] = None
 

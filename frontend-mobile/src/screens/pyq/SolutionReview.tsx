@@ -70,7 +70,7 @@ export default function SolutionReview({ result, onBack }: Props) {
       </View>
 
       <View style={styles.infoBar}>
-        <Text style={styles.infoLabel}>{q.question_type} · +{q.marks}{q.negative_marking > 0 ? ` / -${q.negative_marking}` : ''}</Text>
+        <Text style={styles.infoLabel}>{q.question_type} · +{q.marks}{q.negative_marking > 0 ? ` / -${q.question_type === 'MCQ' && q.negative_marking === q.marks / 3 ? q.marks + '/3' : q.negative_marking}` : ''}</Text>
         <View style={[styles.statusPill, { backgroundColor: statusColor(q.status) }]}>
           <Text style={styles.statusPillText}>{q.status.replace('_', ' ').toUpperCase()}</Text>
         </View>

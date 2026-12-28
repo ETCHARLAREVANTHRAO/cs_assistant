@@ -1,0 +1,58 @@
+<div id="start" style="opacity: 0; pointer-events: none" hidden="">
+  <div class="ring"><img src="logo.png" alt="" /></div>
+  <strong>My Assistant</strong>
+  <div class="line"></div>
+  <button data-action="skip">Skip intro</button>
+</div>
+<header>
+  <button class="brand" data-action="home">
+    <img src="logo.png" alt="" />My Assistant
+  </button>
+  <nav>
+    <button data-action="features">Features</button
+    ><button data-action="onboarding">How it Works</button
+    ><button data-action="benefits">Why Choose Us</button>
+  </nav>
+  <div class="actions">
+    <a href="/login">Sign In</a
+    ><a class="primary" href="/login">Get Started Free</a>
+  </div>
+</header>
+<canvas aria-hidden="true"></canvas>
+<div id="steps" hidden></div>
+<main id="tour"></main>
+<div id="landing">
+  <div class="tag">Powered by Gemini 2.5 Flash • pgvector RAG</div>
+  <h1>Your Smarter Companion<br /><span>for GATE CS Preparation</span></h1>
+  <p>
+    An AI-powered learning platform that combines an intelligent chat tutor,
+    previous-year question practice, spaced-repetition revision planning, and
+    your personal study vault — all in one place.
+  </p>
+  <div class="actions">
+    <a class="primary" href="/login">Get Started Free ↗</a
+    ><a class="secondary" href="/login">Sign In</a>
+  </div>
+  <div class="stats">
+    <div>1,280+<small>Official GATE Questions</small></div>
+    <div>10<small>Core CS Subjects</small></div>
+    <div>2012–2026<small>PYQ Coverage</small></div>
+    <div>pgvector<small>RAG Architecture</small></div>
+  </div>
+</div>
+<footer>
+  <button data-action="back" id="back" style="visibility: hidden">← Back</button
+  ><span id="hint">Scroll to continue</span
+  ><button data-action="menu" id="count" aria-haspopup="dialog">
+    01 / 09　☰
+  </button>
+  <div id="line" style="width: 10%"></div>
+</footer>
+<dialog id="menu">
+  <button style="float: right" data-action="close">Close ×</button>
+  <h3>My Assistant</h3>
+  <div id="links"></div>
+  <hr />
+  <button data-action="replay">Replay intro</button
+  ><button id="motion" data-action="reduce">Reduce motion</button>
+</dialog>

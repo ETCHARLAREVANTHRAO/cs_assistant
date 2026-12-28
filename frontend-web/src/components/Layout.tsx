@@ -236,23 +236,11 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
     } catch {}
   }
 
-<<<<<<< HEAD
-  return (
-    <div className="app-shell-height flex w-full bg-[#f8fafc] dark:bg-[#07080e] text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden">
-      {/* Mobile Drawer Backdrop */}
-      {mobileMenuOpen && (
-        <div
-          onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 md:hidden transition-opacity duration-300"
-        />
-      )}
-=======
   useEffect(() => {
     const drawer = drawerRef.current;
     if (drawerOpen && drawer && !drawer.open) drawer.showModal();
     if (!drawerOpen && drawer?.open) drawer.close();
   }, [drawerOpen]);
->>>>>>> develop
 
   useEffect(() => {
     if (drawerOpen) collapseRef.current?.focus();
@@ -556,31 +544,6 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
           {children}
         </main>
 
-<<<<<<< HEAD
-        {/* Mobile Bottom Navigation Bar */}
-        <nav aria-label="Mobile navigation" className="md:hidden sticky bottom-0 z-40 bg-white/95 dark:bg-[#0c0d18]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-start overflow-x-auto py-1.5 px-2">
-          {MOBILE_NAV_ITEMS.map((item) => {
-            const active = item.key === activePage;
-            return (
-              <Link
-                key={item.key}
-                to={item.to}
-                className={`flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium transition-colors ${
-                  active
-                    ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <span className={`material-symbols-outlined text-[20px] ${active ? 'scale-110' : ''}`}>
-                  {item.icon}
-                </span>
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-=======
->>>>>>> develop
       </div>
     </div>
   );

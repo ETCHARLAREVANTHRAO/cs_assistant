@@ -67,7 +67,7 @@ export default function PYQReview() {
 
       <div className="flex items-center justify-between px-6 py-2 border-b border-border bg-surface shrink-0">
         <span className="font-label-md text-label-md text-on-surface-variant">
-          {q.question_type} &middot; +{q.marks} Marks{q.negative_marking > 0 ? ` / -${q.negative_marking}` : ''}
+          {q.question_type} &middot; +{q.marks} Marks{q.negative_marking > 0 ? ` / -${q.question_type === 'MCQ' && q.negative_marking === q.marks / 3 ? q.marks + '/3' : q.negative_marking}` : ''}
         </span>
         <span className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-bold text-white ${statusColor(q.status)}`}>
           {q.status.replace('_', ' ').toUpperCase()}
