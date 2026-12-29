@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Layout from '../components/Layout';
+import { factorialDisplay } from '../utils/factorial';
 
 interface DrillChallenge {
   id: string;
@@ -118,6 +119,10 @@ export default function CalculatorTrainer() {
 
   // Scientific Functions
   const handleUnary = (func: string) => {
+    if (func === 'fact') {
+      setDisplay(factorialDisplay(display));
+      return;
+    }
     const val = parseFloat(display);
     if (isNaN(val)) return;
 
@@ -154,11 +159,6 @@ export default function CalculatorTrainer() {
         break;
       case 'inv':
         res = 1 / val;
-        break;
-      case 'fact':
-        let f = 1;
-        for (let i = 2; i <= Math.min(val, 20); i++) f *= i;
-        res = f;
         break;
       case 'exp':
         res = Math.exp(val);
