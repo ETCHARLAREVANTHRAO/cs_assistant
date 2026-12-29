@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useState,
   type ReactNode,
 } from 'react';
@@ -60,6 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const returnToLanding = useEffectEvent(() => {
+    setJustLoggedOut(true);
+    navigate('/', { replace: true });
+    window.setTimeout(() => setJustLoggedOut(false), 500);
+  });
 
   useEffect(() => {
     if (!auth) {
@@ -68,9 +74,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    let hadSession = false;
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      // Firebase also reports sign-outs from other tabs. Keep initial guest visits
+      // and the unverified registration flow separate from a session ending.
+      if (hadSession && !user && !isJustLoggedOut()) {
+        returnToLanding();
+      }
+      hadSession = isAccountVerified(user);
       setCurrentUser(user);
-      if (user) {
+      if (user && hadSession) {
         activityPing({ email: user.email ?? '', display_name: user.displayName ?? '' }).catch(() => {});
       }
       setLoading(false);

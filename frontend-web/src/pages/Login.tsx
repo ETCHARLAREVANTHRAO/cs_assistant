@@ -1,5 +1,5 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth, friendlyError } from '../context/AuthContext';
 
 const iconPaths = {
@@ -84,7 +84,15 @@ export default function Login() {
   const navigate = useNavigate();
   const isDesktopApp = window.location.protocol === 'file:';
 
-  const [mode, setMode] = useState<Mode>('signin');
+  const [params, setParams] = useSearchParams();
+  const mode: Mode = params.get('mode') === 'signup' ? 'signup' : 'signin';
+  const setMode = (nextMode: Mode) => {
+    setParams((current) => {
+      if (nextMode === 'signup') current.set('mode', 'signup');
+      else current.delete('mode');
+      return current;
+    }, { replace: true });
+  };
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -514,7 +522,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => {
-                setMode((m) => (m === 'signin' ? 'signup' : 'signin'));
+                setMode(mode === 'signin' ? 'signup' : 'signin');
                 setError('');
                 setInfoMessage('');
                 setUnverifiedAccountAlert(false);

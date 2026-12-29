@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import MyDocsPanel from '../components/MyDocsPanel';
 import {
@@ -15,6 +15,7 @@ import { FormattedMessage } from '../components/FormattedMessage';
 import { RoadmapCard } from '../components/RoadmapCard';
 
 import { Composer } from './chat/Composer';
+import { openChatSource } from './chat/sourceNavigation';
 import { LearningCards, QuickActions, Welcome } from './chat/Dashboard';
 import { Wave } from './chat/Wave';
 import './chat/chat.css';
@@ -130,6 +131,9 @@ function ChatWorkspace({ userId }: { userId: string }) {
   const { currentUser } = useAuth();
   const [startIndex, setStartIndex] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const returning = state?.chatSource?.userId === userId ? state.chatSource : null;
   const isDesktopApp = window.location.protocol === 'file:';
   const availableEngines = isDesktopApp ? AI_ENGINES : AI_ENGINES.filter((engine) => engine.key === 'cloud');
 
@@ -144,10 +148,10 @@ function ChatWorkspace({ userId }: { userId: string }) {
     }
   });
 
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState<string>(returning?.draft ?? '');
   const [loading, setLoading] = useState(false);
   const [aiEngine, setAiEngine] = useState<AIEngine>('cloud');
-  const [knowledgeMode, setKnowledgeMode] = useState<KnowledgeMode>('hybrid');
+  const [knowledgeMode, setKnowledgeMode] = useState<KnowledgeMode>(returning?.mode ?? 'hybrid');
   const [docsOpen, setDocsOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   const [docs, setDocs] = useState<DocumentDetails[]>([]);
   const [docsLoading, setDocsLoading] = useState(true);
@@ -218,6 +222,11 @@ function ChatWorkspace({ userId }: { userId: string }) {
   }, [messages, loading, startIndex]);
 
   useEffect(() => {
+    if (returning) {
+      // Consume the return state so a later refresh cannot revive a sent draft.
+      setSearchParams({}, { replace: true });
+      return;
+    }
     const prompt = searchParams.get('prompt');
     if (!prompt) return;
     const filename = searchParams.get('doc');
@@ -228,7 +237,7 @@ function ChatWorkspace({ userId }: { userId: string }) {
     setInput(prompt);
     setSearchParams({}, { replace: true });
     textareaRef.current?.focus();
-  }, [searchParams, setSearchParams]);
+  }, [returning, searchParams, setSearchParams]);
 
   const handleSend = async (customPrompt?: string) => {
     const text = (customPrompt || input).trim();
@@ -552,7 +561,10 @@ function ChatWorkspace({ userId }: { userId: string }) {
         disabled={!input.trim() || loading || (aiEngine === 'cloud' && docsLoading)}
         mode={knowledgeMode}
         modes={KNOWLEDGE_MODES}
-        select={setKnowledgeMode}
+        select={(mode) => {
+          setKnowledgeMode(mode);
+          openChatSource(mode, userId, input, navigate);
+        }}
         status={
           aiEngine === 'desktop-local'
             ? 'Offline model'

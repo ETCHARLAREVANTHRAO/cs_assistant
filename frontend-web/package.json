@@ -15,10 +15,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
     "@jitl/quickjs-singlefile-browser-release-sync": "^0.32.0",
     "axios": "^1.18.1",
     "firebase": "^12.16.0",
     "katex": "^0.19.1",
+    "material-symbols": "0.51.0",
     "quickjs-emscripten-core": "^0.32.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",

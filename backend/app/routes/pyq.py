@@ -179,6 +179,15 @@ async def get_practice_taxonomy():
     return pyq_data.practice_taxonomy()
 
 
+@router.get("/practice/latest", response_model=PYQResult | None)
+async def latest_practice_result(user_id: str = Depends(verify_token)):
+    # Submitted attempts are ordered newest first, across practice, daily and full papers.
+    for attempt in firestore_service.list_pyq_attempts(user_id):
+        if attempt.get("kind") == "practice":
+            return attempt["result"]
+    return None
+
+
 @router.get("/daily", response_model=DailyPracticeResponse)
 async def get_daily_practice(user_id: str | None = Depends(optional_verify_token)):
     date_key = datetime.now(timezone.utc).strftime("%Y-%m-%d")

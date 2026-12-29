@@ -30,13 +30,9 @@ api.interceptors.request.use(async (config) => {
 
   const user = auth.currentUser;
   if (user) {
-    try {
-      const token = await user.getIdToken();
-      config.headers = config.headers ?? {};
-      config.headers.Authorization = `Bearer ${token}`;
-    } catch {
-      // ignore token retrieval failure
-    }
+    // A failed refresh must reach the caller instead of sending a guest request.
+    const token = await user.getIdToken();
+    config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
@@ -293,6 +289,10 @@ export async function pyqGetResult(attemptId: string): Promise<PYQResult> {
   return data;
 }
 
+export async function pyqGetLatestPracticeResult(): Promise<PYQResult | null> {
+  const { data } = await api.get<PYQResult | null>('/pyq/practice/latest');
+  return data;
+}
 
 export interface PracticeFilter {
   subjects?: string[];
@@ -392,7 +392,7 @@ export interface AnalyticsResponse {
 }
 
 export async function pyqGetAnalytics(): Promise<AnalyticsResponse> {
-  const { data } = await api.get<AnalyticsResponse>('/pyq/analytics');
+  const { data } = await api.get<AnalyticsResponse>('/pyq/analytics', { timeout: 20000 });
   return data;
 }
 
@@ -690,12 +690,12 @@ export async function getExamInfo(): Promise<any> {
 }
 
 export async function getMotivation(): Promise<any> {
-  const { data } = await api.get('/motivation');
+  const { data } = await api.get('/motivation', { timeout: 20000 });
   return data;
 }
 
 export async function getRevision(): Promise<any> {
-  const { data } = await api.get('/revision');
+  const { data } = await api.get('/revision', { timeout: 20000 });
   return data;
 }
 

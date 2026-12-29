@@ -173,7 +173,7 @@ export default function Layout({ activePage = 'chat', children, title, searchPla
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerView, setDrawerView] = useState<'menu' | 'profile'>('menu');
   const [showIconRail, setShowIconRail] = useState(() => sessionStorage.getItem(railStorageKey) === 'true');
-  const activePath = pathname === '/resume-builder' ? '/resume' : pathname;
+  const activePath = pathname === '/feed' ? '/home' : pathname === '/resume-builder' ? '/resume' : pathname;
   const isActive = (path: string) => activePath === path || activePath.startsWith(path + '/');
   const [section, setSection] = useState(() =>
     NAV_SECTIONS.find((category) => category.items.some((item) => isActive(item.to)))?.title ?? NAV_SECTIONS[0].title,

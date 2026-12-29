@@ -19,21 +19,19 @@ export default function Progress() {
   useEffect(() => {
     pyqGetAnalytics()
       .then(setData)
-      .catch(() => setError('Could not load analytics. Take a practice test or refresh to try again.'))
+      .catch(() => setError('Could not load your practice analytics. Refresh the page to try again.'))
       .finally(() => setLoading(false));
   }, []);
 
   return (
     <Layout activePage="progress" title="Performance Analytics" searchPlaceholder="Search reports...">
       <div className="max-w-container-max mx-auto space-y-8 px-4 md:px-gutter pb-16">
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 rounded-2xl p-4 text-sm flex items-center gap-3">
+        {error ? (
+          <div role="alert" className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 rounded-2xl p-4 text-sm flex items-center gap-3">
             <span className="material-symbols-outlined text-red-500">error</span>
             <span>{error}</span>
           </div>
-        )}
-
-        {loading ? (
+        ) : loading ? (
           <div className="flex items-center gap-3 text-text-muted text-sm py-12">
             <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
             Loading comprehensive analytics...

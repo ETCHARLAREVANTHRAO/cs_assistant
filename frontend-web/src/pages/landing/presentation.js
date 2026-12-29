@@ -430,7 +430,7 @@ export function mountLanding(root, navigate, signedIn) {
         ])}</div>
         <div><b>Account</b>${footerLinks([
           ["Sign In", "login"],
-          ["Create Account", "login"],
+          ["Create Account", "login?mode=signup"],
           ["Plans & Billing", "billing"],
           ["Settings", "settings"],
           ["Downloads", "downloads"],

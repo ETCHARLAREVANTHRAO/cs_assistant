@@ -4,19 +4,23 @@ import { getMotivation } from '../services/api';
 
 export default function Motivation() {
   const [data, setData] = useState<any>(null);
+  const [failed, setFailed] = useState(false);
   const [quote, setQuote] = useState<string>('');
   const [loadingQuote, setLoadingQuote] = useState<boolean>(false);
   const [pomodoroSeconds, setPomodoroSeconds] = useState<number>(25 * 60);
   const [pomodoroActive, setPomodoroActive] = useState<boolean>(false);
 
-  useEffect(() => {
+  function loadMotivation() {
+    setFailed(false);
     getMotivation()
       .then((d) => {
         setData(d);
         if (d?.daily_quote) setQuote(d.daily_quote);
       })
-      .catch(() => setData(null));
-  }, []);
+      .catch(() => setFailed(true));
+  }
+
+  useEffect(loadMotivation, []);
 
   useEffect(() => {
     let interval: any = null;
@@ -54,10 +58,17 @@ export default function Motivation() {
   if (!data) {
     return (
       <Layout activePage="motivation" title="Motivation">
-        <div className="flex items-center justify-center min-h-[50vh] text-text-muted text-sm">
-          <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin mr-3" />
-          Loading daily motivation...
-        </div>
+        {failed ? (
+          <div role="alert" className="py-12 text-center text-sm">
+            Could not load daily motivation. Check your connection and try again.
+            <button type="button" className="ml-3 font-semibold text-primary" onClick={loadMotivation}>Retry</button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center min-h-[50vh] text-text-muted text-sm">
+            <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin mr-3" />
+            Loading daily motivation...
+          </div>
+        )}
       </Layout>
     );
   }

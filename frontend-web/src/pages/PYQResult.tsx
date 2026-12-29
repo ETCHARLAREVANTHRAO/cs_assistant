@@ -11,7 +11,6 @@ function formatDuration(seconds: number): string {
 
 export default function PYQResult() {
   const { attemptId } = useParams<{ attemptId: string }>();
-  const navigate = useNavigate();
   const location = useLocation();
   const stateResult = (location.state as { result?: PYQResultData } | null)?.result;
 
@@ -46,13 +45,19 @@ export default function PYQResult() {
     );
   }
 
+  return <AttemptResult result={result} />;
+}
+
+export function AttemptResult({ result }: { result: PYQResultData }) {
+  const navigate = useNavigate();
+  const practice = result.paper_id.startsWith('PRACTICE-');
   const attemptedTotal = result.correct + result.incorrect;
   const accuracy = attemptedTotal > 0 ? Math.round((result.correct / attemptedTotal) * 100) : 0;
   const totalQuestions = result.correct + result.incorrect + result.unattempted;
   const scorePercent = result.max_marks > 0 ? Math.round((result.total_marks / result.max_marks) * 100) : 0;
 
   return (
-    <Layout activePage="pyq" title={`${result.paper_title} — Result`}>
+    <Layout activePage={practice ? 'quiz' : 'pyq'} title={`${result.paper_title} — Result`}>
       <div className="max-w-container-max mx-auto space-y-8 px-4 md:px-gutter pb-16">
         
         {/* Resq.io Ambient Hero Score Banner */}
@@ -64,7 +69,7 @@ export default function PYQResult() {
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-2">
                 <span className="material-symbols-outlined text-sm">verified</span>
-                Official GATE Paper Simulation Completed
+                {practice ? 'Practice completed' : 'Official GATE Paper Simulation Completed'}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight gradient-text">
                 {result.paper_title}
@@ -118,7 +123,6 @@ export default function PYQResult() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-text-primary">Section-wise Performance Analysis</h2>
-              <p className="text-xs text-text-muted mt-0.5">General Aptitude &bull; Core Computer Science</p>
             </div>
           </div>
 
@@ -174,10 +178,10 @@ export default function PYQResult() {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/pyq')}
+              onClick={() => navigate(practice ? '/quiz' : '/pyq')}
               className="px-6 py-3 rounded-2xl bg-surface-container hover:bg-surface-container-high text-text-primary font-bold text-xs border border-border transition-all cursor-pointer"
             >
-              Back to Official Papers
+              {practice ? 'Back to Practice Builder' : 'Back to Official Papers'}
             </button>
           </div>
         </div>

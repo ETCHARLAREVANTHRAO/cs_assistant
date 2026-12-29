@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, browserLocalPersistence, type Auth } from 'firebase/auth';
+import { initializeAuth, browserLocalPersistence, browserSessionPersistence, type Auth } from 'firebase/auth';
 
 const firebaseApiKey =
   import.meta.env.VITE_FIREBASE_API_KEY ?? 'AIzaSyBNmRsap9D-4OHvpeluY33WA0YgnzKNxEg';
@@ -25,10 +25,10 @@ try {
 }
 
 const app = firebaseApiKey ? initializeApp(firebaseConfig) : null;
-export const auth: Auth | null = app ? getAuth(app) : null;
-
-if (auth) {
-  auth.setPersistence(browserLocalPersistence).catch(() => {});
-}
+// Select the session store before observers subscribe, so restored tabs receive
+// sign-outs on the same store. The popup resolver is loaded on Google sign-in.
+export const auth: Auth | null = app
+  ? initializeAuth(app, { persistence: [browserLocalPersistence, browserSessionPersistence] })
+  : null;
 
 export const isFirebaseConfigured = Boolean(firebaseApiKey);

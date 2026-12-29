@@ -8,17 +8,29 @@ export default function Revision() {
   const [data, setData] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<PlanTab>('7_day');
 
-  useEffect(() => {
-    getRevision().then(setData).catch(() => setData(null));
-  }, []);
+  const [failed, setFailed] = useState(false);
+
+  function loadRevision() {
+    setFailed(false);
+    getRevision().then(setData).catch(() => setFailed(true));
+  }
+
+  useEffect(loadRevision, []);
 
   if (!data) {
     return (
       <Layout activePage="revision" title="Revision">
-        <div className="flex items-center justify-center min-h-[50vh] text-text-muted text-sm">
-          <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin mr-3" />
-          Loading revision curriculum...
-        </div>
+        {failed ? (
+          <div role="alert" className="py-12 text-center text-sm">
+            Could not load your revision plan. Check your connection and try again.
+            <button type="button" className="ml-3 font-semibold text-primary" onClick={loadRevision}>Retry</button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center min-h-[50vh] text-text-muted text-sm">
+            <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin mr-3" />
+            Loading revision curriculum...
+          </div>
+        )}
       </Layout>
     );
   }

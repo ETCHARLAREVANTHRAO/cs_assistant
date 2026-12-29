@@ -43,7 +43,7 @@ export type Feed = {
 };
 
 export async function fetchFeed(post?: string): Promise<Feed> {
-  return (await api.get<Feed>('/feed', { params: post ? { post } : undefined })).data;
+  return (await api.get<Feed>('/feed', { params: post ? { post } : undefined, timeout: 20000 })).data;
 }
 
 async function update(path: string, body: object): Promise<Feed> {
