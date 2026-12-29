@@ -103,6 +103,24 @@ eas build -p android --profile preview
 
 iOS build requires an Apple Developer account.
 
+### Android releases for the Downloads page
+
+Use the EAS `production` profile with the project's release signing key. For local
+Gradle builds, set `ANDROID_RELEASE_STORE_FILE` to the absolute keystore path and
+provide `ANDROID_RELEASE_STORE_PASSWORD`, `ANDROID_RELEASE_KEY_ALIAS` and
+`ANDROID_RELEASE_KEY_PASSWORD` through the build environment. Without a signing
+configuration, local Gradle release builds produce unsigned artifacts.
+
+For the APK workflow, configure `ANDROID_RELEASE_STORE_BASE64` as a CI secret
+containing the encoded keystore, plus the three password and alias secrets above.
+Set the `ANDROID_RELEASE_CERT_SHA256` variable to the approved lowercase SHA-256
+certificate digest without separators. The upload step requires a matching signer.
+
+Run `apksigner verify --print-certs app-release.apk` and match the certificate
+fingerprint against the approved release certificate before publishing. Set
+`VITE_ANDROID_RELEASE_APK_URL` to the hosted HTTPS .apk URL when building the
+web app. Leave it unset to disable Android downloads until the release is ready.
+
 ## On-Device Local Model
 
 The mobile app now includes a native on-device GGUF model screen using `llama.rn`.

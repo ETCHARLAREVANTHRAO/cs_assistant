@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth, isJustLoggedOut, isAccountVerified } from '../context/AuthContext';
 
@@ -8,14 +8,30 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
   const [checking, setChecking] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [sessionDelayed, setSessionDelayed] = useState(false);
+
+  useEffect(() => {
+    if (!loading) return;
+    const timer = window.setTimeout(() => setSessionDelayed(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
 
   if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-          <p className="font-label-md text-label-md text-text-muted">Loading...</p>
-        </div>
+        {sessionDelayed ? (
+          <div role="alert" className="max-w-sm px-5 text-center text-sm text-text-primary">
+            <p>Restoring your session is taking longer than usual. Check your connection or reload the page.</p>
+            <button type="button" onClick={() => window.location.reload()} className="mt-4 font-semibold text-primary">
+              Reload page
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+            <p className="font-label-md text-label-md text-text-muted">Loading...</p>
+          </div>
+        )}
       </div>
     );
   }

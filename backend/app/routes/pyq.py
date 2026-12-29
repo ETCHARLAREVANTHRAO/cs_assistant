@@ -268,7 +268,7 @@ async def explain_question(body: ExplainRequest, user_id: str = Depends(verify_t
 
     try:
         if result.get("tokens_used"):
-            usage_service.add_tokens(user_id, result["tokens_used"])
+            usage_service.add_tokens(user_id, result["tokens_used"], "pyq")
     except Exception:
         pass
 

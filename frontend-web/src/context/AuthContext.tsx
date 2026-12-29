@@ -20,16 +20,9 @@ import {
 import { auth } from '../config/firebase';
 import { useNavigate } from 'react-router-dom';
 import { activityPing } from '../services/api';
+import { isUserAdmin } from '../utils/admin';
 
-export const ADMIN_EMAILS = new Set([
-  'etcharlarevanthrao9402@gmail.com',
-  'revrao9550@gmail.com',
-]);
-
-export function isUserAdmin(email?: string | null): boolean {
-  if (!email) return false;
-  return ADMIN_EMAILS.has(email.trim().toLowerCase());
-}
+export { ADMIN_EMAILS, isUserAdmin } from '../utils/admin';
 
 export function isAccountVerified(user: User | null): boolean {
   if (!user) return false;
@@ -58,8 +51,12 @@ import { isJustLoggedOut, setJustLoggedOut, friendlyError } from '../utils/auth'
 export { isJustLoggedOut, setJustLoggedOut, friendlyError };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Firebase mutates User in place. Publish a fresh state object while retaining
+  // the SDK instance and its prototype methods for consumers.
+  const [{ currentUser, loading }, setSession] = useState<Pick<AuthContextValue, 'currentUser' | 'loading'>>({
+    currentUser: null,
+    loading: true,
+  });
   const navigate = useNavigate();
   const returnToLanding = useEffectEvent(() => {
     setJustLoggedOut(true);
@@ -69,24 +66,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!auth) {
-      setCurrentUser(null);
-      setLoading(false);
+      setSession({ currentUser: null, loading: false });
       return;
     }
 
-    let hadSession = false;
+    let previousUser: User | null = null;
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       // Firebase also reports sign-outs from other tabs. Keep initial guest visits
       // and the unverified registration flow separate from a session ending.
-      if (hadSession && !user && !isJustLoggedOut()) {
+      if (!user && isAccountVerified(previousUser) && !isJustLoggedOut()) {
         returnToLanding();
       }
-      hadSession = isAccountVerified(user);
-      setCurrentUser(user);
-      if (user && hadSession) {
+      previousUser = user;
+      setSession({ currentUser: user, loading: false });
+      if (user && isAccountVerified(user)) {
         activityPing({ email: user.email ?? '', display_name: user.displayName ?? '' }).catch(() => {});
       }
-      setLoading(false);
     });
     return unsubscribe;
   }, []);
@@ -111,10 +106,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const reloadUser = async (): Promise<boolean> => {
     if (!auth?.currentUser) return false;
-    await auth.currentUser.reload();
-    const updated = auth.currentUser;
-    setCurrentUser(updated ? ({ ...updated } as User) : null);
-    return isAccountVerified(updated);
+    const user = auth.currentUser;
+    await user.reload();
+    if (auth.currentUser !== user) return false;
+    // reload() updates the profile, but the API checks the token's email_verified claim.
+    if (user.emailVerified) await user.getIdToken(true);
+    if (auth.currentUser !== user) return false;
+    setSession({ currentUser: user, loading: false });
+    return isAccountVerified(user);
   };
 
   const signIn = async (email: string, password: string): Promise<User> => {
@@ -168,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error('[Sign out error]', err);
     } finally {
-      setCurrentUser(null);
+      setSession({ currentUser: null, loading: false });
       navigate('/', { replace: true });
       if (window.location.protocol !== 'file:' && window.location.pathname !== '/' && window.location.pathname !== '/landing') {
         window.location.replace('/');

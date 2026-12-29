@@ -20,6 +20,8 @@ from google.api_core.exceptions import ResourceExhausted
 load_dotenv(find_dotenv(usecwd=True))
 
 from app.routes import (
+    billing,
+    metrics,
     chat,
     documents,
     weather,
@@ -119,6 +121,8 @@ app.add_middleware(
 # Register all API routers under root (''), '/api', and '/backend' prefixes
 # to ensure zero 404s regardless of proxy routing or client base URL configuration.
 _api_routers = [
+    billing.router,
+    metrics.router,
     chat.router,
     documents.router,
     weather.router,

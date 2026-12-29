@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import { getBilling } from '../services/billing';
+import { getAccountMetrics, useUserMetrics } from '../services/metrics';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { isUserAdmin } from '../utils/admin';
@@ -7,18 +9,32 @@ export default function Account() {
   const { currentUser, signOutUser } = useAuth();
   const navigate = useNavigate();
 
-  const planId = localStorage.getItem('my_assistant_user_plan') || 'student';
-  const planNames: Record<string, string> = {
-    free: 'Free Explorer',
-    student: 'Student Pro (₹149/mo)',
-    pro: 'GATE CS Pro (₹499/mo)',
-    research: 'Research / Power (₹999/mo)',
+  const metrics = useUserMetrics(currentUser?.uid, getAccountMetrics);
+  const billing = useUserMetrics(currentUser?.uid, getBilling);
+  const planNames = {
+    free: 'Free',
+    student: 'Student',
+    pro: 'Pro',
+    research: 'Research / Power',
     institute: 'Institute / Teams',
   };
-  const activePlanName = planNames[planId] || 'Student Pro';
+  const activePlanName = billing ? planNames[billing.plan_id] : billing === null ? 'Plan unavailable' : 'Loading plan…';
+  const readiness = metrics?.topics_total
+    ? Math.round(100 * metrics.topics_completed / metrics.topics_total)
+    : null;
+  const providerNames: Record<string, string> = {
+    'google.com': 'Google',
+    password: 'Email and password',
+    phone: 'Phone',
+    'github.com': 'GitHub',
+    'apple.com': 'Apple',
+  };
+  const providers = currentUser?.providerData?.map(provider =>
+    providerNames[provider.providerId] ?? provider.providerId
+  ) ?? [];
 
   const displayName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'GATE Aspirant';
-  const email = currentUser?.email || 'student@gate-cs.edu';
+  const email = currentUser?.email || 'No email on file';
   const avatarLetter = displayName.charAt(0).toUpperCase();
 
   const handleLogout = async () => {
@@ -43,16 +59,16 @@ export default function Account() {
                   {avatarLetter}
                 </div>
               </div>
-              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-slate-900 flex items-center justify-center text-white">
+              {currentUser?.emailVerified && <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-slate-900 flex items-center justify-center text-white">
                 <span className="material-symbols-outlined text-xs">verified</span>
-              </span>
+              </span>}
             </div>
 
             {/* Profile Info */}
             <div className="flex-1 text-center sm:text-left space-y-2">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
                 <span className="px-3 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-400/30 text-indigo-300 text-xs font-semibold uppercase tracking-wider">
-                  GATE CS Aspirant
+                  {currentUser?.emailVerified ? 'Email verified' : 'Email unverified'}
                 </span>
                 <span className="px-3 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
                   {activePlanName}
@@ -100,32 +116,33 @@ export default function Account() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-text-primary">GATE CS Preparation Readiness</h2>
-                  <p className="text-xs text-text-muted mt-0.5">Calculated from completed syllabus topics and mocks</p>
+                  <p className="text-xs text-text-muted mt-0.5">{metrics ? `${metrics.topics_completed} of ${metrics.topics_total} topics revised or mastered` : metrics === null ? 'Could not load your study progress.' : 'Loading study progress…'}</p>
                 </div>
-                <span className="text-2xl font-extrabold text-primary font-mono">48%</span>
+                <span className="text-2xl font-extrabold text-primary font-mono">{readiness === null ? '—' : `${readiness}%`}</span>
               </div>
 
               <div className="h-3 w-full bg-surface-container-high rounded-full overflow-hidden p-0.5">
                 <div
                   className="h-full bg-gradient-to-r from-primary via-indigo-500 to-emerald-400 rounded-full transition-all duration-700"
-                  style={{ width: '48%' }}
+                  style={{ width: `${readiness ?? 0}%` }}
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div className="p-3 rounded-2xl bg-surface-container-lowest border border-border/60 text-center">
                   <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider">Hours Logged</div>
-                  <div className="text-base font-bold text-text-primary mt-0.5">142h</div>
+                  <div className="text-base font-bold text-text-primary mt-0.5">{metrics ? `${(metrics.minutes / 60).toLocaleString(undefined, { maximumFractionDigits: 2 })}h` : '—'}</div>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface-container-lowest border border-border/60 text-center">
                   <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider">PYQ Attempts</div>
-                  <div className="text-base font-bold text-text-primary mt-0.5">46 Tests</div>
+                  <div className="text-base font-bold text-text-primary mt-0.5">{metrics?.attempts ?? '—'}</div>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface-container-lowest border border-border/60 text-center">
                   <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider">Current Streak</div>
-                  <div className="text-base font-bold text-amber-500 mt-0.5">12 Days 🔥</div>
+                  <div className="text-base font-bold text-amber-500 mt-0.5">{metrics ? `${metrics.streak} ${metrics.streak === 1 ? 'day' : 'days'}` : '—'}</div>
                 </div>
               </div>
+              <p className="text-xs text-text-muted">Hours and streak use completed planner tasks. PYQ attempts include all submitted papers and practice sets.</p>
             </div>
 
             {/* Account Settings Menu */}
@@ -142,13 +159,10 @@ export default function Account() {
                       <span className="material-symbols-outlined text-lg">shield</span>
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-text-primary">Google Single Sign-On</p>
-                      <p className="text-xs text-text-muted mt-0.5">Authenticated securely via Google Identity &amp; Firebase</p>
+                      <p className="text-sm font-bold text-text-primary">Linked sign-in methods</p>
+                      <p className="text-xs text-text-muted mt-0.5">{providers.join(', ') || 'Provider information unavailable'}</p>
                     </div>
                   </div>
-                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">
-                    Active &amp; Linked
-                  </span>
                 </div>
 
                 <div
@@ -271,17 +285,6 @@ export default function Account() {
                 </div>
               </div>
             )}
-
-            {/* Version & Build Badge */}
-            <div className="rounded-3xl p-5 bg-surface-container-low border border-border/60 text-xs text-text-muted flex items-start gap-3">
-              <span className="material-symbols-outlined text-primary text-xl shrink-0 mt-0.5">terminal</span>
-              <div>
-                <p className="font-bold text-text-primary mb-0.5">My Assistant &bull; Release v2.4</p>
-                <p className="leading-relaxed">
-                  Engineered with pgvector RAG, Gemini 2.5 Flash, and FastEmbed for high-yield GATE CS preparation.
-                </p>
-              </div>
-            </div>
 
           </aside>
 

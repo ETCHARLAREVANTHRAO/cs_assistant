@@ -363,7 +363,8 @@ export default function Home() {
 
   useEffect(() => {
     const version = ++request.current;
-    fetchFeed(postId).then(result => {
+    const controller = new AbortController();
+    fetchFeed(postId, controller.signal).then(result => {
       if (version !== request.current) return;
       setFeed(result);
       setLoadedPost(postId);
@@ -371,7 +372,10 @@ export default function Home() {
     }).catch(() => {
       if (version === request.current) setError('Could not load your feed.');
     });
-    return () => { request.current++; };
+    return () => {
+      request.current++;
+      controller.abort();
+    };
   }, [refresh, postId]);
 
   async function change(save: () => Promise<Feed>) {

@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
+import { getBilling, startCheckout, submitInquiry, verifyPayment, type BillingSummary, type PlanId } from '../services/billing';
 
 export interface PlanTier {
-  id: string;
+  id: PlanId;
   name: string;
   tagline: string;
   monthlyPrice: number | null; // null for custom
@@ -118,28 +119,28 @@ const PLANS: PlanTier[] = [
   },
 ];
 
-interface Invoice {
-  id: string;
-  date: string;
-  plan: string;
-  amount: string;
-  status: 'Paid' | 'Processing';
-  pdfUrl?: string;
-}
 
-const SAMPLE_INVOICES: Invoice[] = [
-  { id: 'INV-2026-0891', date: 'Oct 01, 2026', plan: 'Student Plan (Monthly)', amount: '₹149', status: 'Paid' },
-  { id: 'INV-2026-0742', date: 'Sep 01, 2026', plan: 'Student Plan (Monthly)', amount: '₹149', status: 'Paid' },
-  { id: 'INV-2026-0610', date: 'Aug 01, 2026', plan: 'Student Plan (Monthly)', amount: '₹149', status: 'Paid' },
-];
+function invoiceDownload(invoice: BillingSummary['invoices'][number]) {
+  const details = [
+    'Payment receipt',
+    'Razorpay payment ID: ' + invoice.id,
+    'Date: ' + new Date(invoice.paid_at).toISOString(),
+    'Plan: ' + invoice.plan_id + ' (' + invoice.cycle + ')',
+    'Paid: INR ' + (invoice.amount_paise / 100).toFixed(2),
+    'Access ends: ' + new Date(invoice.expires_at).toISOString(),
+  ];
+  return 'data:text/plain;charset=utf-8,' + encodeURIComponent(details.join('\n'));
+}
 
 export default function Billing() {
   const { currentUser } = useAuth();
+  return <AccountBilling key={currentUser?.uid} email={currentUser?.email || ''} />;
+}
+
+function AccountBilling({ email }: { email: string }) {
   const [isAnnual, setIsAnnual] = useState(false);
-  const [currentPlanId, setCurrentPlanId] = useState<string>('student');
-  const [checkoutPlan, setCheckoutPlan] = useState<PlanTier | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
-  const [upiId, setUpiId] = useState('');
+  const [billing, setBilling] = useState<BillingSummary | null>(null);
+  const [billingError, setBillingError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [showEnterpriseModal, setShowEnterpriseModal] = useState(false);
@@ -149,66 +150,100 @@ export default function Billing() {
   const [enterpriseForm, setEnterpriseForm] = useState({
     institutionName: '',
     contactPerson: '',
-    email: currentUser?.email || '',
+    email,
     teamSize: '25-50',
     message: '',
   });
+
   const [enterpriseSubmitted, setEnterpriseSubmitted] = useState(false);
+  const [salesError, setSalesError] = useState('');
 
   useEffect(() => {
-    const saved = localStorage.getItem('my_assistant_user_plan');
-    if (saved) {
-      setCurrentPlanId(saved);
-    }
+    let active = true;
+    getBilling()
+      .then(data => { if (active) setBilling(data); })
+      .catch(() => { if (active) setBillingError('Could not load billing details. Please refresh to try again.'); });
+    return () => { active = false; };
   }, []);
 
-  const handleSelectPlan = (plan: PlanTier) => {
-    if (plan.id === 'institute') {
+  useEffect(() => {
+    if (billing?.pending) {
+      document.getElementById('payment-pending')?.scrollIntoView({ block: 'center' });
+    }
+  }, [billing?.pending]);
+
+  async function handleSelectPlan(id: PlanId) {
+    if (id === 'institute') {
+      setSalesError('');
       setShowEnterpriseModal(true);
       return;
     }
-    if (plan.id === currentPlanId) {
-      return;
-    }
-    setCheckoutPlan(plan);
-    setSuccessMessage('');
-  };
-
-  const handleConfirmPayment = () => {
-    if (!checkoutPlan) return;
+    if (id === 'free' || !billing || isProcessing) return;
     setIsProcessing(true);
-    setTimeout(() => {
+    setBillingError('');
+    setSuccessMessage('');
+    try {
+      const pending = await startCheckout(id, isAnnual ? 'annual' : 'monthly');
+      setBilling({ ...billing, pending });
+    } catch {
+      setBillingError('Could not start checkout. Refresh your billing details and try again.');
+    } finally {
       setIsProcessing(false);
-      setCurrentPlanId(checkoutPlan.id);
-      localStorage.setItem('my_assistant_user_plan', checkoutPlan.id);
-      const planName = checkoutPlan.name;
-      setCheckoutPlan(null);
-      setSuccessMessage(`Successfully switched to the ${planName} plan! Your new features are active.`);
-      setTimeout(() => setSuccessMessage(''), 6000);
-    }, 1200);
-  };
+    }
+  }
 
-  const handleEnterpriseSubmit = (e: React.FormEvent) => {
+  async function checkPayment() {
+    setIsProcessing(true);
+    setBillingError('');
+    try {
+      const updated = await verifyPayment();
+      setBilling(updated);
+      setSuccessMessage(updated.plan_id === 'free' ? 'The payment link has closed.' : 'Payment verified. Your plan is active.');
+    } catch {
+      setBillingError('Payment could not be verified yet. Check again after completing checkout.');
+    } finally {
+      setIsProcessing(false);
+    }
+  }
+
+  const handleEnterpriseSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEnterpriseSubmitted(true);
-    setTimeout(() => {
+    setSalesError('');
+    try {
+      const request = await submitInquiry(enterpriseForm);
       setShowEnterpriseModal(false);
+      setEnterpriseForm({ institutionName: '', contactPerson: '', email, teamSize: '25-50', message: '' });
+      setSuccessMessage('Sales request received. Reference ' + request.id);
+    } catch {
+      setSalesError('Could not save your inquiry. Check your details and try again.');
+    } finally {
       setEnterpriseSubmitted(false);
-      setSuccessMessage('Thank you! Our Institutional Sales team will get in touch with you within 24 hours.');
-      setTimeout(() => setSuccessMessage(''), 6000);
-    }, 1500);
+    }
   };
 
-  const currentPlan = PLANS.find((p) => p.id === currentPlanId) || PLANS[1];
+  if (!billing) {
+    return (
+      <Layout activePage="billing" title="Billing &amp; Plans">
+        <p className="text-center py-12" role={billingError ? 'alert' : 'status'}>
+          {billingError || 'Loading billing details…'}
+        </p>
+      </Layout>
+    );
+  }
+
+  const currentPlanId = billing.plan_id;
+  const currentPlan = PLANS.find(plan => plan.id === currentPlanId)!;
+  const canBuy = billing.checkout_available && !billing.pending && currentPlanId === 'free';
 
   const faqs = [
     {
-      q: 'Can I switch or cancel my plan at any time?',
-      a: 'Yes, you can upgrade, downgrade, or cancel your subscription at any moment. When upgrading, your new features activate instantly with prorated billing.',
+      q: 'When does my plan renew?',
+      a: 'Plans are prepaid for one month or one year. Access returns to Free at the end of the paid period. You can then choose your next plan.',
     },
     {
-      q: 'What payment methods are supported for Indian users?',
-      a: 'We support all major Indian payment methods including UPI (Google Pay, PhonePe, Paytm, BHIM), Rupay / Visa / Mastercard credit and debit cards, and Net Banking across 50+ banks.',
+      q: 'How do I pay?',
+      a: 'When checkout is available, choose a plan and follow the secure link to Razorpay. Return to Billing and check your payment status to activate the plan.',
     },
     {
       q: 'What is the difference between Pro and Research / Power tiers?',
@@ -219,8 +254,8 @@ export default function Billing() {
       a: 'Institutes and coaching batches receive volume discounts, customized question repositories, unified student analytics dashboards, and dedicated account support. Submit a query to receive a tailored quotation.',
     },
     {
-      q: 'Can I get GST invoices for my company or educational institution?',
-      a: 'Yes! All paid invoices include GSTIN details and can be downloaded in PDF format directly from your billing history below.',
+      q: 'Where can I find payment receipts?',
+      a: 'Open Billing History and use Download receipt next to the payment you need.',
     },
   ];
 
@@ -247,18 +282,13 @@ export default function Billing() {
           <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
           <div className="space-y-2 relative z-10">
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-primary/10 text-primary border border-primary/20">
-                Active Subscription
-              </span>
-              <span className="text-text-muted font-body-sm text-sm">Renews automatically on Dec 01, 2026</span>
+              <span className="text-sm text-white">Current plan</span>
+              {billing.expires_at && (
+                <span className="text-text-muted text-sm">Access ends {new Date(billing.expires_at).toLocaleDateString()}</span>
+              )}
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
               {currentPlan.name} Plan
-              {currentPlan.monthlyPrice !== null && (
-                <span className="text-lg sm:text-xl font-normal text-text-muted ml-3">
-                  (₹{currentPlan.monthlyPrice}/mo)
-                </span>
-              )}
             </h2>
             <p className="text-text-muted max-w-xl font-body-md text-sm sm:text-base">
               {currentPlan.tagline}
@@ -270,8 +300,7 @@ export default function Billing() {
               href="#pricing-grid"
               className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition shadow-soft flex items-center justify-center gap-2 w-full sm:w-auto cursor-pointer"
             >
-              <span className="material-symbols-outlined text-lg">upgrade</span>
-              Change Plan
+              Compare plans
             </a>
             <a
               href="#billing-history"
@@ -283,6 +312,29 @@ export default function Billing() {
           </div>
         </div>
 
+
+        {billing.pending ? (
+          <section id="payment-pending" className="bg-surface rounded-2xl border border-border p-6 space-y-3">
+            <h2 className="font-bold text-on-surface">Payment pending</h2>
+            <p className="text-sm text-text-muted">
+              {PLANS.find(plan => plan.id === billing.pending?.plan_id)?.name} ({billing.pending.cycle}) · ₹{billing.pending.amount_paise / 100}
+            </p>
+            <p className="text-sm text-text-muted">
+              Pay through Razorpay, then return here to verify the payment. Unpaid links expire after 30 minutes.
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <a href={billing.pending.url} target="_blank" rel="noopener noreferrer" className="text-primary font-bold hover:underline">
+                Open secure checkout
+              </a>
+              <button type="button" disabled={isProcessing} onClick={checkPayment} className="text-primary font-bold hover:underline">
+                {isProcessing ? 'Checking…' : 'Check payment status'}
+              </button>
+            </div>
+          </section>
+        ) : !billing.checkout_available && (
+          <p className="text-center text-text-muted">Online checkout is currently unavailable. You can still request a team quote.</p>
+        )}
+        {billingError && <p role="alert" className="text-center text-red-600">{billingError}</p>}
         {/* Section Header & Toggle */}
         <div id="pricing-grid" className="text-center space-y-4 pt-4">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight">
@@ -324,7 +376,9 @@ export default function Billing() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 items-stretch">
           {PLANS.map((plan) => {
             const isCurrent = plan.id === currentPlanId;
+
             const price = isAnnual ? plan.yearlyPrice : plan.monthlyPrice;
+            const disabled = isProcessing || isCurrent || (plan.id !== 'institute' && (!canBuy || plan.id === 'free'));
 
             return (
               <div
@@ -415,10 +469,10 @@ export default function Billing() {
                 {/* Card CTA Footer */}
                 <div className="p-6 pt-6 mt-auto">
                   <button
-                    onClick={() => handleSelectPlan(plan)}
-                    disabled={isCurrent}
+                    onClick={() => handleSelectPlan(plan.id)}
+                    disabled={disabled}
                     className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                      isCurrent
+                      disabled
                         ? 'bg-surface-container text-text-muted cursor-default border border-border'
                         : plan.popular
                         ? 'bg-primary text-on-primary hover:bg-primary/90 shadow-md hover:shadow-lg'
@@ -436,8 +490,9 @@ export default function Billing() {
                       </>
                     ) : (
                       <>
-                        <span>{plan.ctaLabel}</span>
-                        <span className="material-symbols-outlined text-sm">arrow_forward</span>
+
+                        <span>{disabled ? 'Unavailable' : plan.ctaLabel}</span>
+                        {!disabled && <span className="material-symbols-outlined text-sm">arrow_forward</span>}
                       </>
                     )}
                   </button>
@@ -544,7 +599,7 @@ export default function Billing() {
             <div>
               <h3 className="text-xl font-bold text-on-surface">Billing History &amp; Invoices</h3>
               <p className="text-text-muted font-body-md text-sm mt-0.5">
-                Download past invoices and tax receipts for your records.
+                View verified payments and download receipts.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -556,33 +611,25 @@ export default function Billing() {
           </div>
 
           <div className="divide-y divide-border border-t border-border">
-            {SAMPLE_INVOICES.map((inv) => (
-              <div key={inv.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container/30 px-2 rounded-lg transition">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-xl">description</span>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm text-on-surface">{inv.plan}</p>
-                    <p className="text-xs text-text-muted">{inv.id} • {inv.date}</p>
-                  </div>
+            {!billing.invoices.length && <p className="py-6 text-text-muted">No invoices yet.</p>}
+            {billing.invoices.map((invoice) => (
+              <div key={invoice.id} className="py-4 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-semibold text-sm text-on-surface">
+                    {PLANS.find(plan => plan.id === invoice.plan_id)?.name} ({invoice.cycle})
+                  </p>
+                  <p className="text-xs text-text-muted">{invoice.id} · {new Date(invoice.paid_at).toLocaleDateString()}</p>
                 </div>
-
-                <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto">
-                  <div className="text-right">
-                    <p className="font-bold text-sm text-on-surface">{inv.amount}</p>
-                    <span className="text-[11px] font-bold text-success flex items-center gap-1 justify-end">
-                      <span className="material-symbols-outlined text-[13px]">check_circle</span>
-                      {inv.status}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => alert(`Downloading Invoice ${inv.id}...`)}
-                    className="p-2 text-text-muted hover:text-primary rounded-lg hover:bg-surface-container transition"
-                    title="Download Invoice"
+                <div className="flex items-center gap-4 text-sm">
+                  <span className="font-bold text-on-surface">₹{invoice.amount_paise / 100}</span>
+                  <span className="text-success">Paid</span>
+                  <a
+                    href={invoiceDownload(invoice)}
+                    download={invoice.id + '.txt'}
+                    className="text-primary font-semibold hover:underline"
                   >
-                    <span className="material-symbols-outlined text-xl">download</span>
-                  </button>
+                    Download receipt
+                  </a>
                 </div>
               </div>
             ))}
@@ -624,142 +671,6 @@ export default function Billing() {
         </div>
       </div>
 
-      {/* Checkout / Upgrade Modal */}
-      {checkoutPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-surface rounded-2xl max-w-lg w-full p-6 border border-border shadow-2xl space-y-6 relative">
-            <button
-              onClick={() => setCheckoutPlan(null)}
-              className="absolute top-4 right-4 text-text-muted hover:text-on-surface p-1 rounded-lg"
-            >
-              <span className="material-symbols-outlined text-xl">close</span>
-            </button>
-
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                Confirm Subscription
-              </span>
-              <h3 className="text-2xl font-bold text-on-surface">
-                Upgrade to {checkoutPlan.name}
-              </h3>
-              <p className="text-text-muted text-xs">
-                {checkoutPlan.tagline}
-              </p>
-            </div>
-
-            {/* Price Summary */}
-            <div className="bg-surface-container/60 rounded-xl p-4 border border-border space-y-2">
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-on-surface font-medium">{checkoutPlan.name} ({isAnnual ? 'Annual' : 'Monthly'})</span>
-                <span className="font-bold text-on-surface">
-                  ₹{isAnnual ? (checkoutPlan.yearlyPrice || 0) * 12 : checkoutPlan.monthlyPrice}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-xs text-text-muted">
-                <span>Estimated GST (18% inclusive)</span>
-                <span>Included</span>
-              </div>
-              <div className="pt-2 border-t border-border flex justify-between items-center text-base font-bold text-primary">
-                <span>Total Due Today</span>
-                <span>₹{isAnnual ? (checkoutPlan.yearlyPrice || 0) * 12 : checkoutPlan.monthlyPrice}</span>
-              </div>
-            </div>
-
-            {/* Payment Method Selector */}
-            <div className="space-y-3">
-              <p className="text-xs font-bold text-on-surface uppercase tracking-wider">
-                Select Indian Payment Method
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('upi')}
-                  className={`p-3 rounded-xl border text-center transition flex flex-col items-center gap-1.5 ${
-                    paymentMethod === 'upi'
-                      ? 'border-primary bg-primary/5 text-primary font-bold'
-                      : 'border-border text-text-muted hover:border-outline'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-xl">account_balance_wallet</span>
-                  <span className="text-xs">UPI / QR</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('card')}
-                  className={`p-3 rounded-xl border text-center transition flex flex-col items-center gap-1.5 ${
-                    paymentMethod === 'card'
-                      ? 'border-primary bg-primary/5 text-primary font-bold'
-                      : 'border-border text-text-muted hover:border-outline'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-xl">credit_card</span>
-                  <span className="text-xs">Card</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('netbanking')}
-                  className={`p-3 rounded-xl border text-center transition flex flex-col items-center gap-1.5 ${
-                    paymentMethod === 'netbanking'
-                      ? 'border-primary bg-primary/5 text-primary font-bold'
-                      : 'border-border text-text-muted hover:border-outline'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-xl">account_balance</span>
-                  <span className="text-xs">NetBanking</span>
-                </button>
-              </div>
-
-              {/* UPI details */}
-              {paymentMethod === 'upi' && (
-                <div className="pt-2 space-y-2">
-                  <label className="text-xs text-text-muted">Enter UPI ID (VPA):</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="username@okhdfcbank or @upi"
-                      value={upiId}
-                      onChange={(e) => setUpiId(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-sm focus:ring-2 focus:ring-primary focus:border-primary text-on-surface"
-                    />
-                  </div>
-                  <p className="text-[11px] text-text-muted">
-                    Supports Google Pay, PhonePe, Paytm, BHIM, and any UPI app.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Action Buttons */}
-            <div className="pt-3 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setCheckoutPlan(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-on-surface"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmPayment}
-                disabled={isProcessing}
-                className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition shadow-soft flex items-center gap-2"
-              >
-                {isProcessing ? (
-                  <>
-                    <span className="material-symbols-outlined text-sm animate-spin">sync</span>
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined text-sm">lock</span>
-                    Pay &amp; Activate Plan
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Enterprise / Institute Modal */}
       {showEnterpriseModal && (
@@ -795,6 +706,7 @@ export default function Billing() {
                 <input
                   type="text"
                   required
+                  maxLength={160}
                   placeholder="e.g. IIT Bombay / ACE Engineering Academy"
                   value={enterpriseForm.institutionName}
                   onChange={(e) => setEnterpriseForm({ ...enterpriseForm, institutionName: e.target.value })}
@@ -810,6 +722,7 @@ export default function Billing() {
                   <input
                     type="text"
                     required
+                    maxLength={120}
                     placeholder="Prof. Sharma"
                     value={enterpriseForm.contactPerson}
                     onChange={(e) => setEnterpriseForm({ ...enterpriseForm, contactPerson: e.target.value })}
@@ -823,6 +736,7 @@ export default function Billing() {
                   <input
                     type="email"
                     required
+                    maxLength={254}
                     placeholder="sharma@institute.edu"
                     value={enterpriseForm.email}
                     onChange={(e) => setEnterpriseForm({ ...enterpriseForm, email: e.target.value })}
@@ -853,6 +767,7 @@ export default function Billing() {
                 </label>
                 <textarea
                   rows={3}
+                  maxLength={3000}
                   placeholder="Need custom test series for 2027 GATE CS batch with teacher analytics..."
                   value={enterpriseForm.message}
                   onChange={(e) => setEnterpriseForm({ ...enterpriseForm, message: e.target.value })}
@@ -860,6 +775,8 @@ export default function Billing() {
                 />
               </div>
 
+
+              {salesError && <p role="alert" className="text-sm text-red-600">{salesError}</p>}
               <div className="pt-2 flex items-center justify-end gap-3">
                 <button
                   type="button"

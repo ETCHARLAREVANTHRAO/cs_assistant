@@ -42,8 +42,12 @@ export type Feed = {
   vote: number | null;
 };
 
-export async function fetchFeed(post?: string): Promise<Feed> {
-  return (await api.get<Feed>('/feed', { params: post ? { post } : undefined, timeout: 20000 })).data;
+export async function fetchFeed(post?: string, signal?: AbortSignal): Promise<Feed> {
+  return (await api.get<Feed>('/feed', {
+    params: post ? { post } : undefined,
+    signal,
+    timeout: 20000,
+  })).data;
 }
 
 async function update(path: string, body: object): Promise<Feed> {

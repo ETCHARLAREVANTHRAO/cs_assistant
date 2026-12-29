@@ -21,7 +21,7 @@ async def chat_endpoint(body: ChatRequest, user_id: str = Depends(verify_token))
     # Track tokens used (fire-and-forget - do not fail the response if this errors)
     try:
         if result.get("tokens_used"):
-            usage_service.add_tokens(user_id, result["tokens_used"])
+            usage_service.add_tokens(user_id, result["tokens_used"], "chat")
     except Exception:
         pass
 

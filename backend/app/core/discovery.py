@@ -4,7 +4,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from hashlib import sha256
-from threading import Lock
+from threading import Lock, Thread
 from time import monotonic
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
@@ -124,19 +124,30 @@ def _fetch(source):
         return []
 
 
+def _refresh():
+    """Publish a single snapshot, keeping the last good rows for unavailable sources."""
+    global _cache, _refresh_at
+    try:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results = pool.map(_fetch, (_papers, _repos, _news))
+            updated = {category: rows or _cache[category] for category, rows in zip(_curated, results)}
+        _cache = updated
+    finally:
+        _refresh_at = monotonic() + 900
+        _lock.release()
+
+
 def discover() -> list[dict]:
-    """Refresh at most once per 15 minutes per worker. Concurrent requests use cached results."""
-    global _refresh_at
+    """Serve Home from cache even on the first request after expiry."""
     if monotonic() >= _refresh_at and _lock.acquire(blocking=False):
-        try:
-            if monotonic() >= _refresh_at:
-                with ThreadPoolExecutor(max_workers=3) as pool:
-                    for category, rows in zip(_curated, pool.map(_fetch, (_papers, _repos, _news))):
-                        if rows:
-                            _cache[category] = rows
-                _refresh_at = monotonic() + 900
-        finally:
+        if monotonic() < _refresh_at:
             _lock.release()
+        else:
+            try:
+                Thread(target=_refresh, name="refresh-discovery", daemon=True).start()
+            except RuntimeError:
+                _lock.release()
+                logger.warning("Discovery refresh could not start", exc_info=True)
     # Interleave categories so the first screen always offers a mix.
     papers, repos, news = _cache.values()
     return [rows[i] for i in range(max(map(len, (papers, repos, news))))

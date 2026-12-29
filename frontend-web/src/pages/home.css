@@ -19,7 +19,7 @@
 }
 .feed-menu button, .feed-tabs button {
   padding: 11px 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #556177;
 }
 .dark .feed-menu button, .dark .feed-tabs button {
@@ -74,14 +74,14 @@
 }
 .feed-badge {
   padding: 5px 9px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   border-radius: 8px;
   background: #6f5acb16;
   color: #5942c3;
 }
 .feed-badge .material-symbols-outlined {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .feed-badge.repo {
   background: #14b87e15;
@@ -160,11 +160,11 @@
 }
 @media (max-width: 480px) {
   .feed-actions, .feed-tabs button {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .feed-badge {
     padding: 4px 6px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .feed-paper {
     min-height: 156px;

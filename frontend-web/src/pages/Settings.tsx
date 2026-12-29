@@ -6,7 +6,7 @@ import {
   type NotificationPreferences,
 } from '../services/api';
 
-type FontSize = 'small' | 'default' | 'large';
+import { applyTextSize, readTextSize, textSizes } from '../utils/textSize';
 
 function ModernToggle({
   checked,
@@ -45,7 +45,7 @@ export default function Settings() {
   const [examUpdates, setExamUpdates] = useState(true);
   const [systemUpdates, setSystemUpdates] = useState(true);
   const [dailyChallenge, setDailyChallenge] = useState(true);
-  const [fontSize, setFontSize] = useState<FontSize>('default');
+  const [fontSize, setFontSize] = useState(readTextSize);
   const [notificationStatus, setNotificationStatus] = useState('');
 
   useEffect(() => {
@@ -158,17 +158,21 @@ export default function Settings() {
                   <div>
                     <p className="text-sm font-bold text-text-primary">Interface Text Scaling</p>
                     <p className="text-xs text-text-muted mt-0.5">
-                      Optimize formula readability for algorithms and mathematical symbols
+                      Adjust text size across the app on this device.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 bg-surface-container-low p-1 rounded-2xl border border-border/60 self-start sm:self-auto">
-                  {(['small', 'default', 'large'] as FontSize[]).map((size) => (
+                  {textSizes.map((size) => (
                     <button
                       key={size}
                       type="button"
-                      onClick={() => setFontSize(size)}
+                      aria-pressed={fontSize === size}
+                      onClick={() => {
+                        applyTextSize(size);
+                        setFontSize(size);
+                      }}
                       className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all capitalize ${
                         fontSize === size
                           ? 'bg-primary text-white shadow-sm'

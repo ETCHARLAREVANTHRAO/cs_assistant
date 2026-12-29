@@ -1,166 +1,122 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import { useAuth } from '../context/AuthContext';
+import { getUsageMetrics, useUserMetrics } from '../services/metrics';
+import { ranges, tokenCount, usageCsv, usageForRange, type UsageDay, type UsageRange } from '../services/usageReport';
 
-const CHART_BARS = [20, 30, 25, 50, 70, 45, 35, 15, 60, 85, 100, 75, 40, 30];
+function exportReport(days: UsageDay[], from: string, today: string) {
+  const url = URL.createObjectURL(new Blob([usageCsv(days)], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `usage-${from}-to-${today}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export default function UsageDashboard() {
+  const { currentUser } = useAuth();
+  const [range, setRange] = useState<UsageRange>('Last 30 Days');
+  const report = useUserMetrics(currentUser?.uid, getUsageMetrics);
+  const card = 'bg-surface rounded-xl p-5 shadow-soft border border-border';
+
+  if (!report) {
+    return (
+      <Layout activePage="usage" title="Usage Dashboard">
+        <p role="status" className="p-5 text-text-muted">
+          {report === null ? 'Could not load usage. Refresh to try again.' : 'Loading usage…'}
+        </p>
+      </Layout>
+    );
+  }
+
+  const { from, days, totals, tokens } = usageForRange(report, range);
+  const peak = Math.max(0, ...days.map(tokenCount));
+  const metrics = [
+    ['Tokens Used', tokens, 'memory', 'Reported by AI providers'],
+    ['Documents', totals.documents, 'library_books', 'Files still in your library by upload date'],
+    ['Quizzes', totals.quizzes, 'task_alt', 'Submitted practice and daily sets'],
+    ['Mock Tests', totals.mocks, 'timer', 'Submitted full papers'],
+  ] as const;
+  const breakdown = [
+    ['Chat', totals.chat],
+    ['Doubts', totals.doubts],
+    ['PYQ explanations', totals.pyq],
+    ['Other AI tools', totals.tools],
+  ] as const;
+
   return (
     <Layout activePage="usage" title="Usage Dashboard">
-      <div className="max-w-container-max mx-auto w-full px-4 md:px-gutter pb-24">
-        <div className="mb-stack-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="max-w-container-max mx-auto w-full px-4 md:px-gutter pb-24 space-y-6">
+        <div className="flex flex-wrap gap-4 justify-between items-center">
           <div>
-            <h2 className="font-headline-lg text-headline-lg text-on-surface mb-2">Usage Overview</h2>
-            <p className="text-text-muted font-body-md text-body-md">
-              Monitor your study credits and API consumption for the current billing cycle.
-            </p>
+            <h2 className="text-xl font-bold text-text-primary">Usage Overview</h2>
+            <p className="text-text-muted text-sm mt-1">{from} to {report.today} (UTC)</p>
           </div>
-          <Link
-            to="/billing"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition shadow-soft w-fit"
-          >
-            <span className="material-symbols-outlined text-sm">upgrade</span>
-            Upgrade Plan
-          </Link>
+          <select aria-label="Usage period" value={range} onChange={(event) => setRange(event.target.value as UsageRange)}
+            className="bg-surface-container rounded-lg text-sm text-text-primary py-2 pl-3 pr-8">
+            {ranges.map(option => <option key={option}>{option}</option>)}
+          </select>
         </div>
-        {/* Bento Grid Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-stack-lg">
-          <div className="bg-surface rounded-xl p-6 shadow-soft border border-border hover:shadow-hover transition-all duration-300 group">
-            <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-primary/10 rounded-lg text-primary">
-                <span className="material-symbols-outlined">memory</span>
-              </div>
-              <span className="font-label-sm text-label-sm bg-surface-container-high px-2 py-1 rounded-full text-text-muted">
-                75% of Quota
-              </span>
-            </div>
-            <p className="text-text-muted font-label-md text-label-md mb-1">Tokens Used</p>
-            <div className="flex items-baseline gap-2">
-              <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">
-                1.2M
-              </h3>
-              <span className="text-success font-label-sm text-label-sm flex items-center">
-                <span className="material-symbols-outlined text-[14px]">trending_up</span> 12%
-              </span>
-            </div>
-            <div className="w-full bg-surface-variant h-1.5 rounded-full mt-4 overflow-hidden">
-              <div className="bg-primary h-full rounded-full" style={{ width: '75%' }} />
-            </div>
-          </div>
-          <div className="bg-surface rounded-xl p-6 shadow-soft border border-border hover:shadow-hover transition-all duration-300 group">
-            <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-secondary/10 rounded-lg text-secondary">
-                <span className="material-symbols-outlined">library_books</span>
-              </div>
-              <span className="font-label-sm text-label-sm bg-surface-container-high px-2 py-1 rounded-full text-text-muted">
-                PDF/PPT
-              </span>
-            </div>
-            <p className="text-text-muted font-label-md text-label-md mb-1">Documents Indexed</p>
-            <div className="flex items-baseline gap-2">
-              <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-secondary transition-colors">
-                143
-              </h3>
-            </div>
-            <p className="font-label-sm text-label-sm text-text-muted mt-4">Across 8 Subjects</p>
-          </div>
-          <div className="bg-surface rounded-xl p-6 shadow-soft border border-border hover:shadow-hover transition-all duration-300 group">
-            <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-success/10 rounded-lg text-success">
-                <span className="material-symbols-outlined">task_alt</span>
-              </div>
-              <span className="font-label-sm text-label-sm bg-success/10 px-2 py-1 rounded-full text-success">On Track</span>
-            </div>
-            <p className="text-text-muted font-label-md text-label-md mb-1">Quizzes Taken</p>
-            <div className="flex items-baseline gap-2">
-              <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-success transition-colors">
-                47
-              </h3>
-              <span className="text-success font-label-sm text-label-sm flex items-center">
-                <span className="material-symbols-outlined text-[14px]">trending_up</span> 5
-              </span>
-            </div>
-            <p className="font-label-sm text-label-sm text-text-muted mt-4">This Month</p>
-          </div>
-          <div className="bg-surface rounded-xl p-6 shadow-soft border border-border hover:shadow-hover transition-all duration-300 group">
-            <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-tertiary/10 rounded-lg text-tertiary">
-                <span className="material-symbols-outlined">timer</span>
-              </div>
-            </div>
-            <p className="text-text-muted font-label-md text-label-md mb-1">Full Mock Tests</p>
-            <div className="flex items-baseline gap-2">
-              <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-tertiary transition-colors">
-                8
-              </h3>
-            </div>
-            <p className="font-label-sm text-label-sm text-text-muted mt-4">Avg Score: 68/100</p>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          {metrics.map(([label, value, icon, detail]) => (
+            <section key={label} className={card}>
+              <span aria-hidden="true" className="material-symbols-outlined text-primary">{icon}</span>
+              <h3 className="text-sm text-text-muted">{label}</h3>
+              <p className="text-2xl font-bold text-text-primary tabular-nums">{value.toLocaleString()}</p>
+              <p className="text-xs text-text-muted mt-1">{detail}</p>
+            </section>
+          ))}
         </div>
-        {/* Charts and Tables Area */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
-          {/* Usage Over Time Chart Area */}
-          <div className="lg:col-span-2 bg-surface rounded-xl shadow-soft border border-border p-6 flex flex-col">
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface">Usage Over Time</h3>
-                <p className="text-text-muted font-label-sm text-label-sm mt-1">Token consumption (Last 30 Days)</p>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <section className={card + ' lg:col-span-2 min-w-0'}>
+            <h3 className="font-bold text-text-primary">Usage Over Time</h3>
+            <p className="text-sm text-text-muted mt-1">Tokens by active day · {range}</p>
+            {peak > 0 ? (
+              <div className="overflow-x-auto mt-4" tabIndex={0} aria-label="Daily token usage">
+                <div className="flex items-end gap-2">
+                  {days.filter(day => tokenCount(day) > 0).map(day => (
+                    <div key={day.date} className="min-w-20 flex-1 text-center text-xs text-text-muted">
+                      <div className="h-48 flex flex-col justify-end items-center gap-1">
+                        <span>{tokenCount(day).toLocaleString()}</span>
+                        <div className="bg-primary rounded-t-md w-3/4 max-w-16 min-h-px"
+                          style={{ height: `${tokenCount(day) / peak * 85}%` }} />
+                      </div>
+                      <div className="border-t border-border pt-2">{day.date}</div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <select className="bg-surface-container border-none rounded-lg font-label-sm text-label-sm text-on-surface py-2 pl-3 pr-8 focus:ring-2 focus:ring-primary">
-                <option>Last 30 Days</option>
-                <option>This Week</option>
-                <option>All Time</option>
-              </select>
-            </div>
-            <div className="flex-1 w-full bg-surface-container-lowest rounded-lg border border-surface-variant relative min-h-[300px] flex items-end p-4 gap-2">
-              <div className="w-full flex justify-between items-end h-[250px] gap-1">
-                {CHART_BARS.map((h, i) => (
-                  <div
-                    key={i}
-                    className="w-full bg-primary/40 hover:bg-primary/70 rounded-t-sm transition-colors group relative cursor-pointer"
-                    style={{ height: `${h}%` }}
-                  >
-                    <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-2 py-1 rounded text-xs whitespace-nowrap transition-opacity">
-                      {h * 400} Tokens
-                    </div>
+            ) : <p className="py-12 text-sm text-text-muted">No daily token usage recorded in this period.</p>}
+          </section>
+          <section className={card}>
+            <h3 className="font-bold text-text-primary">Feature Breakdown</h3>
+            <p className="text-sm text-text-muted mb-5">Share of recorded tokens</p>
+            {breakdown.map(([label, count]) => {
+              const percent = tokens ? count / tokens * 100 : 0;
+              return (
+                <div key={label} className="mb-4">
+                  <div className="flex justify-between gap-2 text-sm text-text-primary">
+                    <span>{label}</span>
+                    <span>{count.toLocaleString()} · {percent.toFixed(1)}%</span>
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-          {/* Feature Breakdown Table */}
-          <div className="bg-surface rounded-xl shadow-soft border border-border p-6 flex flex-col">
-            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-1">Feature Breakdown</h3>
-            <p className="text-text-muted font-label-sm text-label-sm mb-6">Distribution of study activities.</p>
-            <div className="space-y-4">
-              {[
-                { icon: 'chat', iconWrap: 'bg-primary/10 text-primary', name: 'Chat AI', desc: 'Concept Explanations', pct: '45%', tks: '540k tks' },
-                { icon: 'quiz', iconWrap: 'bg-success/10 text-success', name: 'Quiz Engine', desc: 'Practice Tests', pct: '30%', tks: '360k tks' },
-                { icon: 'search', iconWrap: 'bg-secondary/10 text-secondary', name: 'Semantic Search', desc: 'Document RAG', pct: '20%', tks: '240k tks' },
-                { icon: 'more_horiz', iconWrap: 'bg-outline-variant/30 text-text-muted', name: 'Other', desc: 'System tasks', pct: '5%', tks: '60k tks' },
-              ].map((row) => (
-                <div key={row.name} className="flex items-center justify-between p-3 rounded-lg hover:bg-surface-container transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${row.iconWrap}`}>
-                      <span className="material-symbols-outlined text-[18px]">{row.icon}</span>
-                    </div>
-                    <div>
-                      <p className="font-label-md text-label-md text-on-surface">{row.name}</p>
-                      <p className="font-label-sm text-label-sm text-text-muted">{row.desc}</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-label-md text-label-md text-on-surface">{row.pct}</p>
-                    <p className="font-label-sm text-label-sm text-text-muted font-code">{row.tks}</p>
+                  <div className="mt-1 h-1.5 bg-surface-container rounded-full">
+                    <div className="bg-primary h-full rounded-full" style={{ width: `${percent}%` }} />
                   </div>
                 </div>
-              ))}
-            </div>
-            <div className="mt-auto pt-6">
-              <button className="w-full py-2 bg-primary/10 text-primary hover:bg-primary hover:text-on-primary font-label-md text-label-md rounded-lg transition-colors">
-                Export Detailed Report
-              </button>
-            </div>
-          </div>
+              );
+            })}
+            <button type="button" onClick={() => exportReport(days, from, report.today)}
+              className="w-full py-2 px-3 bg-primary text-on-primary text-sm font-semibold rounded-lg">
+              Export Detailed Report
+            </button>
+          </section>
+        </div>
+        <div className="text-sm text-text-muted space-y-2">
+          <p>Daily totals include usage recorded since tracking began. Earlier tokens count toward the monthly quota.</p>
+          <p>This month (UTC) · {report.monthly.used.toLocaleString()} of {report.monthly.limit.toLocaleString()} tokens used.{' '}
+            <Link className="text-primary font-semibold" to="/billing">Manage plan</Link>
+          </p>
         </div>
       </div>
     </Layout>

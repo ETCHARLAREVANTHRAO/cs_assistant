@@ -2,8 +2,17 @@ import Layout from '../components/Layout';
 
 const DESKTOP_INSTALLER =
   'https://pub-8fa523d040cc4a56b2e0af6914ccd1cf.r2.dev/MyAssistant-Windows.zip';
-const ANDROID_INSTALLER =
-  'https://pub-8fa523d040cc4a56b2e0af6914ccd1cf.r2.dev/app-debug.apk';
+// Only publish a release URL after the signed artifact has been verified.
+function androidReleaseUrl(value: string | undefined) {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    const path = decodeURIComponent(url.pathname);
+    if (url.protocol === 'https:' && /\.apk$/i.test(path) && !/debug/i.test(path)) return url.href;
+  } catch {
+    // An invalid release URL disables the download.
+  }
+}
 
 const INSTALL_OPTIONS = [
   {
@@ -18,7 +27,7 @@ const INSTALL_OPTIONS = [
     title: 'Android Mobile Application',
     subtitle: 'Native mobile companion APK for on-the-go revision, doubt solving, and flashcard practice.',
     icon: 'android',
-    href: ANDROID_INSTALLER,
+    href: androidReleaseUrl(import.meta.env.VITE_ANDROID_RELEASE_APK_URL),
     action: 'Download Android APK (.apk)',
     badge: 'Mobile Companion',
   },
@@ -74,14 +83,18 @@ export default function Downloads() {
                 </p>
               </div>
 
-              <a
-                href={option.href}
-                download
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-primary to-indigo-600 text-white font-bold text-xs shadow-glow-sm hover:shadow-glow-md active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-lg">download</span>
-                <span>{option.action}</span>
-              </a>
+              {option.href ? (
+                <a
+                  href={option.href}
+                  download
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-primary to-indigo-600 text-white font-bold text-xs shadow-glow-sm hover:shadow-glow-md active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-lg">download</span>
+                  <span>{option.action}</span>
+                </a>
+              ) : (
+                <p className="text-center text-sm text-text-muted">The Android release is not available yet.</p>
+              )}
             </article>
           ))}
         </div>

@@ -45,7 +45,7 @@ async def solve_doubt_endpoint(
 
     try:
         if result.get("tokens_used"):
-            usage_service.add_tokens(user_id, result["tokens_used"])
+            usage_service.add_tokens(user_id, result["tokens_used"], "doubts")
     except Exception:
         pass
 
