@@ -365,17 +365,14 @@ export default function Home() {
     const version = ++request.current;
     const controller = new AbortController();
     fetchFeed(postId, controller.signal).then(result => {
-      if (version !== request.current) return;
+      if (controller.signal.aborted || version !== request.current) return;
       setFeed(result);
       setLoadedPost(postId);
       setError('');
     }).catch(() => {
-      if (version === request.current) setError('Could not load your feed.');
+      if (!controller.signal.aborted && version === request.current) setError('Could not load your feed.');
     });
-    return () => {
-      request.current++;
-      controller.abort();
-    };
+    return () => controller.abort();
   }, [refresh, postId]);
 
   async function change(save: () => Promise<Feed>) {

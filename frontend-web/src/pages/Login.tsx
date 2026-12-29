@@ -1,4 +1,4 @@
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth, friendlyError } from '../context/AuthContext';
 
@@ -79,6 +79,8 @@ function validatePasswordStrength(pw: string): { valid: boolean; reason?: string
   return { valid: true };
 }
 
+const passwordMismatch = 'Passwords do not match. Please re-enter your password.';
+
 export default function Login() {
   const { signIn, signUp, resendVerificationForEmail, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
@@ -96,9 +98,11 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const confirmationRef = useRef<HTMLInputElement>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const confirmationInvalid = mode === 'signup' && error === passwordMismatch;
   const [infoMessage, setInfoMessage] = useState('');
 
   // Email verification sent state
@@ -144,7 +148,8 @@ export default function Login() {
         return;
       }
       if (password !== confirmPassword) {
-        setError('Passwords do not match. Please re-enter your password.');
+        setError(passwordMismatch);
+        confirmationRef.current?.focus();
         return;
       }
     }
@@ -361,7 +366,7 @@ export default function Login() {
 
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs space-y-2">
-              <div className="flex items-center gap-2">
+              <div id="auth-error" role="alert" className="flex items-center gap-2">
                 <LoginIcon name="error" className="text-[16px]" />
                 <span>{error}</span>
               </div>
@@ -419,7 +424,10 @@ export default function Login() {
                   id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (confirmationInvalid && e.target.value === confirmPassword) setError('');
+                  }}
                   placeholder="••••••••"
                   required
                   minLength={mode === 'signup' ? 8 : 6}
@@ -447,9 +455,15 @@ export default function Login() {
                   <LoginIcon name="lock" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-300 text-[18px]" />
                   <input
                     id="auth-confirmation"
+                    ref={confirmationRef}
+                    aria-invalid={confirmationInvalid || undefined}
+                    aria-describedby={confirmationInvalid ? 'auth-error' : undefined}
                     type={showPassword ? 'text' : 'password'}
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (confirmationInvalid && e.target.value === password) setError('');
+                    }}
                     placeholder="••••••••"
                     required
                     minLength={8}

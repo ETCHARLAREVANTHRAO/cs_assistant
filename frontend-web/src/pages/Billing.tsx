@@ -6,14 +6,10 @@ import { getBilling, startCheckout, submitInquiry, verifyPayment, type BillingSu
 export interface PlanTier {
   id: PlanId;
   name: string;
-  tagline: string;
   monthlyPrice: number | null; // null for custom
   yearlyPrice: number | null;
   currency: string;
-  badge?: string;
   popular?: boolean;
-  features: string[];
-  ctaLabel: string;
   ctaVariant: 'primary' | 'secondary' | 'outline' | 'dark';
 }
 
@@ -21,100 +17,42 @@ const PLANS: PlanTier[] = [
   {
     id: 'free',
     name: 'Free',
-    tagline: 'Essential tools to kickstart your preparation and explore the platform.',
     monthlyPrice: 0,
     yearlyPrice: 0,
     currency: '₹',
-    badge: 'Starter',
-    features: [
-      '15 AI Doubt solver queries / day',
-      'Standard GATE CS syllabus explorer',
-      '5 practice tests per month',
-      'Document search (up to 5 PDFs)',
-      'Community discussion forums access',
-      'Standard email support',
-    ],
-    ctaLabel: 'Current Plan',
     ctaVariant: 'outline',
   },
   {
     id: 'student',
     name: 'Student',
-    tagline: 'Affordable, dedicated companion for focused GATE CS exam aspirants.',
     monthlyPrice: 149,
     yearlyPrice: 119,
     currency: '₹',
-    badge: 'Best for Aspirants',
-    features: [
-      '300 AI Doubt solver queries / day',
-      'Complete GATE PYQ bank (2012–2026) with verified solutions',
-      'Unlimited chapter-wise tests & flashcard drills',
-      'Spaced repetition revision planner sync',
-      'Multi-document RAG (up to 50 PDFs indexed)',
-      'Priority queue & faster response times',
-    ],
-    ctaLabel: 'Upgrade to Student',
     ctaVariant: 'secondary',
   },
   {
     id: 'pro',
     name: 'Pro',
-    tagline: 'Maximum productivity and deep analytics for top-rank achievers.',
     monthlyPrice: 499,
     yearlyPrice: 399,
     currency: '₹',
-    badge: 'Most Popular',
     popular: true,
-    features: [
-      'Unlimited AI chat & smart doubt solving',
-      'Full-length simulated GATE Mock tests with percentile ranking',
-      'Weak-topic diagnosis heatmap & AI study roadmap',
-      'Unlimited PDF document indexing & deep semantic search',
-      'Step-by-step LaTeX mathematical derivations',
-      'Priority high-speed model response speed',
-      'Offline sync & downloadable formula summaries',
-    ],
-    ctaLabel: 'Get Pro Now',
     ctaVariant: 'primary',
   },
   {
     id: 'research',
     name: 'Research / Power',
-    tagline: 'High-throughput compute & research-grade AI models for power scholars.',
     monthlyPrice: 999,
     yearlyPrice: 799,
     currency: '₹',
-    badge: 'Power & Research',
-    features: [
-      'Everything included in Pro',
-      'Advanced reasoning models (Extended thinking & complex proofs)',
-      'Deep multi-paper synthesis & literature review tools',
-      'Custom mock test generator from research papers & new problem sets',
-      'Automated code generation & algorithmic verification',
-      'Personal API keys for custom study scripts & automations',
-      'Dedicated 1-on-1 priority support & direct engineer access',
-    ],
-    ctaLabel: 'Upgrade to Power',
     ctaVariant: 'dark',
   },
   {
     id: 'institute',
     name: 'Institute / Teams',
-    tagline: 'Tailored infrastructure for coaching academies, university batches & study groups.',
     monthlyPrice: null,
     yearlyPrice: null,
     currency: '₹',
-    badge: 'Enterprise',
-    features: [
-      'Multi-student seat licenses (10 to 500+ seats)',
-      'Centralized faculty & mentor management dashboard',
-      'Private test series & custom question bank repository',
-      'Automated batch performance analytics & leaderboards',
-      'Role-based permissions (Admins, Faculty, Mentors, Students)',
-      'Custom university/coaching branding & single sign-on (SSO)',
-      'Dedicated account manager & SLA guarantee',
-    ],
-    ctaLabel: 'Contact Sales',
     ctaVariant: 'outline',
   },
 ];
@@ -236,6 +174,18 @@ function AccountBilling({ email }: { email: string }) {
   const currentPlan = PLANS.find(plan => plan.id === currentPlanId)!;
   const canBuy = billing.checkout_available && !billing.pending && currentPlanId === 'free';
 
+  const limits = [
+    billing.daily_messages.toLocaleString() + ' messages per day',
+    billing.monthly_tokens.toLocaleString() + ' tokens per month',
+  ];
+  const details: Record<PlanId, string> = {
+    free: 'Included with your account',
+    student: billing.benefits.student || 'Student enrollment is closed.',
+    pro: billing.benefits.pro || 'Pro enrollment is closed.',
+    research: billing.benefits.research || 'Research enrollment is closed.',
+    institute: 'Request a quote for your institution or team.',
+  };
+
   const faqs = [
     {
       q: 'When does my plan renew?',
@@ -246,12 +196,8 @@ function AccountBilling({ email }: { email: string }) {
       a: 'When checkout is available, choose a plan and follow the secure link to Razorpay. Return to Billing and check your payment status to activate the plan.',
     },
     {
-      q: 'What is the difference between Pro and Research / Power tiers?',
-      a: 'While Pro offers unlimited AI doubts and mock analytics for exam prep, Research / Power unlocks frontier reasoning models with extended thinking, high context limits, deep multi-document literature synthesis, and developer API keys.',
-    },
-    {
       q: 'How does the Institute / Teams custom pricing work?',
-      a: 'Institutes and coaching batches receive volume discounts, customized question repositories, unified student analytics dashboards, and dedicated account support. Submit a query to receive a tailored quotation.',
+      a: 'Choose Contact Sales and include your team size and requirements. Your request will be saved with a reference number.',
     },
     {
       q: 'Where can I find payment receipts?',
@@ -291,7 +237,7 @@ function AccountBilling({ email }: { email: string }) {
               {currentPlan.name} Plan
             </h2>
             <p className="text-text-muted max-w-xl font-body-md text-sm sm:text-base">
-              {currentPlan.tagline}
+              {details[currentPlan.id]}
             </p>
           </div>
 
@@ -338,10 +284,10 @@ function AccountBilling({ email }: { email: string }) {
         {/* Section Header & Toggle */}
         <div id="pricing-grid" className="text-center space-y-4 pt-4">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight">
-            Transparent Pricing for Every Stage of Learning
+            Compare plans
           </h1>
           <p className="text-text-muted font-body-md text-base sm:text-lg max-w-2xl mx-auto">
-            From individual student preparation to institutional cohort management, select the tier designed for your scale.
+            All plans share the same usage limits. Paid plans include only the additional services listed on each card.
           </p>
 
           {/* Billing Cycle Toggle */}
@@ -366,7 +312,7 @@ function AccountBilling({ email }: { email: string }) {
             >
               <span>Annual Billing</span>
               <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-success/20 text-success uppercase">
-                Save 20%
+                Save about 20%
               </span>
             </button>
           </div>
@@ -378,7 +324,8 @@ function AccountBilling({ email }: { email: string }) {
             const isCurrent = plan.id === currentPlanId;
 
             const price = isAnnual ? plan.yearlyPrice : plan.monthlyPrice;
-            const disabled = isProcessing || isCurrent || (plan.id !== 'institute' && (!canBuy || plan.id === 'free'));
+            const disabled = isProcessing || isCurrent || (plan.id !== 'institute' &&
+              (!canBuy || plan.id === 'free' || !billing.benefits[plan.id]));
 
             return (
               <div
@@ -395,12 +342,7 @@ function AccountBilling({ email }: { email: string }) {
                 {plan.popular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-bold tracking-wide shadow-sm flex items-center gap-1 uppercase">
                     <span className="material-symbols-outlined text-[14px]">star</span>
-                    {plan.badge || 'Popular'}
-                  </div>
-                )}
-                {!plan.popular && plan.badge && (
-                  <div className="absolute -top-3 left-6 px-2.5 py-0.5 rounded-full bg-surface-container border border-border text-text-muted text-[11px] font-bold tracking-wide uppercase">
-                    {plan.badge}
+                    {isCurrent ? 'Current plan' : 'Pro'}
                   </div>
                 )}
 
@@ -416,7 +358,7 @@ function AccountBilling({ email }: { email: string }) {
                       )}
                     </h3>
                     <p className="text-text-muted text-xs leading-relaxed mt-1.5 min-h-[36px]">
-                      {plan.tagline}
+                      {details[plan.id]}
                     </p>
                   </div>
 
@@ -451,11 +393,11 @@ function AccountBilling({ email }: { email: string }) {
                   {/* Feature List */}
                   <div className="space-y-2.5 pt-4 border-t border-border/50">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-                      What's Included:
+                      Shared usage limits
                     </p>
                     <ul className="space-y-2">
-                      {plan.features.map((feat, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-xs text-on-surface leading-tight">
+                      {limits.map(feat => (
+                        <li key={feat} className="flex items-start gap-2 text-xs text-on-surface leading-tight">
                           <span className="material-symbols-outlined text-[16px] text-success shrink-0 mt-0.5">
                             check_circle
                           </span>
@@ -491,7 +433,7 @@ function AccountBilling({ email }: { email: string }) {
                     ) : (
                       <>
 
-                        <span>{disabled ? 'Unavailable' : plan.ctaLabel}</span>
+                        <span>{disabled ? 'Unavailable' : plan.id === 'institute' ? 'Contact Sales' : 'Start checkout'}</span>
                         {!disabled && <span className="material-symbols-outlined text-sm">arrow_forward</span>}
                       </>
                     )}
@@ -500,97 +442,6 @@ function AccountBilling({ email }: { email: string }) {
               </div>
             );
           })}
-        </div>
-
-        {/* Feature Comparison Table */}
-        <div className="bg-surface rounded-2xl p-6 sm:p-8 border border-border shadow-soft space-y-6">
-          <div className="space-y-1">
-            <h3 className="text-2xl font-bold text-on-surface">Detailed Feature Matrix</h3>
-            <p className="text-text-muted font-body-md text-sm">
-              Comprehensive comparison of capabilities across all subscription tiers.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-border bg-surface-container/50 text-text-muted font-label-md">
-                  <th className="py-3 px-4 font-bold text-on-surface">Feature / Capability</th>
-                  <th className="py-3 px-4">Free (₹0)</th>
-                  <th className="py-3 px-4">Student (₹149)</th>
-                  <th className="py-3 px-4 text-primary font-bold">Pro (₹499)</th>
-                  <th className="py-3 px-4">Research/Power (₹999)</th>
-                  <th className="py-3 px-4">Institute / Teams</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                <tr>
-                  <td className="py-3 px-4 font-semibold text-on-surface">AI Doubt Solver Queries</td>
-                  <td className="py-3 px-4 text-text-muted">15 queries / day</td>
-                  <td className="py-3 px-4">300 queries / day</td>
-                  <td className="py-3 px-4 text-primary font-semibold">Unlimited</td>
-                  <td className="py-3 px-4 font-semibold">Unlimited (High Speed)</td>
-                  <td className="py-3 px-4 font-semibold">Unlimited Pooled</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-semibold text-on-surface">GATE Previous Year Papers (PYQ)</td>
-                  <td className="py-3 px-4 text-text-muted">Selected 3 years</td>
-                  <td className="py-3 px-4">Full archive (2012–2026)</td>
-                  <td className="py-3 px-4">Full archive + AI Explanations</td>
-                  <td className="py-3 px-4">Full archive + Variant generator</td>
-                  <td className="py-3 px-4">Full archive + Custom tests</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-semibold text-on-surface">Document RAG (PDF Indexing)</td>
-                  <td className="py-3 px-4 text-text-muted">Up to 5 files</td>
-                  <td className="py-3 px-4">Up to 50 files</td>
-                  <td className="py-3 px-4">Unlimited files</td>
-                  <td className="py-3 px-4 font-semibold">Unlimited + Cross-doc Synthesis</td>
-                  <td className="py-3 px-4 font-semibold">Shared Institute Drive Sync</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-semibold text-on-surface">Full Mock Tests &amp; Percentile Rank</td>
-                  <td className="py-3 px-4 text-text-muted">1 test / month</td>
-                  <td className="py-3 px-4">5 tests / month</td>
-                  <td className="py-3 px-4 text-primary font-semibold">Unlimited + Analytics</td>
-                  <td className="py-3 px-4 font-semibold">Unlimited + Custom Mocks</td>
-                  <td className="py-3 px-4 font-semibold">Private Batch Mocks</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-semibold text-on-surface">Advanced Reasoning Models</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4">Standard Reasoning</td>
-                  <td className="py-3 px-4 text-success font-bold">Extended Deep Thinking</td>
-                  <td className="py-3 px-4 text-success font-bold">Configurable Models</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-semibold text-on-surface">Developer &amp; Script API Keys</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4 text-success font-bold">Included (REST API)</td>
-                  <td className="py-3 px-4 text-success font-bold">Enterprise API &amp; Webhooks</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-semibold text-on-surface">Admin &amp; Faculty Analytics</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4 text-text-muted">—</td>
-                  <td className="py-3 px-4 text-success font-bold">Dedicated Dashboard</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-semibold text-on-surface">Support Level</td>
-                  <td className="py-3 px-4 text-text-muted">Community</td>
-                  <td className="py-3 px-4">Email Support</td>
-                  <td className="py-3 px-4 text-primary font-semibold">Priority Support</td>
-                  <td className="py-3 px-4 font-semibold">1-on-1 Engineering Support</td>
-                  <td className="py-3 px-4 font-semibold">Dedicated Account Manager</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
 
         {/* Invoices & Billing History */}
@@ -694,7 +545,7 @@ function AccountBilling({ email }: { email: string }) {
                 Request Custom Quotation
               </h3>
               <p className="text-text-muted text-xs">
-                Tailored multi-seat licenses, custom syllabus integration, and mentor dashboards for institutions.
+                Tell us how many students you support and what your team needs.
               </p>
             </div>
 
@@ -768,7 +619,7 @@ function AccountBilling({ email }: { email: string }) {
                 <textarea
                   rows={3}
                   maxLength={3000}
-                  placeholder="Need custom test series for 2027 GATE CS batch with teacher analytics..."
+                  placeholder="Describe your group and what you need."
                   value={enterpriseForm.message}
                   onChange={(e) => setEnterpriseForm({ ...enterpriseForm, message: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-sm text-on-surface focus:ring-2 focus:ring-primary focus:border-primary"

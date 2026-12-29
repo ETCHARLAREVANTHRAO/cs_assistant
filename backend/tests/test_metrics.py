@@ -2,10 +2,11 @@ from datetime import UTC, date, datetime, time, timedelta
 from unittest.mock import MagicMock, Mock
 
 import pytest
-from app.core import firestore_service, usage_service
-from app.routes import metrics
 from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
+
+from app.core import firestore_service, usage_service
+from app.routes import metrics
 
 
 @pytest.fixture

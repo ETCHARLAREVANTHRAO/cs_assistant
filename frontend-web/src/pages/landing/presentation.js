@@ -582,14 +582,13 @@ export function mountLanding(root, navigate, signedIn) {
         left: rail.clientWidth * (n - 2),
         behavior: still || rowFor(pos) !== 2 ? "instant" : "smooth",
       });
-    if (row !== 2 || rowFor(pos) !== 2) {
-      // Return keyboard scrolling to the tour after a header or menu jump.
-      strip.focus({ preventScroll: true });
-      strip.scrollTo({
-        top: rows[row].offsetTop,
-        behavior: still ? "instant" : "smooth",
-      });
-    }
+    // Keep focus on the study tabs, but clear any vertical scroll from a tall
+    // lesson so the next heading starts below the fixed tabs.
+    if (row !== 2 || rowFor(pos) !== 2) strip.focus({ preventScroll: true });
+    strip.scrollTo({
+      top: rows[row].offsetTop,
+      behavior: still ? "instant" : "smooth",
+    });
   }
   let active = -1;
   function syncPosition() {
@@ -624,10 +623,11 @@ export function mountLanding(root, navigate, signedIn) {
                   ? "why"
                   : "last");
     page.style.setProperty("--t", frames[n].style.getPropertyValue("--t"));
-    const selected = selectedStudy();
+    // Tabbing into an offscreen slide scrolls past the fixed section menu.
+    rail.inert = !study;
     frames.forEach((frame, i) => {
       frame.classList.toggle("current", i === n);
-      if (frame.parentElement === rail) frame.inert = i !== selected;
+      frame.inert = i !== n;
     });
     Array.from(steps.children).forEach((b, i) =>
       b.setAttribute("aria-pressed", i === idx),

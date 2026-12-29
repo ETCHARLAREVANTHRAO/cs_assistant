@@ -13,6 +13,8 @@ def accounts(monkeypatch, tmp_path):
     monkeypatch.delenv("BILLING_CHECKOUT_ENABLED", raising=False)
     monkeypatch.delenv("RAZORPAY_KEY_ID", raising=False)
     monkeypatch.delenv("RAZORPAY_KEY_SECRET", raising=False)
+    for plan in billing.PRICES:
+        monkeypatch.delenv(f"BILLING_{plan.upper()}_BENEFITS", raising=False)
 
     def client(uid):
         app = FastAPI()
@@ -25,6 +27,8 @@ def accounts(monkeypatch, tmp_path):
 
 @pytest.fixture
 def provider(monkeypatch):
+    monkeypatch.setenv("BILLING_STUDENT_BENEFITS", "Student workshop")
+    monkeypatch.setenv("BILLING_PRO_BENEFITS", "Pro workshop")
     monkeypatch.setenv("BILLING_CHECKOUT_ENABLED", "true")
     monkeypatch.setenv("RAZORPAY_KEY_ID", "example")
     monkeypatch.setenv("RAZORPAY_KEY_SECRET", "example")
@@ -52,9 +56,20 @@ def test_unconfigured_billing_fails_closed(accounts):
     assert user.get("/billing").json() == {
         "plan_id": "free", "expires_at": None, "invoices": [],
         "checkout_available": False, "pending": None,
+        "daily_messages": 50, "monthly_tokens": 100_000, "benefits": {},
     }
     assert user.post("/billing/checkout", json={"plan_id": "student", "cycle": "monthly"}).status_code == 503
     assert user.post("/billing/verify", json={"plan_id": "pro", "status": "captured"}).json()["plan_id"] == "free"
+
+
+def test_only_plans_with_configured_benefits_can_be_purchased(accounts, provider, monkeypatch):
+    user, _ = accounts
+    summary = user.get("/billing").json()
+    assert summary["benefits"] == {"student": "Student workshop", "pro": "Pro workshop"}
+    assert user.post("/billing/checkout", json={"plan_id": "research", "cycle": "monthly"}).status_code == 503
+    monkeypatch.delenv("BILLING_STUDENT_BENEFITS")
+    monkeypatch.delenv("BILLING_PRO_BENEFITS")
+    assert user.get("/billing").json()["checkout_available"] is False
 
 
 def test_inquiry_is_persisted_only_for_the_authenticated_user(accounts):

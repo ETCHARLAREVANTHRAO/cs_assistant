@@ -1384,6 +1384,26 @@ canvas[hidden] {
     padding: 14px;
   }
 }
+@media (max-height: 450px) and (orientation: landscape) {
+  .lesson .sheet {
+    align-items: start;
+  }
+  .lesson .figure {
+    float: right;
+    max-width: 24%;
+    height: 52px;
+    margin: 0 0 6px 8px;
+  }
+  .lesson .sheet h2 {
+    font-size: 30px;
+    margin-block: 6px;
+  }
+  .lesson .sheet p {
+    margin-block: 6px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
 #tour :focus-visible {
   scroll-margin-block: 18vh;
 }

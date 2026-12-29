@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core import social_store as store
 from app.core.auth import verify_token
+from app.core.usage_service import DAILY_LIMIT, MONTHLY_LIMIT
 
 router = APIRouter(prefix="/billing", tags=["billing"])
 
@@ -50,6 +51,9 @@ class BillingSummary(BaseModel):
     expires_at: datetime | None = None
     invoices: list[Invoice]
     checkout_available: bool
+    daily_messages: int = DAILY_LIMIT
+    monthly_tokens: int = MONTHLY_LIMIT
+    benefits: dict[PaidPlan, str]
     pending: PaymentLink | None = None
 
 
@@ -91,8 +95,15 @@ def _razorpay(path: str, body: dict | None = None) -> dict:
 def read_billing(user_id: str) -> BillingSummary:
     account = store.get("billing_accounts", user_id) or {}
     invoices = [Invoice.model_validate(item) for item in account.get("invoices", [])]
+    # Only offer plans with externally fulfilled benefits. Service quotas are shared.
+    benefits = {}
+    for plan in PRICES:
+        description = os.getenv(f"BILLING_{plan.upper()}_BENEFITS", "").strip()
+        if description:
+            benefits[plan] = description
     summary = BillingSummary(
-        invoices=invoices, checkout_available=bool(_credentials()), pending=account.get("pending"),
+        invoices=invoices, checkout_available=bool(_credentials() and benefits),
+        benefits=benefits, pending=account.get("pending"),
     )
     if invoices and invoices[0].expires_at > datetime.now(UTC):
         summary.plan_id = invoices[0].plan_id
@@ -109,6 +120,8 @@ def get_billing(response: Response, user_id: str = Depends(verify_token)) -> Bil
 @router.post("/checkout")
 def start_checkout(body: Checkout, user_id: str = Depends(verify_token)) -> PaymentLink:
     account = read_billing(user_id)
+    if not account.checkout_available or body.plan_id not in account.benefits:
+        raise HTTPException(503, "This plan is unavailable.")
     if account.pending or account.plan_id != "free":
         raise HTTPException(409, "Check your current payment or wait for your plan to expire.")
     reference = uuid.uuid4().hex

@@ -10,8 +10,8 @@ def test_home_serves_cached_items_while_refreshing_once(monkeypatch):
     monkeypatch.setattr(discovery, "Thread", worker)
     fresh = {"id": "updated-repo"}
     monkeypatch.setattr(discovery, "_repos", lambda: [fresh])
-    monkeypatch.setattr(discovery, "_news", lambda: [])
-    monkeypatch.setattr(discovery, "_papers", lambda: [])
+    monkeypatch.setattr(discovery, "_news", list)
+    monkeypatch.setattr(discovery, "_papers", list)
 
     first = discovery.discover()
     try:

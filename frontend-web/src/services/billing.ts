@@ -20,6 +20,9 @@ export interface BillingSummary {
   expires_at: string | null;
   invoices: Invoice[];
   checkout_available: boolean;
+  daily_messages: number;
+  monthly_tokens: number;
+  benefits: Partial<Record<PaidPlan, string>>;
   pending: (Checkout & { url: string }) | null;
 }
 
