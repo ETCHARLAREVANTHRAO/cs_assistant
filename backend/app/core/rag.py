@@ -37,12 +37,7 @@ if _env_file.exists():
 else:
     load_dotenv(find_dotenv(usecwd=True))
 
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "").lower()
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-DEFAULT_OPENROUTER_MODEL = "openrouter/free"
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL)
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+DEFAULT_MODELS = {"groq": "openai/gpt-oss-20b", "openrouter": "openrouter/free"}
 _http_client = httpx.Client(verify=False)
 
 SYSTEM_PROMPT = """You are My Assistant, a computer science tutor for GATE CS/IT preparation and broader technical learning.
@@ -72,40 +67,30 @@ _conversation_history: dict = {}  # user_id -> (retrieval scope, messages)
 MAX_HISTORY_TURNS = 10
 
 
-def _get_llm(prefer_fallback: bool = False, max_tokens: int = 1024):
-    from dotenv import load_dotenv, find_dotenv
-    load_dotenv(find_dotenv(usecwd=True))
+def _configured_models() -> list[tuple[str, str]]:
+    """Keep provider-native model IDs intact, including Groq's openai/gpt-oss-* IDs."""
+    order = ["groq", "openrouter"]
+    if os.getenv("LLM_PROVIDER", "").strip().lower() == "openrouter":
+        order.reverse()
+    return [
+        (provider, os.getenv(f"{provider.upper()}_MODEL", "").strip() or DEFAULT_MODELS[provider])
+        for provider in order if os.getenv(f"{provider.upper()}_API_KEY", "").strip()
+    ]
 
-    groq_key = os.getenv("GROQ_API_KEY") or GROQ_API_KEY
-    openrouter_key = os.getenv("OPENROUTER_API_KEY") or OPENROUTER_API_KEY
-    provider = (os.getenv("LLM_PROVIDER") or LLM_PROVIDER or "").lower()
 
-    if not provider:
-        if groq_key:
-            provider = "groq"
-        elif openrouter_key:
-            provider = "openrouter"
-        else:
-            provider = "groq" if groq_key else "openrouter"
-
-    if prefer_fallback:
-        if provider == "groq" and openrouter_key:
-            provider = "openrouter"
-        elif provider == "openrouter" and groq_key:
-            provider = "groq"
-
-    openrouter_model = os.getenv("OPENROUTER_MODEL") or OPENROUTER_MODEL or DEFAULT_OPENROUTER_MODEL
-    groq_model = os.getenv("GROQ_MODEL") or GROQ_MODEL or "llama-3.3-70b-versatile"
-
-    # Sanitize Groq model: Groq does not accept openai/ or openrouter-style prefixed models
-    if not groq_model or groq_model.startswith("openai/") or "/" in groq_model:
-        groq_model = "llama-3.3-70b-versatile"
-
-    if provider == "openrouter" and openrouter_key:
+def _get_llm(prefer_fallback: bool = False, max_tokens: int = 1024, *, config: tuple[str, str] | None = None):
+    if config is None:
+        choices = _configured_models()
+        if not choices:
+            raise RuntimeError("No language model configured.")
+        config = choices[-1 if prefer_fallback else 0]
+    provider, model = config
+    key = os.environ[f"{provider.upper()}_API_KEY"].strip()
+    if provider == "openrouter":
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(
-            model=openrouter_model,
-            api_key=openrouter_key,
+            model=model,
+            api_key=key,
             base_url="https://openrouter.ai/api/v1",
             default_headers={
                 "HTTP-Referer": "https://mycsassistant.in",
@@ -117,13 +102,16 @@ def _get_llm(prefer_fallback: bool = False, max_tokens: int = 1024):
 
     from langchain_groq import ChatGroq
     return ChatGroq(
-        model=groq_model,
-        api_key=groq_key or "gsk_dummy",
+        model=model,
+        api_key=key,
         max_tokens=max_tokens,
         temperature=0.2,
     )
 
 
+
+
+IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "bmp", "tiff", "webp"}
 
 
 def _extract_text(content_bytes: bytes, filename: str) -> str:
@@ -159,21 +147,28 @@ def _extract_text(content_bytes: bytes, filename: str) -> str:
         doc = DocxDocument(io.BytesIO(content_bytes))
         return "\n\n".join(p.text for p in doc.paragraphs if p.text.strip())
 
-    if ext in ("jpg", "jpeg", "png", "bmp", "tiff", "webp"):
+    if ext in IMAGE_EXTENSIONS:
         import pytesseract
-        from PIL import Image
+        from PIL import Image, ImageOps, UnidentifiedImageError
         try:
             with Image.open(io.BytesIO(content_bytes)) as image:
-                return pytesseract.image_to_string(image)
+                if image.width * image.height > 32_000_000:
+                    raise ValueError("Please resize the image to 32 megapixels or fewer.")
+                image.thumbnail((3200, 3200))
+                image = ImageOps.exif_transpose(image)
+                return pytesseract.image_to_string(image, timeout=18)
         except pytesseract.TesseractNotFoundError as exc:
             raise ValueError("Image OCR requires Tesseract on the backend.") from exc
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+            raise ValueError("Could not read this image. Try exporting it as PNG or JPEG.") from exc
+        except RuntimeError as exc:
+            raise ValueError("OCR could not finish. Try a smaller, clearer image.") from exc
 
     # Default: plain text / markdown
     return content_bytes.decode("utf-8", errors="ignore")
 
 
-def ingest_document(content_bytes: bytes, filename: str, user_id: str = "") -> tuple[int, str]:
-    """Parse any supported file type, chunk it, store in FAISS. Returns (chunk_count, extracted_text)."""
+def parse_document(content_bytes: bytes, filename: str):
     text = _extract_text(content_bytes, filename)
     if not text.strip():
         raise ValueError("No text could be extracted from the file.")
@@ -192,6 +187,11 @@ def ingest_document(content_bytes: bytes, filename: str, user_id: str = "") -> t
 
     for doc in docs:
         doc.metadata["source"] = filename
+    return docs, text
+
+
+def ingest_document(content_bytes: bytes, filename: str, user_id: str = "") -> tuple[int, str]:
+    docs, text = parse_document(content_bytes, filename)
     add_documents(docs, user_id)
     return len(docs), text
 
@@ -240,23 +240,35 @@ def _filename_matches_query(filename: str, query: str) -> bool:
 
 
 def _named_document_matches(query: str, user_id: str, source_kind: str,
-                            active_doc_names: set[str] | None = None) -> list[dict]:
+                            active_doc_names: set[str] | None = None) -> tuple[list[dict], set[str]]:
     try:
         filenames = firestore_service.list_documents(user_id)
     except Exception as exc:
         _log(f"Firestore document list failed for user={user_id[:8]}: {exc}")
-        return []
+        return [], set()
 
     if active_doc_names is not None:
         filenames = [name for name in filenames if name in active_doc_names]
 
-    if len(filenames) == 1 and any(word in query.lower() for word in ("document", "file", "notes", "uploaded")):
+    if len(filenames) == 1 and any(word in query.lower() for word in ("document", "file", "notes", "uploaded", "image", "photo", "screenshot")):
         matched_filenames = filenames
     else:
         matched_filenames = [name for name in filenames if _filename_matches_query(name, query)]
 
+    images = {}
+    if source_kind == "local":
+        names = [name for name in filenames if name.rsplit(".", 1)[-1].lower() in IMAGE_EXTENSIONS]
+        try:
+            images = firestore_service.get_image_chunks(user_id, names)
+        except Exception as exc:
+            _log(f"Could not load image chunks: {type(exc).__name__}")
+
     matches: list[dict] = []
     for filename in matched_filenames[:3]:
+        if filename in images:
+            matches.append({"source": filename, "content": "\n\n".join(images[filename])[:12000],
+                            "similarity": 1.0, "source_kind": source_kind})
+            continue
         try:
             doc = firestore_service.get_document(user_id, filename)
         except Exception as exc:
@@ -265,9 +277,19 @@ def _named_document_matches(query: str, user_id: str, source_kind: str,
         text = (doc or {}).get("text", "")
         if text.strip():
             matches.append({"source": filename, "content": text[:12000], "similarity": 1.0, "source_kind": source_kind})
-    if matches:
-        _log(f"RAG: {len(matches)} named document(s) matched for user={user_id[:8]} source={source_kind}")
-    return matches
+    # Rank matching OCR passages across active images, even if the question omits the filename.
+    terms = set(re.findall(r"\w+", query.casefold())) - {"what", "how", "the", "are", "is", "in", "a", "of", "to"}
+    passages = []
+    for name, chunks in images.items():
+        if name in matched_filenames[:3]:
+            continue
+        for chunk in chunks:
+            hits = len(terms.intersection(re.findall(r"\w+", chunk.casefold())))
+            if hits:
+                passages.append({"source": name, "content": chunk, "similarity": hits / len(terms),
+                                 "source_kind": source_kind})
+    matches.extend(sorted(passages, key=lambda row: row["similarity"], reverse=True)[:4])
+    return matches, set(images)
 
 
 def _merge_matches(primary: list[dict], secondary: list[dict]) -> list[dict]:
@@ -288,18 +310,20 @@ def _search_docs_sync(query: str, user_id: str = "", knowledge_mode: str = "hybr
     mode = knowledge_mode if knowledge_mode in {"server", "local", "hybrid"} else "hybrid"
     selection = None if active_doc_names is None else set(active_doc_names)
     named_matches: list[dict] = []
+    image_names: set[str] = set()
 
     if mode in {"local", "hybrid"}:
-        named_matches = _merge_matches(
-            named_matches,
-            _named_document_matches(query, user_id, "local", selection),
-        )
+        named_matches, image_names = _named_document_matches(query, user_id, "local", selection)
     if mode in {"server", "hybrid"}:
-        named_matches = _merge_matches(
-            named_matches,
-            _named_document_matches(query, GLOBAL_KNOWLEDGE_USER_ID, "server"),
-        )
+        shared, _ = _named_document_matches(query, GLOBAL_KNOWLEDGE_USER_ID, "server")
+        named_matches = _merge_matches(named_matches, shared)
 
+    if selection is not None:
+        selection -= image_names
+        if not selection and mode == "local":
+            return _format_doc_context(named_matches), _source_names(named_matches)
+        if not selection and mode == "hybrid":
+            mode, selection = "server", None
     semantic_matches = search_document_matches(query, user_id=user_id, knowledge_mode=mode,
                                               active_doc_names=selection)
     matches = _merge_matches(named_matches, semantic_matches)
@@ -562,6 +586,27 @@ def clear_history():
     _conversation_history.clear()
 
 
+async def _doubt_response(messages: list):
+    for provider, model in _configured_models():
+        # A configured enterprise model can be valid but unavailable to this account.
+        for candidate in dict.fromkeys((model, DEFAULT_MODELS[provider])):
+            try:
+                llm = _get_llm(config=(provider, candidate), max_tokens=2048)
+                response = await llm.ainvoke(messages)
+                if isinstance(response.content, str) and response.content.strip():
+                    return response
+            except Exception as exc:  # noqa: BLE001 - SDK error types vary between providers.
+                status = getattr(exc, "status_code", None)
+                code = getattr(exc, "code", None)
+                _log(f"Doubt solver: {provider} failed ({type(exc).__name__}, status={status})")
+                missing_model = status == 404 or code in {"model_not_found", "model_decommissioned"}
+                if not missing_model and status in {400, 413, 422}:
+                    raise
+                if not missing_model:
+                    break
+    raise RuntimeError("No answer available from the configured models.")
+
+
 async def solve_doubt(message: str, extracted_text: str = "", subject: str = "", topic: str = "") -> dict:
     """Single-turn GATE CS doubt solver with optional OCR text from an uploaded image/file."""
     context_bits = []
@@ -575,7 +620,7 @@ async def solve_doubt(message: str, extracted_text: str = "", subject: str = "",
         context_bits.append(f"Student doubt:\n{message.strip()}")
 
     prompt = "\n\n".join(context_bits) or "The student uploaded a doubt, but no readable text was provided."
-    response = await _get_llm().ainvoke([
+    response = await _doubt_response([
         SystemMessage(content=(
             "You are a precise GATE Computer Science doubt-solving tutor. "
             "Answer in a structured way with: Concept, Step-by-step solution, Common mistake, "
@@ -585,7 +630,7 @@ async def solve_doubt(message: str, extracted_text: str = "", subject: str = "",
     ])
     usage = getattr(response, "usage_metadata", None) or {}
     return {
-        "answer": response.content or "Sorry, I could not solve this doubt.",
+        "answer": response.content.strip(),
         "extracted_text": extracted_text,
         "tokens_used": usage.get("total_tokens", 0),
     }

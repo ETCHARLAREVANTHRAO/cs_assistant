@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
 import Layout from '../components/Layout';
 import { solveDoubt } from '../services/api';
 import { FormattedMessage } from '../components/FormattedMessage';
@@ -34,8 +35,13 @@ export default function Doubts() {
       const result = await solveDoubt({ message, subject, topic, file });
       setAnswer(result.answer);
       setExtractedText(result.extracted_text);
-    } catch (e: any) {
-      setError(e?.response?.data?.detail || 'Could not solve this doubt. Please try again.');
+    } catch (error) {
+      const response = isAxiosError(error) ? error.response : undefined;
+      if (response?.status === 400 || response?.status === 429) {
+        setError(response.data?.detail || 'Please check your question and try again.');
+      } else {
+        setError('The doubt solver is unavailable. Please try again in a moment.');
+      }
     } finally {
       setLoading(false);
     }

@@ -111,6 +111,7 @@ export interface DocumentsResponse {
 
 export async function getDocuments(requireAuth = false): Promise<DocumentsResponse> {
   const { data } = await api.get<DocumentsResponse>('/documents', {
+    timeout: 15_000,
     params: requireAuth ? { require_auth: true } : undefined,
   });
   return data;
@@ -126,6 +127,7 @@ export async function uploadDocument(file: File): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append('file', file);
   const { data } = await api.post<UploadResponse>('/documents/upload', formData, {
+    timeout: /\.(jpg|jpeg|png|bmp|tiff|webp)$/i.test(file.name) ? 50_000 : 180_000,
     headers: { 'Content-Type': 'multipart/form-data' },
   });
   return data;

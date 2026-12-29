@@ -40,8 +40,8 @@ async def solve_doubt_endpoint(
 
     try:
         result = await solve_doubt(message, extracted_text=extracted_text, subject=subject, topic=topic)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(503, "The doubt solver is unavailable. Please try again in a moment.") from None
 
     try:
         if result.get("tokens_used"):

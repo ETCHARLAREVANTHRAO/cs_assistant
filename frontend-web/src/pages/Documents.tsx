@@ -42,6 +42,7 @@ export default function Documents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [failedFile, setFailedFile] = useState<File | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('All');
   const [isDragging, setIsDragging] = useState(false);
@@ -50,7 +51,7 @@ export default function Documents() {
 
   const refetch = async () => {
     try {
-      const res = await getDocuments();
+      const res = await getDocuments(true);
       setDocs(res.documents.map((filename) => ({ filename, status: 'ready' as const })));
       setUsedBytes(res.used_bytes);
       setLimitBytes(res.limit_bytes);
@@ -66,15 +67,26 @@ export default function Documents() {
   }, []);
 
   const handleUploadFile = async (file: File) => {
-    if (!file) return;
+    if (!file || uploading || loading) return;
+    if (docs.some((doc) => doc.filename === file.name && doc.status === 'ready')) {
+      setError('This filename is already in your library. Rename the file or delete the existing copy.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+    setFailedFile(null);
     setError('');
     setUploading(true);
     setDocs((prev) => [...prev, { filename: file.name, status: 'indexing' }]);
     try {
-      await uploadDocument(file);
+      const result = await uploadDocument(file);
+      setDocs(prev => prev.map(doc => doc.filename === file.name ? { filename: result.filename, status: 'ready' } : doc));
+      setUsedBytes(bytes => bytes + file.size);
       await refetch();
     } catch (err: any) {
-      setError(err?.response?.data?.detail || 'Upload failed.');
+      const message = err?.response?.data?.detail || 'Could not confirm this upload. Check your library and retry.';
+      setError(`${file.name} — ${message}`);
+      setFailedFile(file);
+      if (!err?.response || err.response.status === 409 || err.response.status >= 500) await refetch();
       setDocs((prev) => prev.filter((d) => !(d.filename === file.name && d.status === 'indexing')));
     } finally {
       setUploading(false);
@@ -134,14 +146,14 @@ export default function Documents() {
                 Your Uploaded Study Materials &amp; Notes
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-                Files are automatically parsed, chunked, and embedded into pgvector with FastEmbed so the AI can answer exact exam questions from your textbook notes.
+                Chat can search the text in your documents and read text extracted from images.
               </p>
             </div>
 
             {/* Storage Progress Meter */}
             <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-4 w-full md:w-72 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300 font-medium">Vector Storage</span>
+                <span className="text-slate-300 font-medium">Document Storage</span>
                 <span className="font-bold text-white">{formatMB(usedBytes)} MB / {limitBytes > 0 ? formatMB(limitBytes) : '50.0'} MB</span>
               </div>
               <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
@@ -163,7 +175,7 @@ export default function Documents() {
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => { if (!uploading && !loading) fileInputRef.current?.click(); }}
           className={`cursor-pointer rounded-3xl border-2 border-dashed p-8 text-center transition-all duration-200 ${
             isDragging
               ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30 scale-[1.01]'
@@ -173,6 +185,7 @@ export default function Documents() {
           <input
             ref={fileInputRef}
             type="file"
+            disabled={uploading || loading}
             className="hidden"
             accept=".md,.txt,.pdf,.docx,.jpg,.jpeg,.png,.bmp,.tiff,.webp"
             onChange={handleFileChange}
@@ -185,7 +198,7 @@ export default function Documents() {
             </div>
             <div>
               <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                {uploading ? 'Processing & embedding document...' : 'Click to upload or drag & drop files here'}
+                {uploading ? 'Reading and indexing your file…' : 'Click to upload or drag & drop files here'}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Supports PDF, DOCX, Markdown, Text notes, and Handwritten OCR Images (PNG/JPG)
@@ -203,6 +216,11 @@ export default function Documents() {
           <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px]">error</span>
             <span>{error}</span>
+            {failedFile && !docs.some(doc => doc.filename === failedFile.name) && (
+              <button type="button" disabled={uploading} className="font-bold underline" onClick={() => handleUploadFile(failedFile)}>
+                Retry upload
+              </button>
+            )}
           </div>
         )}
 
@@ -278,6 +296,7 @@ export default function Documents() {
                         <span className={`material-symbols-outlined text-[22px] ${text}`}>{icon}</span>
                       </div>
                       <button
+                        disabled={uploading}
                         onClick={() => handleDelete(doc.filename)}
                         title="Delete document"
                         className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-all"
@@ -305,7 +324,7 @@ export default function Documents() {
                         ) : (
                           <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-500">
                             <span className="material-symbols-outlined text-[13px] animate-spin">sync</span>
-                            Chunking...
+                            {cat === 'image' ? 'Reading image…' : 'Indexing…'}
                           </span>
                         )}
                       </div>
@@ -314,6 +333,7 @@ export default function Documents() {
 
                   <div className="pt-4 mt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between">
                     <button
+                      disabled={doc.status !== 'ready'}
                       onClick={() => navigate(`/chat?${new URLSearchParams({
                         prompt: `Summarize the key GATE concepts from ${doc.filename}`,
                         doc: doc.filename,
@@ -323,7 +343,7 @@ export default function Documents() {
                       <span className="material-symbols-outlined text-[15px]">smart_toy</span>
                       <span>Chat with this</span>
                     </button>
-                    <span className="text-[10px] text-slate-400">Vector Embeddings Active</span>
+                    <span className="text-[10px] text-slate-400">{doc.status === 'ready' && cat === 'image' ? 'OCR text' : ''}</span>
                   </div>
                 </div>
               );

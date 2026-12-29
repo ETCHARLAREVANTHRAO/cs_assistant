@@ -22,8 +22,21 @@ def get_db():
 
 
 def get_user_size(user_id: str) -> int:
-    docs = get_db().collection("users").document(user_id).collection("documents").stream()
-    return sum(d.to_dict().get("size_bytes", 0) for d in docs)
+    return sum(doc.get("size_bytes") or 0 for doc in list_document_details(user_id))
+
+
+def save_image_chunks(user_id: str, filename: str, size_bytes: int, chunks: list[str]):
+    # Keep the complete searchable OCR result and its library entry in one atomic write.
+    if not chunks or sum(len(part.encode("utf-8")) + 8 for part in chunks) > _MAX_TEXT_BYTES:
+        raise ValueError("The extracted image text is empty or too large. Try a smaller crop.")
+    ref = get_db().collection("users").document(user_id).collection("documents").document(filename)
+    ref.create({
+        "filename": filename,
+        "size_bytes": size_bytes,
+        "chunks": len(chunks),
+        "ocr_chunks": chunks,
+        "uploaded_at": fb_firestore.SERVER_TIMESTAMP,
+    }, retry=None, timeout=8)
 
 
 def add_document(user_id: str, filename: str, size_bytes: int, chunks: int, text: str):
@@ -37,14 +50,14 @@ def add_document(user_id: str, filename: str, size_bytes: int, chunks: int, text
 
 
 def list_documents(user_id: str) -> list[str]:
-    docs = get_db().collection("users").document(user_id).collection("documents").select([]).stream()
+    docs = get_db().collection("users").document(user_id).collection("documents").select([]).stream(retry=None, timeout=8)
     return sorted(d.id for d in docs)
 
 
 def list_document_details(user_id: str) -> list[dict]:
     docs = (
         get_db().collection("users").document(user_id).collection("documents")
-        .select(["size_bytes", "chunks"]).stream()
+        .select(["size_bytes", "chunks"]).stream(retry=None, timeout=8)
     )
     return sorted(
         ({"filename": doc.id, **(doc.to_dict() or {})} for doc in docs),
@@ -52,11 +65,28 @@ def list_document_details(user_id: str) -> list[dict]:
     )
 
 
+def get_image_chunks(user_id: str, filenames: list[str]) -> dict[str, list[str]]:
+    if not filenames:
+        return {}
+    db = get_db()
+    docs = db.collection("users").document(user_id).collection("documents")
+    refs = [docs.document(name) for name in filenames]
+    snapshots = db.get_all(refs, field_paths=["ocr_chunks"], retry=None, timeout=8)
+    images = {}
+    for doc in snapshots:
+        chunks = (doc.to_dict() or {}).get("ocr_chunks")
+        if chunks:
+            images[doc.id] = chunks
+    return images
+
+
 def get_document(user_id: str, filename: str) -> Optional[dict]:
-    doc = get_db().collection("users").document(user_id).collection("documents").document(filename).get()
+    doc = get_db().collection("users").document(user_id).collection("documents").document(filename).get(retry=None, timeout=8)
     if not doc.exists:
         return None
     data = doc.to_dict() or {}
+    if "ocr_chunks" in data:
+        data["text"] = "\n\n".join(data["ocr_chunks"])
     data["filename"] = filename
     return data
 
