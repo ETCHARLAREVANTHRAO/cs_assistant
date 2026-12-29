@@ -1567,21 +1567,15 @@ canvas[hidden] {
 @keyframes orbit-fade {
   from { opacity: 0; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .page:not(.still) .orbit-inner.revealed {
-    & .orbit-cta, & canvas { animation: orbit-fade .8s ease-out backwards; }
-    & h2 span { animation: orbit-fade .6s backwards; }
-    & h2 i { animation: orbit-enter .6s .12s ease-out backwards; }
-    & .orbit-actions { animation: orbit-enter .4s .28s ease-out backwards; }
-    & .orbit-columns > div { animation: orbit-enter .5s .32s ease-out backwards; }
-    & .orbit-columns > div:nth-child(2) { animation-delay: .4s; }
-    & .orbit-columns > div:nth-child(3) { animation-delay: .48s; }
-    & .orbit-columns > div:nth-child(4) { animation-delay: .56s; }
-    & .orbit-credits { animation: orbit-fade .5s .65s backwards; }
-  }
+.page:not(.still) .orbit-inner.revealed {
+  & .orbit-cta, & canvas { animation: orbit-fade .8s ease-out backwards; }
+  & h2 span { animation: orbit-fade .6s backwards; }
+  & h2 i { animation: orbit-enter .6s .12s ease-out backwards; }
+  & .orbit-actions { animation: orbit-enter .4s .28s ease-out backwards; }
+  & .orbit-columns > div { animation: orbit-enter .5s .32s ease-out backwards; }
+  & .orbit-columns > div:nth-child(2) { animation-delay: .4s; }
+  & .orbit-columns > div:nth-child(3) { animation-delay: .48s; }
+  & .orbit-columns > div:nth-child(4) { animation-delay: .56s; }
+  & .orbit-credits { animation: orbit-fade .5s .65s backwards; }
 }
 .still .orbit a:hover { transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .orbit a:hover { transform: none; }
-  .orbit a, .orbit a:after, .orbit button { transition: none; }
-}

@@ -111,6 +111,18 @@ export default function Login() {
   const [isResending, setIsResending] = useState(false);
   const [unverifiedAccountAlert, setUnverifiedAccountAlert] = useState(false);
 
+  // A query-string or history change can switch modes without clicking the toggle.
+  // Clear credentials before the new form renders, keeping the email address.
+  const [passwordMode, setPasswordMode] = useState(mode);
+  if (passwordMode !== mode) {
+    setPasswordMode(mode);
+    setPassword('');
+    setConfirmPassword('');
+    setShowPassword(false);
+    setError('');
+    setUnverifiedAccountAlert(false);
+  }
+
   // Cooldown countdown timer
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -537,9 +549,7 @@ export default function Login() {
               type="button"
               onClick={() => {
                 setMode(mode === 'signin' ? 'signup' : 'signin');
-                setError('');
                 setInfoMessage('');
-                setUnverifiedAccountAlert(false);
               }}
               className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
             >

@@ -7,6 +7,7 @@ import {
 } from '../services/api';
 
 import { applyTextSize, readTextSize, textSizes } from '../utils/textSize';
+import { readPreference, writePreference } from '../utils/preferences';
 
 function ModernToggle({
   checked,
@@ -39,7 +40,7 @@ function ModernToggle({
 }
 
 export default function Settings() {
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('darkMode') === 'true');
+  const [darkMode, setDarkMode] = useState(() => readPreference('darkMode') === 'true');
   const [revisionReminders, setRevisionReminders] = useState(true);
   const [quizAlerts, setQuizAlerts] = useState(true);
   const [examUpdates, setExamUpdates] = useState(true);
@@ -50,7 +51,7 @@ export default function Settings() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
-    localStorage.setItem('darkMode', String(darkMode));
+    writePreference('darkMode', String(darkMode));
   }, [darkMode]);
 
   useEffect(() => {

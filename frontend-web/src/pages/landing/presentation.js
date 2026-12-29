@@ -5,6 +5,9 @@ import shell from "./shell.html?raw";
 import logo from "./logo.png";
 import { illustrate, addWaves } from "./illustrations.js";
 import { createSky } from "./sky.js";
+import { readPreference, writePreference } from "../../utils/preferences";
+
+const motionKey = "landingReducedMotion";
 
 // Only bundled markup and fixed demo values enter the presentation templates.
 export function mountLanding(root, navigate, signedIn) {
@@ -34,12 +37,15 @@ export function mountLanding(root, navigate, signedIn) {
     saved = false,
     done = [true, false, false];
   const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
-  let still = motionPreference.matches;
+  const savedMotion = readPreference(motionKey);
+  let hasOverride = savedMotion === "true" || savedMotion === "false";
+  let still = hasOverride ? savedMotion === "true" : motionPreference.matches;
   motionPreference.addEventListener(
     "change",
     (event) => {
+      if (hasOverride) return;
       still = event.matches;
-      reduce(false);
+      applyMotion();
       if (still && !intro.hidden) skip();
     },
     { signal },
@@ -51,8 +57,7 @@ export function mountLanding(root, navigate, signedIn) {
     $("#landing .secondary").textContent = "Open Home";
   }
   let refreshOrbit;
-  function reduce(change = true) {
-    if (change) still = !still;
+  function applyMotion() {
     page.classList.toggle("still", still);
     refreshOrbit?.();
     $("#motion").textContent = still ? "Enable motion" : "Reduce motion";
@@ -77,7 +82,7 @@ export function mountLanding(root, navigate, signedIn) {
     intro.style.pointerEvents = "auto";
     loading = setTimeout(skip, still ? 200 : 2100);
   }
-  reduce(false);
+  applyMotion();
   const data = [
     [
       "My Docs",
@@ -257,7 +262,8 @@ export function mountLanding(root, navigate, signedIn) {
   }
   function choose(n) {
     score = n;
-    done[2] = true;
+    // A retry keeps previously earned or manually recorded progress.
+    if (n === 4) done[2] = true;
     refresh();
   }
   function trace() {
@@ -524,7 +530,7 @@ export function mountLanding(root, navigate, signedIn) {
     strip.append(frame);
     return frame;
   });
-  refreshOrbit = mountOrbit($(".orbit-cta"), signal, () => still || motionPreference.matches);
+  refreshOrbit = mountOrbit($(".orbit-cta"), signal, () => still);
   const rail = document.createElement("div");
   rail.className = "studyRail";
   rail.setAttribute("role", "region");
@@ -670,7 +676,12 @@ export function mountLanding(root, navigate, signedIn) {
       home();
       replay();
     },
-    reduce: () => reduce(),
+    reduce: () => {
+      still = !still;
+      hasOverride = true;
+      applyMotion();
+      writePreference(motionKey, String(still));
+    },
     save: () => {
       saved = !saved;
       refresh();

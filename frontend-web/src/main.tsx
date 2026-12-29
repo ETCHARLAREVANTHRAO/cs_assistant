@@ -4,10 +4,11 @@ import 'material-symbols/outlined.css'
 import './index.css'
 import App from './App.tsx'
 import { readTextSize } from './utils/textSize'
+import { readPreference } from './utils/preferences'
 
 // Apply display preferences before the first render.
 document.documentElement.dataset.textSize = readTextSize()
-if (localStorage.getItem('darkMode') === 'true') {
+if (readPreference('darkMode') === 'true') {
   document.documentElement.classList.add('dark')
 }
 
